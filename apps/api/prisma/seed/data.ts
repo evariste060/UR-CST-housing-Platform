@@ -512,7 +512,17 @@ function notification(
   when: Date,
   read = false,
 ): Prisma.NotificationCreateManyInput {
-  return { id, userId, type, text, link, createdAt: when, readAt: read ? when : null };
+  // Demo notifications are never emailed.
+  return {
+    id,
+    userId,
+    type,
+    text,
+    link,
+    createdAt: when,
+    readAt: read ? when : null,
+    emailedAt: when,
+  };
 }
 
 export const notifications: Prisma.NotificationCreateManyInput[] = [

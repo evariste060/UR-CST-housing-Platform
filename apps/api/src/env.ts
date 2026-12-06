@@ -11,6 +11,13 @@ const envSchema = z.object({
   WEB_ORIGIN: z.url().default('http://localhost:5173'),
   // Optional. Turns on Sign in with Google.
   GOOGLE_CLIENT_ID: z.string().optional(),
+  // Optional. Real email through SMTP (for Gmail: smtp.gmail.com, 465, an App Password).
+  // Without them, emails are printed to the API console.
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().positive().default(465),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
 });
 
 const result = envSchema.safeParse(process.env);

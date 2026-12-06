@@ -1915,4 +1915,14 @@ export const fr: Dictionary = {
     'Les administrateurs se connectent avec leur e-mail et leur mot de passe.',
   'Google sign-in is not available. Use your email and password.':
     "La connexion Google n'est pas disponible. Utilisez votre e-mail et votre mot de passe.",
+  'Change it under Personal information.': 'Modifiez-la dans Informations personnelles.',
+  'Email notifications': 'Notifications par e-mail',
+  'Email notifications are off. You still see them in the app.':
+    "Les notifications par e-mail sont désactivées. Vous les voyez toujours dans l'application.",
+  'Email notifications are on. They go to {email}.':
+    'Les notifications par e-mail sont activées. Elles sont envoyées à {email}.',
+  'Emails go to': 'Les e-mails sont envoyés à',
+  'Get an email for each notification, such as new messages and listing decisions.':
+    'Recevez un e-mail pour chaque notification, comme les nouveaux messages et les décisions sur les annonces.',
+  'Send notifications to my email': 'Envoyer les notifications à mon e-mail',
 };

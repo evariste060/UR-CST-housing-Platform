@@ -24,6 +24,7 @@ import type {
   Availability,
   AvailabilityResult,
   ContactPreferences,
+  EmailPreferences,
   InquiryFilter,
   InquiryStatus,
   InquiryThread,
@@ -128,6 +129,9 @@ export const api = {
   changePassword: (input: ChangePasswordInput) =>
     request<{ ok: true }>('/me/password', 'POST', input),
 
+  emailPreferences: () => request<EmailPreferences>('/me/email-preferences'),
+  saveEmailPreferences: (prefs: EmailPreferences) =>
+    request<EmailPreferences>('/me/email-preferences', 'PATCH', prefs),
   contactPreferences: () => request<ContactPreferences>('/me/contact-preferences'),
   saveContactPreferences: (prefs: ContactPreferences) =>
     request<ContactPreferences>('/me/contact-preferences', 'PATCH', prefs),

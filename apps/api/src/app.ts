@@ -3,7 +3,7 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import { AppError, errorHandler } from './lib/errors';
 import { googleVerifier, type GoogleVerifier } from './lib/google';
-import { consoleMailer, type Mailer } from './lib/mailer';
+import { createMailer, type Mailer } from './lib/mailer';
 import { localStorage, type Storage } from './lib/storage';
 import { adminRouter } from './routes/admin';
 import { adminSupportRouter } from './routes/adminSupport';
@@ -29,7 +29,7 @@ interface AppOptions {
 }
 
 export function createApp({
-  mailer = consoleMailer,
+  mailer = createMailer(),
   storage = localStorage(UPLOADS_DIR),
   verifyGoogle = googleVerifier(),
 }: AppOptions = {}) {

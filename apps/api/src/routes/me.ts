@@ -1,6 +1,8 @@
 import {
   changePasswordSchema,
   contactPreferencesSchema,
+  emailPreferencesSchema,
+  type EmailPreferences,
   updateProfileSchema,
   type ChangePasswordInput,
   type ContactPreferences,
@@ -59,6 +61,21 @@ meRouter.post('/password', validate(changePasswordSchema), async (req, res) => {
 
   startSession(res, updated, session?.remember ?? false);
   res.json({ ok: true });
+});
+
+meRouter.get('/email-preferences', async (req, res) => {
+  const body: EmailPreferences = { emailNotifications: req.user!.emailNotifications };
+  res.json(body);
+});
+
+meRouter.patch('/email-preferences', validate(emailPreferencesSchema), async (req, res) => {
+  const { emailNotifications } = req.body as EmailPreferences;
+  const user = await prisma.user.update({
+    where: { id: req.user!.id },
+    data: { emailNotifications },
+  });
+  const body: EmailPreferences = { emailNotifications: user.emailNotifications };
+  res.json(body);
 });
 
 meRouter.get('/contact-preferences', requireRole('LANDLORD'), async (req, res) => {

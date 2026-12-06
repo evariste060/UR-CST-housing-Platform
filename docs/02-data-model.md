@@ -71,6 +71,7 @@ model User {
   email        String        @unique
   passwordHash String
   googleId     String?       @unique // set once the person signs in with Google
+  emailNotifications Boolean @default(true) // also email each notification
   fullName     String
   phone        String?
   role         Role
@@ -301,7 +302,7 @@ model PlatformSettings {
   updatedBy        User?            @relation(fields: [updatedById], references: [id], onDelete: SetNull)
 }
 
-model Notification {
+model Notification { // emailedAt DateTime? and emailAttempts Int @default(0) track the email copy
   id        String    @id @default(cuid())
   userId    String
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)

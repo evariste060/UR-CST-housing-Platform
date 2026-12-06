@@ -16,6 +16,8 @@ Legend: 🌐 anyone · 🎓 student · 🏠 landlord (own resources only) · �
 | POST | /auth/reset-password | 🌐 | `{ token, password }`. Ends every session for that user. |
 | PATCH | /me | 🎓🏠🛡 | Update name, email, phone. |
 | POST | /me/password | 🎓🏠🛡 | `{ currentPassword, newPassword }`. Keeps this session and ends the others. |
+| GET | /me/email-preferences | 🎓🏠🛡 | `{ emailNotifications }` (on by default). |
+| PATCH | /me/email-preferences | 🎓🏠🛡 | `{ emailNotifications: boolean }`. When on, every notification is also emailed (see Notifications). |
 | GET | /me/contact-preferences | 🏠 | The landlord's current choices. |
 | PATCH | /me/contact-preferences | 🏠 | `{ allowPhone, allowWhatsapp, allowInApp }`; at least one must stay on. |
 
@@ -95,6 +97,8 @@ Legend: 🌐 anyone · 🎓 student · 🏠 landlord (own resources only) · �
 | GET | /notifications | Any signed-in role. Current user's, newest first, paginated, with `unreadCount`. Each item: `{ id, type, text, link, read, createdAt }`. |
 | POST | /notifications/:id/read | Returns `{ unreadCount }`. Someone else's notification answers 404. |
 | POST | /notifications/read-all | Returns `{ unreadCount: 0 }`. |
+
+Every notification is also emailed by the API's email outbox, which runs every 30 seconds: it sends notifications not yet emailed (availability changes only after the 60-second Undo window), skips people who turned emails off, suspended accounts and `@demo.ur` addresses, and tries a failed send again up to 5 times. Email goes through SMTP when `SMTP_HOST`, `SMTP_USER` and `SMTP_PASS` are set in `apps/api/.env` (Gmail: smtp.gmail.com, 465, an App Password), otherwise it is printed to the API console. Password reset links and support replies use the same mailer; Contact support messages go to the support email from the admin Settings page.
 
 Events that create one (Phase 7): inquiry received (landlord), landlord reply (student), listing submitted (landlord, and every active admin), availability changed on an approved listing (every student who saved it; a second change inside the 60-second Undo window takes the first notice back instead), new report (every active admin). Listing approved / changes requested / rejected / removed are sent by the admin actions in Phase 6.
 

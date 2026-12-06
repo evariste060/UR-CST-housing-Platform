@@ -1923,4 +1923,14 @@ export const rw: Dictionary = {
     "Abayobozi binjira bakoresheje imeyili n'ijambo ry'ibanga.",
   'Google sign-in is not available. Use your email and password.':
     "Kwinjira na Google ntibiboneka. Koresha imeyili n'ijambo ry'ibanga.",
+  'Change it under Personal information.': 'Yihindure mu Makuru yawe bwite.',
+  'Email notifications': 'Imenyesha kuri imeyili',
+  'Email notifications are off. You still see them in the app.':
+    'Imenyesha kuri imeyili ryahagaritswe. Uracyaribona muri porogaramu.',
+  'Email notifications are on. They go to {email}.':
+    'Imenyesha kuri imeyili ryatangijwe. Rijya kuri {email}.',
+  'Emails go to': 'Imeyili zijya kuri',
+  'Get an email for each notification, such as new messages and listing decisions.':
+    "Habwa imeyili kuri buri imenyesha, nk'ubutumwa bushya n'ibyemezo ku matangazo.",
+  'Send notifications to my email': 'Ohereza imenyesha kuri imeyili yanjye',
 };

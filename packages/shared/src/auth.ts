@@ -136,6 +136,12 @@ export const contactPreferencesSchema = z
   });
 export type ContactPreferences = z.infer<typeof contactPreferencesSchema>;
 
+/** Whether notifications are also sent by email. */
+export const emailPreferencesSchema = z.object({
+  emailNotifications: z.boolean({ error: 'Choose whether to get emails.' }),
+});
+export type EmailPreferences = z.infer<typeof emailPreferencesSchema>;
+
 export interface AuthUser {
   id: string;
   email: string;

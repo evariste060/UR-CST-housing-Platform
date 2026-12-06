@@ -323,8 +323,58 @@ function ContactMethods() {
   );
 }
 
+const EMAIL_KEY = ['email-preferences'];
+
+function EmailNotifications() {
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const { user } = useAuth();
+  const { data: prefs } = useQuery({ queryKey: EMAIL_KEY, queryFn: api.emailPreferences });
+
+  async function save(emailNotifications: boolean, undo = true) {
+    try {
+      queryClient.setQueryData(EMAIL_KEY, await api.saveEmailPreferences({ emailNotifications }));
+      toast(
+        emailNotifications
+          ? t('Email notifications are on. They go to {email}.', { email: user?.email ?? '' })
+          : t('Email notifications are off. You still see them in the app.'),
+        undo ? { undo: () => void save(!emailNotifications, false) } : undefined,
+      );
+    } catch (error) {
+      toast(error instanceof ApiError ? error.message : 'Please try again.', { type: 'error' });
+    }
+  }
+
+  return (
+    <SettingsCard
+      id="em-h"
+      icon="mail"
+      title={t('Email notifications')}
+      intro={t('Get an email for each notification, such as new messages and listing decisions.')}
+    >
+      <label className="switch">
+        <span>
+          <Icon name="mail" /> {t('Send notifications to my email')}
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={prefs?.emailNotifications ?? false}
+          disabled={!prefs}
+          onChange={(event) => void save(event.target.checked)}
+        />
+      </label>
+      <p className="t-help mt-2 mb-0">
+        {t('Emails go to')} <b>{tNode(user?.email ?? '')}</b>.{' '}
+        {t('Change it under Personal information.')}
+      </p>
+    </SettingsCard>
+  );
+}
+
 const SECTION_LINKS: { id: string; label: string; icon: IconName; landlordOnly?: boolean }[] = [
   { id: 'pi-h', label: 'Personal information', icon: 'user' },
+  { id: 'em-h', label: 'Email notifications', icon: 'mail' },
   { id: 'cp-h', label: 'Contact methods', icon: 'phone', landlordOnly: true },
   { id: 'pw-h', label: 'Password', icon: 'lock' },
   { id: 'ax-h', label: 'Display & language', icon: 'text' },
@@ -392,6 +442,7 @@ export function AccountPage() {
           >
             <ProfileForm />
           </SettingsCard>
+          <EmailNotifications />
           {isLandlord && <ContactMethods />}
           <SettingsCard
             id="pw-h"

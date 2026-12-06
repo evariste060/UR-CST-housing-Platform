@@ -5,7 +5,7 @@ import { createApp } from '../app';
 import { prisma } from '../db';
 import { AppError } from '../lib/errors';
 import type { GoogleVerifier } from '../lib/google';
-import type { Mailer, SupportReplyEmail } from '../lib/mailer';
+import type { Mailer, NotificationEmail, SupportReplyEmail } from '../lib/mailer';
 import type { Storage } from '../lib/storage';
 import { assertTestDatabase } from './testDatabase';
 
@@ -83,6 +83,7 @@ export function createTestApp() {
   const sentLinks: string[] = [];
   const supportMessages: SupportMessageInput[] = [];
   const supportReplies: SupportReplyEmail[] = [];
+  const notificationEmails: NotificationEmail[] = [];
   const files = new Map<string, Buffer>();
   const storage: Storage = {
     async save(data, extension) {
@@ -104,6 +105,9 @@ export function createTestApp() {
     async sendSupportReply(reply) {
       supportReplies.push(reply);
     },
+    async sendNotification(notice) {
+      notificationEmails.push(notice);
+    },
   };
 
   // A Google token in tests is "google:<id>:<email>:<name>".
@@ -124,6 +128,8 @@ export function createTestApp() {
     sentLinks,
     supportMessages,
     supportReplies,
+    notificationEmails,
+    mailer,
     files,
   };
 }
