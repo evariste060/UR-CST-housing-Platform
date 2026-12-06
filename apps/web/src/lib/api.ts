@@ -1,15 +1,21 @@
 import type {
+  GoogleAuthInput,
+  GoogleAuthResponse,
+  AdminSettings,
+  AdminSupportDetail,
+  AdminSupportList,
+  PlatformSettingsInput,
+  PublicSettings,
+  SupportStatus,
   AdminListing,
   AdminListingDetail,
   AdminListingList,
-  AdminLocation,
   AdminReport,
   AdminReportList,
   AdminSummary,
   AdminUser,
   AdminUserDetail,
   AccountStatus,
-  LocationInput,
   ReportStatusFilter,
   ReviewTab,
   UserRoleFilter,
@@ -34,6 +40,7 @@ import type {
   ChangePasswordInput,
   ForgotPasswordInput,
   HistoryResponse,
+  AreaDto,
   LocationDto,
   LoginInput,
   MeResponse,
@@ -110,6 +117,8 @@ export const api = {
   me: () => request<MeResponse>('/auth/me'),
   login: (input: LoginInput) => request<AuthResponse>('/auth/login', 'POST', input),
   register: (input: RegisterInput) => request<AuthResponse>('/auth/register', 'POST', input),
+  googleAuth: (input: GoogleAuthInput) =>
+    request<GoogleAuthResponse>('/auth/google', 'POST', input),
   logout: () => request<{ ok: true }>('/auth/logout', 'POST'),
   forgotPassword: (input: ForgotPasswordInput) =>
     request<{ message: string }>('/auth/forgot-password', 'POST', input),
@@ -194,6 +203,12 @@ export const api = {
     }),
   filterCounts: (query: URLSearchParams) => request<FilterCounts>(`/properties/counts?${query}`),
   locations: () => request<Items<LocationDto>>('/locations'),
+  /** The places inside one place, or the provinces. No place has more than 50 inside it. */
+  areas: (parent?: string) =>
+    request<Paginated<AreaDto>>(
+      `/areas?${new URLSearchParams({ ...(parent && { parent }), pageSize: '50' })}`,
+    ),
+  areaPath: (code: string) => request<Items<AreaDto>>(`/areas/${encodeURIComponent(code)}/path`),
   parseSearch: (text: string) =>
     request<{ filters: SearchFilters }>('/search/parse', 'POST', { text }),
 
@@ -253,13 +268,20 @@ export const api = {
     request<AdminReportList>(`/admin/reports?status=${status}&page=${page}&pageSize=${pageSize}`),
   resolveReport: (id: string, note: string) =>
     request<AdminReport>(`/admin/reports/${encodeURIComponent(id)}/resolve`, 'POST', { note }),
-  adminLocations: (q: string, page: number, pageSize: number) =>
-    request<Paginated<AdminLocation>>(
-      `/admin/locations?${new URLSearchParams({ q, page: String(page), pageSize: String(pageSize) })}`,
+  adminSupport: (status: SupportStatus, q: string, page: number, pageSize: number) =>
+    request<AdminSupportList>(
+      `/admin/support?${new URLSearchParams({ status, q, page: String(page), pageSize: String(pageSize) })}`,
     ),
-  addLocation: (input: LocationInput) => request<AdminLocation>('/admin/locations', 'POST', input),
-  editLocation: (id: string, input: LocationInput) =>
-    request<AdminLocation>(`/admin/locations/${encodeURIComponent(id)}`, 'PATCH', input),
-  removeLocation: (id: string) =>
-    request<{ ok: true }>(`/admin/locations/${encodeURIComponent(id)}`, 'DELETE'),
+  adminSupportMessage: (id: string) =>
+    request<AdminSupportDetail>(`/admin/support/${encodeURIComponent(id)}`),
+  replySupport: (id: string, message: string) =>
+    request<AdminSupportDetail>(`/admin/support/${encodeURIComponent(id)}/replies`, 'POST', {
+      message,
+    }),
+  setSupportStatus: (id: string, status: SupportStatus) =>
+    request<AdminSupportDetail>(`/admin/support/${encodeURIComponent(id)}`, 'PATCH', { status }),
+  adminSettings: () => request<AdminSettings>('/admin/settings'),
+  saveSettings: (input: PlatformSettingsInput) =>
+    request<AdminSettings>('/admin/settings', 'PUT', input),
+  settings: () => request<PublicSettings>('/settings'),
 };

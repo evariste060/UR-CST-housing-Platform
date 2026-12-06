@@ -295,7 +295,9 @@ test.describe('accessibility scan', () => {
       '/admin/review/p1',
       '/admin/users',
       '/admin/reports',
-      '/admin/locations',
+      '/admin/support',
+      '/admin/support/sm1',
+      '/admin/settings',
       '/notifications',
     ]) {
       await page.goto(path);

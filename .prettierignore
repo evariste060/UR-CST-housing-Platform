@@ -10,3 +10,6 @@ docs
 apps/api/uploads
 apps/api/prisma/migrations
 *.md
+
+# Generated place data, see apps/api/prisma/data/README.md
+apps/api/prisma/data/kigali-areas.json

@@ -70,6 +70,7 @@ model User {
   id           String        @id @default(cuid())
   email        String        @unique
   passwordHash String
+  googleId     String?       @unique // set once the person signs in with Google
   fullName     String
   phone        String?
   role         Role
@@ -101,12 +102,35 @@ model LandlordProfile {
   allowInApp    Boolean @default(true)
 }
 
-model Location {
-  id         String     @id @default(cuid())
-  name       String     @unique
-  distanceKm Decimal    @db.Decimal(3, 1)
-  angleDeg   Int        @default(0) // only for the schematic map
-  properties Property[]
+enum AreaLevel {
+  PROVINCE
+  DISTRICT
+  SECTOR
+  CELL
+  VILLAGE
+}
+
+/// Rwanda's official places (NISR codes), loaded by the seed from prisma/data/kigali-areas.json.
+model Area {
+  code       String    @id // 1, 11, 1101, 110101, 11010102
+  level      AreaLevel
+  name       String
+  parentCode String?
+  parent     Area?     @relation("AreaTree", fields: [parentCode], references: [code])
+  children   Area[]    @relation("AreaTree")
+  lat        Float // middle of the area
+  lng        Float
+  west       Float
+  south      Float
+  east       Float
+  north      Float
+  outline    Json // [[lng, lat], ...] rings, simplified
+  distanceKm Decimal   @db.Decimal(4, 1) // middle of the area to campus
+
+  sectorProperties  Property[] @relation("PropertySector")
+  villageProperties Property[] @relation("PropertyVillage")
+
+  @@index([parentCode])
 }
 
 model Property {
@@ -117,13 +141,15 @@ model Property {
   type          RoomType? // empty until the wizard is filled in
   rooms         Int          @default(1)
   description   String
-  locationId    String?
-  location      Location?    @relation(fields: [locationId], references: [id])
+  villageCode   String? // empty until the wizard is submitted
+  village       Area?        @relation("PropertyVillage", fields: [villageCode], references: [code])
+  sectorCode    String? // copied from the village, for the area filter
+  sector        Area?        @relation("PropertySector", fields: [sectorCode], references: [code])
+  latitude      Float? // the house, placed by the landlord
+  longitude     Float?
   landmark      String
   address       String?
-  pinX          Float? // 0..1 position on the schematic map
-  pinY          Float?
-  distanceKm    Decimal?     @db.Decimal(3, 1)
+  distanceKm    Decimal?     @db.Decimal(3, 1) // straight line from the house to campus
   rentRwf       Int
   water         Boolean
   electricity   Boolean
@@ -151,6 +177,7 @@ model Property {
   @@index([reviewStatus, availability])
   @@index([rentRwf])
   @@index([distanceKm])
+  @@index([sectorCode])
 }
 
 model PropertyPhoto {
@@ -231,6 +258,49 @@ model Report {
   resolvedAt     DateTime?
 }
 
+enum SupportStatus { NEW IN_PROGRESS RESOLVED }
+enum SupportTopic { SEARCH ACCOUNT LISTING PROBLEM }
+enum AnnouncementTone { INFO WARNING }
+
+/// A Contact support message. Guests can send one, so the account is optional.
+model SupportMessage {
+  id        String         @id @default(cuid())
+  userId    String?
+  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name      String
+  email     String
+  topic     SupportTopic
+  message   String
+  status    SupportStatus  @default(NEW)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  replies   SupportReply[]
+  @@index([status, createdAt])
+}
+
+model SupportReply {
+  id        String         @id @default(cuid())
+  messageId String
+  message   SupportMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  adminId   String
+  admin     User           @relation(fields: [adminId], references: [id])
+  body      String
+  createdAt DateTime       @default(now())
+}
+
+/// One row (id 1) of platform-wide settings, changed on the admin Settings page.
+model PlatformSettings {
+  id               Int              @id @default(1)
+  supportEmail     String           @default("support@urcst-housing.rw")
+  supportPhone     String?
+  announcementOn   Boolean          @default(false)
+  announcementText String           @default("")
+  announcementTone AnnouncementTone @default(INFO)
+  updatedAt        DateTime         @updatedAt
+  updatedById      String?
+  updatedBy        User?            @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
 model Notification {
   id        String    @id @default(cuid())
   userId    String
@@ -268,8 +338,9 @@ model PasswordReset {
 ## Notes
 - `tokenVersion` is added to the login token. Changing or resetting a password increases it, which ends every other session for that user.
 - Enums are written on several lines because Prisma rejects one-line enums. This is a formatting change only.
-- `distanceKm` on Property is copied from the Location when created; an admin can adjust it later.
-- Wizard answers live in `Property.draft`. A new draft has an empty `type`, `locationId` and `distanceKm`, so it can never appear to students. Submit validates the answers, copies them to the columns and sets PENDING, which is why editing an approved listing changes nothing until then.
+- `Area` holds the City of Kigali's official places (NISR codes, 2012 census mapping, CC BY 4.0), loaded by the seed from `apps/api/prisma/data/kigali-areas.json`. A code's length gives its level: 1 province, 2 district, 4 sector, 6 cell, 8 village. Places are reference data: nobody edits or removes them in the app.
+- A submitted listing points at its village and, for the area filter, its sector (the first 4 digits of the village code). `latitude` and `longitude` are the landlord's pin, and `distanceKm` is worked out from it on submit (straight line to the CST gate, one decimal).
+- Wizard answers live in `Property.draft`. A new draft has an empty `type`, `villageCode` and `distanceKm`, so it can never appear to students. Submit validates the answers, copies them to the columns and sets PENDING, which is why editing an approved listing changes nothing until then.
 - Photo changes wait for submit too. `pendingAdd` photos are hidden from students, `pendingRemove` photos are deleted on submit, and order and cover are kept in `draft.photos`.
 - "Deleted" by a landlord = `deletedAt` set (soft delete, so Undo works and reports keep their history).
 - The compare list is client-only state (max 4), not stored in the database.

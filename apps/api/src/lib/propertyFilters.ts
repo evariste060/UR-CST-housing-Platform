@@ -17,9 +17,16 @@ export function propertyWhere(query: PropertyQuery): Prisma.PropertyWhereInput {
   return {
     ...PUBLIC_LISTING,
     ...(query.ids && { id: { in: query.ids } }),
-    ...(query.locationId && { locationId: query.locationId }),
+    ...(query.locationId && { sectorCode: query.locationId }),
     ...(q && {
-      OR: [{ location: { name: contains } }, { title: contains }, { landmark: contains }],
+      // The sector, cell or village name, so "Kiyovu" finds listings in Kiyovu cell.
+      OR: [
+        { sector: { name: contains } },
+        { village: { name: contains } },
+        { village: { parent: { name: contains } } },
+        { title: contains },
+        { landmark: contains },
+      ],
     }),
     rentRwf: { gte: minRent, lte: maxRent },
     ...(maxDistance !== undefined && { distanceKm: { lte: maxDistance } }),

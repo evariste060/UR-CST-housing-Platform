@@ -1,14 +1,7 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../db';
-import {
-  clearDatabase,
-  createListing,
-  createLocation,
-  createTestApp,
-  createUser,
-  PASSWORD,
-} from '../test/helpers';
+import { clearDatabase, createListing, createTestApp, createUser, PASSWORD } from '../test/helpers';
 
 beforeEach(clearDatabase);
 
@@ -43,7 +36,6 @@ describe('admin routes', () => {
     ['post', '/api/admin/listings/x/approve'],
     ['get', '/api/admin/users'],
     ['get', '/api/admin/reports'],
-    ['get', '/api/admin/locations'],
   ] as const)('%s %s needs an administrator', async (method, path) => {
     const { app } = await setUp();
     const landlord = await logIn(app, 'landlord@example.com');
@@ -73,6 +65,7 @@ describe('admin routes', () => {
       listings: 2,
       pending: 1,
       openReports: 1,
+      newSupport: 0,
     });
     expect(body.pending).toEqual([
       expect.objectContaining({ id: waiting.id, landlord: 'Test Person' }),
@@ -95,7 +88,11 @@ describe('listing review', () => {
     const { body } = await agent.get('/api/admin/listings');
 
     expect(body.items.map(({ id }: { id: string }) => id)).toEqual([waiting.id]);
-    expect(body.items[0]).toMatchObject({ landlord: 'Test Person', area: 'Kiyovu', photoCount: 1 });
+    expect(body.items[0]).toMatchObject({
+      landlord: 'Test Person',
+      area: 'Nyarugenge',
+      photoCount: 1,
+    });
     expect(body.counts).toEqual({
       PENDING: 1,
       CHANGES_REQUESTED: 0,
@@ -317,54 +314,5 @@ describe('reports', () => {
     expect(
       (await agent.post(`/api/admin/reports/${report.id}/resolve`).send({ note: 'Again' })).status,
     ).toBe(409);
-  });
-});
-
-describe('locations', () => {
-  it('adds, edits and searches locations, with unique names and a distance in the pilot area', async () => {
-    const { agent } = await setUp();
-    await createLocation('Kiyovu', 1);
-
-    const added = await agent
-      .post('/api/admin/locations')
-      .send({ name: 'Rugenge', distanceKm: '1.46', angleDeg: 90 });
-    expect(added.status).toBe(201);
-    expect(added.body).toMatchObject({
-      name: 'Rugenge',
-      distanceKm: 1.5,
-      angleDeg: 90,
-      listings: 0,
-    });
-
-    const clash = await agent.post('/api/admin/locations').send({ name: 'kiyovu', distanceKm: 1 });
-    expect(clash.body.error.fields).toEqual({ name: 'This location already exists.' });
-    const far = await agent.post('/api/admin/locations').send({ name: 'Far', distanceKm: 6 });
-    expect(far.body.error.fields).toEqual({
-      distanceKm: 'Enter a distance between 0.1 and 5 km (the pilot area).',
-    });
-
-    const edited = await agent
-      .patch(`/api/admin/locations/${added.body.id as string}`)
-      .send({ name: 'Rugenge Hill', distanceKm: 2 });
-    expect(edited.body).toMatchObject({ name: 'Rugenge Hill', distanceKm: 2, angleDeg: 90 });
-
-    const search = await agent.get('/api/admin/locations?q=hill');
-    expect(search.body.items.map(({ name }: { name: string }) => name)).toEqual(['Rugenge Hill']);
-  });
-
-  it('cannot remove a location while listings use it', async () => {
-    const { agent, owner } = await setUp();
-    const listing = await createListing(owner.id);
-    const location = await prisma.location.findUniqueOrThrow({ where: { name: 'Kiyovu' } });
-
-    const blocked = await agent.delete(`/api/admin/locations/${location.id}`);
-    expect(blocked.status).toBe(409);
-    expect(blocked.body.error.message).toBe(
-      '1 listing uses this location. Ask landlords to move it to another neighbourhood first.',
-    );
-
-    await prisma.property.update({ where: { id: listing.id }, data: { reviewStatus: 'REMOVED' } });
-    expect((await agent.delete(`/api/admin/locations/${location.id}`)).status).toBe(200);
-    expect(await prisma.location.count()).toBe(0);
   });
 });

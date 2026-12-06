@@ -72,6 +72,24 @@ export const registerSchema = z.discriminatedUnion('role', [
 ]);
 export type RegisterInput = z.infer<typeof registerSchema>;
 
+/** Sign in with Google. `role` and `phone` are sent once a new person has answered them. */
+export const googleAuthSchema = z.object({
+  credential: z.string({ error: 'Google sign-in did not finish. Please try again.' }).min(1),
+  remember: z.boolean().optional(),
+  role: z.enum(['STUDENT', 'LANDLORD'], { error: 'Please choose an account type.' }).optional(),
+  phone: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || hasEnoughDigits(value), PHONE_MESSAGE)
+    .optional()
+    .transform((value) => value || undefined),
+});
+export type GoogleAuthInput = z.input<typeof googleAuthSchema>;
+
+/** Either the person is signed in, or they are new and need to choose an account type. */
+export type GoogleAuthResponse =
+  { user: AuthUser } | { needsAccount: true; fullName: string; email: string };
+
 export const forgotPasswordSchema = z.object({ email });
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 

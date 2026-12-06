@@ -1,10 +1,9 @@
-import { ROOM_TYPE_LABELS, type ListingDraft, type WizardPhoto } from '@urcst/shared';
+import { distanceKm, ROOM_TYPE_LABELS, type ListingDraft, type WizardPhoto } from '@urcst/shared';
 import type { ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import { Icon, type IconName } from '../../components/Icon';
-import { formatRwf, layoutLabel } from '../../lib/format';
-import { SHOW_MAP_PIN } from './LocationStep';
-import { useLocations } from '../../student/queries';
+import { placeLine, useAreaPath } from '../../lib/areas';
+import { formatKm, formatRwf, layoutLabel } from '../../lib/format';
 import { t, tNode } from '../../i18n';
 
 const yesNo = (value: boolean) => (value ? 'Yes' : 'No');
@@ -68,8 +67,8 @@ function Facts({ items }: { items: [string, ReactNode][] }) {
 }
 
 export function ReviewStep({ values, photos, isEdit, onEdit }: ReviewStepProps) {
-  const { data: locations = [] } = useLocations();
-  const area = locations.find(({ id }) => id === values.locationId)?.name ?? '-';
+  const { data: path = [] } = useAreaPath(values.areaCode);
+  const place = path.at(-1)?.level === 'VILLAGE' ? placeLine(path) : '-';
 
   return (
     <div className="flex flex-col gap-4">
@@ -86,12 +85,21 @@ export function ReviewStep({ values, photos, isEdit, onEdit }: ReviewStepProps) 
       <Section title={t('Location')} icon="pin" step={2} onEdit={onEdit}>
         <Facts
           items={[
-            ['Neighbourhood', area],
+            ['Village, cell, sector, district', place],
+            [
+              'Map pin',
+              values.coords ? (
+                <span className="num">
+                  {t('{km} from UR-CST in a straight line', {
+                    km: formatKm(distanceKm(values.coords)),
+                  })}
+                </span>
+              ) : (
+                'Not placed yet'
+              ),
+            ],
             ['Landmark', values.landmark],
             ['Address or directions', values.address || 'Not given'],
-            ...(SHOW_MAP_PIN
-              ? [['Map pin', values.pin ? 'Placed' : 'Neighbourhood centre'] as [string, ReactNode]]
-              : []),
           ]}
         />
       </Section>

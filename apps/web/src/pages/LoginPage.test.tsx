@@ -31,7 +31,9 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Please enter your email address.')).toBeInTheDocument();
     expect(screen.getByText('Please enter your password.')).toBeInTheDocument();
     expect(screen.getByLabelText('Email address')).toHaveFocus();
-    expect(fetchMock).toHaveBeenCalledTimes(1); // only /auth/me
+    // Nothing is sent to the server: the only calls are /auth/me and the site settings.
+    const paths = fetchMock.mock.calls.map(([url]) => String(url));
+    expect(paths.some((path) => path.includes('/auth/login'))).toBe(false);
   });
 
   it('links each error to its field', async () => {

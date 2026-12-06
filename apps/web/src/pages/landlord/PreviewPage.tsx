@@ -1,4 +1,10 @@
-import type { LocationDto, PropertyDetail, ListingForm } from '@urcst/shared';
+import {
+  CAMPUS,
+  distanceKm,
+  type AreaDto,
+  type ListingForm,
+  type PropertyDetail,
+} from '@urcst/shared';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
 import { buttonClass } from '../../components/Button';
@@ -7,23 +13,24 @@ import { PropertyBody } from '../../components/PropertyBody';
 import { EmptyState } from '../../components/StateBlocks';
 import { useListing } from '../../landlord/queries';
 import { SubmitButton } from '../../landlord/SubmitButton';
-import { useLocations } from '../../student/queries';
+import { useAreaPath } from '../../lib/areas';
 import { t } from '../../i18n';
 
 /** The saved answers, shaped like the listing students would see. */
-function toPreview(form: ListingForm, locations: LocationDto[], landlord: string): PropertyDetail {
+function toPreview(form: ListingForm, path: AreaDto[], landlord: string): PropertyDetail {
   const { values, photos, coverId } = form;
-  const location = locations.find(({ id }) => id === values.locationId);
-  const distanceKm = location?.distanceKm ?? 0;
+  const name = (level: AreaDto['level']) => path.find((area) => area.level === level)?.name ?? '-';
+  // Until the pin is placed, the preview shows the middle of the chosen place.
+  const coords = values.coords ?? path.at(-1)?.centre ?? CAMPUS;
 
   return {
     id: form.id,
     title: values.title || 'Untitled listing',
     type: values.type ?? 'SINGLE',
     rooms: values.rooms,
-    area: location?.name ?? '-',
+    area: name('SECTOR'),
     landmark: values.landmark || '-',
-    distanceKm,
+    distanceKm: distanceKm(coords),
     rentRwf: values.rentRwf ?? 0,
     water: values.water,
     electricity: values.electricity,
@@ -39,8 +46,13 @@ function toPreview(form: ListingForm, locations: LocationDto[], landlord: string
     address: values.address || null,
     // A preview is never the live listing, so its student buttons stay off.
     reviewStatus: 'DRAFT',
-    areaDistanceKm: distanceKm,
-    pin: values.pin,
+    place: {
+      village: name('VILLAGE'),
+      cell: name('CELL'),
+      sector: name('SECTOR'),
+      district: name('DISTRICT'),
+    },
+    coords,
     photos,
     landlord: { name: landlord, phone: null, whatsapp: null, inApp: false },
   };
@@ -50,7 +62,7 @@ export function PreviewPage() {
   const { id = '' } = useParams();
   const { user } = useAuth();
   const { data: form, isPending } = useListing(id);
-  const { data: locations = [] } = useLocations();
+  const { data: path = [] } = useAreaPath(form?.values.areaCode ?? null);
 
   if (!form) {
     return (
@@ -88,7 +100,7 @@ export function PreviewPage() {
         </div>
       </div>
       <PropertyBody
-        property={toPreview(form, locations, user?.fullName ?? '')}
+        property={toPreview(form, path, user?.fullName ?? '')}
         actions={
           <>
             <Link

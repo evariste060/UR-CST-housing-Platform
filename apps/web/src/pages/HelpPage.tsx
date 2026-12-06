@@ -14,6 +14,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { OnThisPage } from '../components/OnThisPage';
 import { PickGroup } from '../components/PickGroup';
 import { ApiError, api } from '../lib/api';
+import { usePublicSettings } from '../lib/settings';
 import { t, tNode } from '../i18n';
 
 interface FaqGroup {
@@ -112,6 +113,33 @@ const TOPIC_OPTIONS = SUPPORT_TOPICS.map((value) => ({
   icon: TOPIC_ICONS[value],
 }));
 
+/** The support email and phone an administrator set on the Settings page. */
+function SupportContact() {
+  const { data } = usePublicSettings();
+  if (!data) return null;
+  return (
+    <ul className="mt-3 mb-0 flex list-none flex-col gap-1 p-0">
+      <li className="flex items-center gap-2">
+        <Icon name="mail" />
+        <a className="font-semibold break-all text-blue" href={`mailto:${data.supportEmail}`}>
+          {tNode(data.supportEmail)}
+        </a>
+      </li>
+      {data.supportPhone && (
+        <li className="flex items-center gap-2">
+          <Icon name="phone" />
+          <a
+            className="font-semibold text-blue"
+            href={`tel:${data.supportPhone.replace(/[^\d+]/g, '')}`}
+          >
+            {tNode(data.supportPhone)}
+          </a>
+        </li>
+      )}
+    </ul>
+  );
+}
+
 function ContactSupport() {
   const { user } = useAuth();
   const [name, setName] = useState(user?.fullName ?? '');
@@ -167,6 +195,7 @@ function ContactSupport() {
         <p className="t-support mt-1 mb-0">
           {t("Can't find your answer? Send us a message and we'll reply by email.")}
         </p>
+        <SupportContact />
       </div>
       <div className="p-5">
         {sentTo ? (

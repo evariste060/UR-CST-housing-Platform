@@ -28,11 +28,9 @@ async function submitListing(page: Page, title: string) {
     },
   });
   const { id } = (await created.json()) as { id: string };
-  const locations = (await (await page.request.get('/api/locations')).json()) as {
-    items: { id: string }[];
-  };
+  // Imena village in Kiyovu cell, with a pin inside it.
   await page.request.patch(`/api/landlord/properties/${id}`, {
-    data: { locationId: locations.items[0]!.id },
+    data: { areaCode: '11090304', coords: { lat: -1.95223, lng: 30.06478 } },
   });
   await page.request.post(`/api/landlord/properties/${id}/photos`, {
     multipart: { photos: { name: 'room.png', mimeType: 'image/png', buffer: PNG } },
@@ -163,7 +161,7 @@ test('changes requested need a note, and the landlord sees it', async ({ browser
   await landlord.request.delete(`/api/landlord/properties/${id}`);
 });
 
-test('users can be suspended and reactivated, and locations managed', async ({ page }) => {
+test('users can be suspended and reactivated', async ({ page }) => {
   await signIn(page, 'admin@demo.ur', /\/admin$/);
   await page.goto('/admin/users');
   await page.getByLabel('Search users').fill('samuel');
@@ -173,29 +171,57 @@ test('users can be suspended and reactivated, and locations managed', async ({ p
   await page.getByRole('button', { name: /^Reactivate Samuel/ }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Reactivate account' }).click();
   await expect(page.getByText('Account reactivated.')).toBeVisible();
+});
 
-  const name = `Testville ${Date.now() % 100000}`;
-  await page.goto('/admin/locations');
-  await page.getByRole('button', { name: 'Add location' }).click();
-  const form = page.getByRole('dialog', { name: 'Add location' });
-  await form.getByLabel(/Location name/).fill(name);
-  await form.getByLabel(/Approximate distance/).fill('9');
-  await form.getByRole('button', { name: 'Add location' }).click();
-  await expect(
-    form.getByText('Enter a distance between 0.1 and 5 km (the pilot area).'),
-  ).toBeVisible();
-  await form.getByLabel(/Approximate distance/).fill('2.4');
-  await form.getByRole('button', { name: 'Add location' }).click();
-  await expect(page.getByText(`${name} added.`)).toBeVisible();
+test('a support message can be answered and resolved', async ({ page }) => {
+  const name = `E2E Guest ${Date.now()}`;
+  const sent = await page.request.post('/api/support', {
+    data: {
+      name,
+      email: 'e2e.guest@example.com',
+      topic: 'ACCOUNT',
+      message: 'I cannot find where to change my phone number.',
+    },
+  });
+  expect(sent.ok()).toBe(true);
 
-  await page.getByLabel('Search locations').fill(name);
-  await page.getByRole('button', { name: `Remove ${name}` }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Remove location' }).click();
-  await expect(page.getByText(`${name} removed.`)).toBeVisible();
-  await expect(page.getByText('No locations match')).toBeVisible();
+  await signIn(page, 'admin@demo.ur', /\/admin$/);
+  await page.getByRole('link', { name: /^Support/ }).click();
+  await page.getByLabel('Search support messages').fill(name);
+  await page.getByRole('link', { name: `Open the message from ${name}` }).click();
 
-  // A neighbourhood with listings cannot be removed.
-  await page.getByLabel('Search locations').fill('Kiyovu');
-  await page.getByRole('button', { name: 'Remove Kiyovu' }).click();
-  await expect(page.getByRole('dialog', { name: 'Kiyovu is still in use' })).toBeVisible();
+  await page.getByRole('button', { name: 'Send reply' }).click();
+  await expect(page.getByText('Please write your reply.')).toBeVisible();
+  await page.getByLabel(/Your reply/).fill('Open My account, then Edit details.');
+  await page.getByRole('button', { name: 'Send reply' }).click();
+  await expect(page.getByText('Reply sent to e2e.guest@example.com.')).toBeVisible();
+  await expect(page.getByText('Open My account, then Edit details.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Mark as resolved' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Mark as resolved' }).click();
+  await expect(page.getByText('Marked as resolved.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reopen' })).toBeVisible();
+});
+
+test('a site announcement shows on every page and can be turned off', async ({ page }) => {
+  const text = `Planned maintenance on Saturday ${Date.now()}.`;
+  await signIn(page, 'admin@demo.ur', /\/admin$/);
+  await page.goto('/admin/settings');
+
+  await page.getByRole('radio', { name: 'Show the banner' }).click();
+  await page.getByLabel(/Announcement text/).fill(text);
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Save settings' }).click();
+  await expect(page.getByText('Settings saved. Everyone sees the changes now.')).toBeVisible();
+
+  // A guest, in a separate browser session.
+  const visitor = await page.context().browser()!.newPage();
+  await visitor.goto(`${test.info().project.use.baseURL}/`);
+  await expect(visitor.getByRole('region', { name: 'Site announcement' })).toContainText(text);
+  await visitor.close();
+
+  await page.getByRole('radio', { name: 'Hide the banner' }).click();
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Save settings' }).click();
+  await expect(page.getByText('Settings saved. Everyone sees the changes now.')).toBeVisible();
 });

@@ -194,9 +194,17 @@ describe('workspace layout', () => {
 function adminApi(path: string) {
   if (path.startsWith('/admin/summary')) {
     return json({
-      counts: { students: 0, landlords: 0, listings: 0, pending: 0, openReports: 0 },
+      counts: {
+        students: 0,
+        landlords: 0,
+        listings: 0,
+        pending: 0,
+        openReports: 0,
+        newSupport: 0,
+      },
       pending: [],
       reports: [],
+      support: [],
       activity: [],
     });
   }

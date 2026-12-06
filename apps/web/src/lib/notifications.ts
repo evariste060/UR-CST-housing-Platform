@@ -22,6 +22,8 @@ const ICONS: Record<string, IconName> = {
   AVAILABILITY_CHANGED: 'door',
   NEW_LISTING: 'home',
   REPORT_RECEIVED: 'flag',
+  SUPPORT_RECEIVED: 'help',
+  SUPPORT_REPLIED: 'mail',
 };
 
 export function notificationIcon(type: string): IconName {

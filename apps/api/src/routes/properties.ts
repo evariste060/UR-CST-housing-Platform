@@ -10,6 +10,7 @@ import {
 } from '@urcst/shared';
 import { Router } from 'express';
 import { prisma } from '../db';
+import { listedSectorNames } from './locations';
 import { AppError } from '../lib/errors';
 import {
   canView,
@@ -61,9 +62,7 @@ export function propertiesRouter() {
   // Comes before /:id, which would otherwise treat "counts" as an id.
   router.get('/counts', async (req, res) => {
     const query = parseQuery(propertyQuerySchema, req.query);
-    const locations = await prisma.location.findMany({ select: { name: true } });
-    const names = locations.map(({ name }) => name);
-    res.json(await filterCounts(query, names));
+    res.json(await filterCounts(query, await listedSectorNames()));
   });
 
   // Comes before /:id, which would otherwise treat "featured" as an id.

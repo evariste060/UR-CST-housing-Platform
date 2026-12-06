@@ -16,7 +16,9 @@ export type NotificationType =
   | 'LISTING_REMOVED'
   | 'AVAILABILITY_CHANGED'
   | 'NEW_LISTING'
-  | 'REPORT_RECEIVED';
+  | 'REPORT_RECEIVED'
+  | 'SUPPORT_RECEIVED'
+  | 'SUPPORT_REPLIED';
 
 export interface NotificationItem {
   id: string;

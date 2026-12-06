@@ -8,7 +8,6 @@ import {
   inquiries,
   inquiryMessages,
   landlordProfiles,
-  locations,
   notifications,
   photoFileName,
   photos,
@@ -17,8 +16,10 @@ import {
   reports,
   savedProperties,
   searchHistory,
+  supportMessages,
   users,
 } from './seed/data';
+import { loadAreas } from './seed/areas';
 import { photo } from './seed/photos';
 
 const BCRYPT_ROUNDS = 10;
@@ -42,12 +43,12 @@ async function main(prisma: PrismaClient) {
     return;
   }
 
+  const areaCount = await loadAreas(prisma);
   await writeDemoPhotos();
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, BCRYPT_ROUNDS);
 
   await prisma.$transaction(
     async (tx) => {
-      await tx.location.createMany({ data: locations });
       await tx.user.createMany({ data: users.map((user) => ({ ...user, passwordHash })) });
       await tx.landlordProfile.createMany({ data: landlordProfiles });
       await tx.property.createMany({ data: properties });
@@ -60,12 +61,14 @@ async function main(prisma: PrismaClient) {
       await tx.savedProperty.createMany({ data: savedProperties });
       await tx.propertyView.createMany({ data: propertyViews });
       await tx.searchHistory.createMany({ data: searchHistory });
+      await tx.supportMessage.createMany({ data: supportMessages });
+      await tx.platformSettings.create({ data: { id: 1 } });
     },
     { timeout: 30_000 },
   );
 
   console.log(
-    `Seeded ${users.length} users, ${locations.length} locations, ${properties.length} properties and ${photos.length} photos.`,
+    `Seeded ${areaCount} places, ${users.length} users, ${properties.length} properties and ${photos.length} photos.`,
   );
 }
 

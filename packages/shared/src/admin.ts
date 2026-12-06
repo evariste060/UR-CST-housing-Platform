@@ -73,28 +73,6 @@ export const adminReportsQuerySchema = paginationSchema.extend({
   status: reportStatusFilterSchema.default('OPEN'),
 });
 
-export const MAX_LOCATION_KM = 5;
-
-export const locationInputSchema = z.object({
-  name: z
-    .string({ error: 'Please enter a location name.' })
-    .trim()
-    .min(1, 'Please enter a location name.')
-    .max(60, 'Use 60 characters or fewer.'),
-  distanceKm: z.coerce
-    .number({ error: 'Enter a distance between 0.1 and 5 km (the pilot area).' })
-    .min(0.1, 'Enter a distance between 0.1 and 5 km (the pilot area).')
-    .max(MAX_LOCATION_KM, 'Enter a distance between 0.1 and 5 km (the pilot area).')
-    .transform((km) => Math.round(km * 10) / 10),
-  /** Only for the schematic map. Undo sends the old value back. */
-  angleDeg: z.number().int().min(0).max(359).optional(),
-});
-export type LocationInput = z.input<typeof locationInputSchema>;
-
-export const adminLocationsQuerySchema = paginationSchema.extend({
-  q: z.string().trim().max(60).default(''),
-});
-
 export interface ActivityItem {
   id: string;
   action: string;
@@ -109,6 +87,7 @@ export interface AdminSummary {
     listings: number;
     pending: number;
     openReports: number;
+    newSupport: number;
   };
   pending: {
     id: string;
@@ -118,6 +97,8 @@ export interface AdminSummary {
     coverUrl: string | null;
   }[];
   reports: { id: string; propertyId: string; title: string; reason: string; createdAt: string }[];
+  /** The oldest new support messages. */
+  support: { id: string; name: string; topic: string; createdAt: string }[];
   activity: ActivityItem[];
 }
 
@@ -191,13 +172,4 @@ export interface AdminReport {
 
 export interface AdminReportList extends Paginated<AdminReport> {
   counts: { OPEN: number; RESOLVED: number };
-}
-
-export interface AdminLocation {
-  id: string;
-  name: string;
-  distanceKm: number;
-  angleDeg: number;
-  /** Listings that use it, not counting removed or deleted ones. */
-  listings: number;
 }

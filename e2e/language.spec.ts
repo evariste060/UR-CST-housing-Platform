@@ -83,7 +83,17 @@ for (const lang of ['rw', 'fr']) {
     for (const [email, paths] of [
       ['student@demo.ur', ['/student', '/search', '/properties/p1', '/saved', '/account']],
       ['landlord@demo.ur', ['/landlord', '/landlord/properties', '/landlord/inquiries']],
-      ['admin@demo.ur', ['/admin', '/admin/review', '/admin/reports', '/admin/locations']],
+      [
+        'admin@demo.ur',
+        [
+          '/admin',
+          '/admin/review',
+          '/admin/reports',
+          '/admin/users',
+          '/admin/support',
+          '/admin/settings',
+        ],
+      ],
     ] as const) {
       await page.context().clearCookies();
       await page.goto('/login');

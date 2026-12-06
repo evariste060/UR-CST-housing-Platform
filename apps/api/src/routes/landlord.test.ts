@@ -5,10 +5,10 @@ import { prisma } from '../db';
 import {
   clearDatabase,
   createListing,
-  createLocation,
   createTestApp,
   createUser,
   PASSWORD,
+  TEST_PLACE,
 } from '../test/helpers';
 
 beforeEach(clearDatabase);
@@ -48,8 +48,11 @@ function addPhotos(agent: Agent, id: string, ...files: Buffer[]) {
 }
 
 async function readyDraft(agent: Agent) {
-  const location = await createLocation();
-  const draft = await startDraft(agent, { ...ANSWERS, locationId: location.id });
+  const draft = await startDraft(agent, {
+    ...ANSWERS,
+    areaCode: TEST_PLACE.villageCode,
+    coords: TEST_PLACE.coords,
+  });
   await addPhotos(agent, draft.id, PNG);
   return draft;
 }
@@ -224,7 +227,8 @@ describe('submitting', () => {
       title: 'Use at least 5 characters so students can recognise it.',
       type: 'Please choose the accommodation type.',
       description: 'Please write at least 30 characters (now 0).',
-      locationId: 'Please choose the neighbourhood.',
+      areaCode: 'Please choose the village, down from the district.',
+      coords: 'Please place the pin on the house, on the map.',
       rentRwf: 'Please enter the monthly rent in RWF.',
       photos: expect.stringContaining('at least one photo') as string,
     });
@@ -240,9 +244,17 @@ describe('submitting', () => {
     expect(body).toMatchObject({
       title: ANSWERS.title,
       reviewStatus: 'PENDING',
-      area: 'Kiyovu',
-      distanceKm: 1,
+      area: 'Nyarugenge',
+      // Worked out from the pin, not typed in.
+      distanceKm: 0.8,
       hasUnsubmittedChanges: false,
+    });
+    const saved = await prisma.property.findUniqueOrThrow({ where: { id } });
+    expect(saved).toMatchObject({
+      villageCode: TEST_PLACE.villageCode,
+      sectorCode: TEST_PLACE.sectorCode,
+      latitude: TEST_PLACE.coords.lat,
+      longitude: TEST_PLACE.coords.lng,
     });
     const photo = await prisma.propertyPhoto.findFirstOrThrow({ where: { propertyId: id } });
     expect(photo).toMatchObject({ pendingAdd: false, isCover: true });

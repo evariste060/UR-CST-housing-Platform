@@ -3,7 +3,9 @@ import type { SupportMessageInput } from '@urcst/shared';
 import bcrypt from 'bcrypt';
 import { createApp } from '../app';
 import { prisma } from '../db';
-import type { Mailer } from '../lib/mailer';
+import { AppError } from '../lib/errors';
+import type { GoogleVerifier } from '../lib/google';
+import type { Mailer, SupportReplyEmail } from '../lib/mailer';
 import type { Storage } from '../lib/storage';
 import { assertTestDatabase } from './testDatabase';
 
@@ -14,7 +16,7 @@ const passwordHash = bcrypt.hashSync(PASSWORD, 4);
 
 export async function clearDatabase() {
   assertTestDatabase(process.env.DATABASE_URL as string);
-  await prisma.$executeRaw`TRUNCATE "ActivityLog", "PasswordReset", "LandlordProfile", "Location", "User" CASCADE`;
+  await prisma.$executeRaw`TRUNCATE "ActivityLog", "PasswordReset", "LandlordProfile", "PlatformSettings", "User" CASCADE`;
 }
 
 export function createUser(
@@ -36,26 +38,27 @@ export function createUser(
 
 let nextListing = 1;
 
-export async function createLocation(name = 'Kiyovu', distanceKm = 1) {
-  return prisma.location.upsert({
-    where: { name },
-    create: { name, distanceKm },
-    update: {},
-  });
-}
+/** A real village in Kiyovu cell, Nyarugenge sector, and a pin inside it. */
+export const TEST_PLACE = {
+  villageCode: '11090304',
+  sectorCode: '1109',
+  coords: { lat: -1.95223, lng: 30.06478 },
+} as const;
 
 /** An approved, available listing with one photo, unless `overrides` says otherwise. */
 export async function createListing(
   landlordId: string,
   overrides: Partial<Prisma.PropertyUncheckedCreateInput> = {},
 ) {
-  const location = await createLocation();
   const number = nextListing++;
 
   return prisma.property.create({
     data: {
       landlordId,
-      locationId: location.id,
+      villageCode: TEST_PLACE.villageCode,
+      sectorCode: TEST_PLACE.sectorCode,
+      latitude: TEST_PLACE.coords.lat,
+      longitude: TEST_PLACE.coords.lng,
       title: `Listing ${number}`,
       type: 'SINGLE',
       description: 'A tidy room close to campus with good light.',
@@ -79,6 +82,7 @@ export async function createListing(
 export function createTestApp() {
   const sentLinks: string[] = [];
   const supportMessages: SupportMessageInput[] = [];
+  const supportReplies: SupportReplyEmail[] = [];
   const files = new Map<string, Buffer>();
   const storage: Storage = {
     async save(data, extension) {
@@ -97,9 +101,31 @@ export function createTestApp() {
     async sendSupportMessage(message) {
       supportMessages.push(message);
     },
+    async sendSupportReply(reply) {
+      supportReplies.push(reply);
+    },
   };
 
-  return { app: createApp({ mailer, storage }), sentLinks, supportMessages, files };
+  // A Google token in tests is "google:<id>:<email>:<name>".
+  const verifyGoogle: GoogleVerifier = async (credential) => {
+    const [kind, googleId, email, fullName] = credential.split(':');
+    if (kind !== 'google' || !googleId || !email) {
+      throw new AppError(
+        401,
+        'GOOGLE_NOT_ACCEPTED',
+        'Google sign-in did not work. Please try again.',
+      );
+    }
+    return { googleId, email, fullName: fullName ?? 'Google Person' };
+  };
+
+  return {
+    app: createApp({ mailer, storage, verifyGoogle }),
+    sentLinks,
+    supportMessages,
+    supportReplies,
+    files,
+  };
 }
 
 export function tokenFrom(link: string | undefined): string {

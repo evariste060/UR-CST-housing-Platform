@@ -4,6 +4,7 @@ import { useAuth } from '../auth/useAuth';
 import { BLUE_THEME, PORTAL_THEME } from '../lib/portalTheme';
 import { showsFooter, usesStudentSidebar, usesWorkspaceLayout } from '../lib/routes';
 import { A11yDock } from './A11yDock';
+import { AnnouncementBanner } from './AnnouncementBanner';
 import { AppShell } from './AppShell';
 import { CompareTray } from './CompareTray';
 import { DisplayPanel } from './DisplayPanel';
@@ -41,6 +42,7 @@ export function AppLayout() {
       {workspace ? (
         <>
           <AppShell>
+            <AnnouncementBanner />
             <Outlet />
           </AppShell>
           {/* The landlord header has Listen and the display controls itself. */}
@@ -50,6 +52,7 @@ export function AppLayout() {
         // A signed-in student gets the portal look on every page. Guests get the same blue.
         <div className={user?.role === 'STUDENT' ? PORTAL_THEME : BLUE_THEME}>
           <PublicHeader />
+          <AnnouncementBanner />
           {usesStudentSidebar(pathname, user?.role) ? (
             <StudentShell>
               <Outlet />

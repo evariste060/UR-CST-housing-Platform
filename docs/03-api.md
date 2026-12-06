@@ -1,6 +1,6 @@
 # 03 · REST API
 
-Base URL `/api`. JSON in and out. Errors: `{ "error": { "code": "VALIDATION_ERROR", "message": "Plain-English message", "fields": { "rentRwf": "Enter an amount between 10,000 and 1,000,000 RWF." } } }`. Status codes: 400 validation, 401 not logged in, 403 wrong role or not the owner, 404 not found, 409 conflict (e.g. email taken, location in use), 429 too many attempts.
+Base URL `/api`. JSON in and out. Errors: `{ "error": { "code": "VALIDATION_ERROR", "message": "Plain-English message", "fields": { "rentRwf": "Enter an amount between 10,000 and 1,000,000 RWF." } } }`. Status codes: 400 validation, 401 not logged in, 403 wrong role or not the owner, 404 not found, 409 conflict (e.g. email taken), 429 too many attempts.
 
 Legend: 🌐 anyone · 🎓 student · 🏠 landlord (own resources only) · 🛡 admin
 
@@ -9,6 +9,7 @@ Legend: 🌐 anyone · 🎓 student · 🏠 landlord (own resources only) · �
 |---|---|---|---|
 | POST | /auth/register | 🌐 | `{ role: STUDENT\|LANDLORD, fullName, email, phone?, password }` (phone required for landlords). Sets session cookie. |
 | POST | /auth/login | 🌐 | `{ email, password, remember? }`. `remember` keeps the login for 30 days; otherwise it ends when the browser closes. Suspended accounts get 403 with a clear message. Limited to 10 failed attempts per 15 minutes (429). |
+| POST | /auth/google | 🌐 | `{ credential, remember?, role?, phone? }`. `credential` is the Google ID token from the Google button; the API checks it with Google (`GOOGLE_CLIENT_ID`) and needs a verified email. An account with the same Google id or email is signed in (Google is linked to it). Administrators get 403 (password only); suspended accounts get 403. A new person gets `{ needsAccount: true, fullName, email }` until the request includes `role` (and `phone` for landlords); then the account is created (201) with an unknown password, which "Forgot password?" can replace. 503 when Google sign-in is not set up. Shares the login limit. |
 | POST | /auth/logout | 🌐 | Clears cookie. |
 | GET | /auth/me | 🌐 | Current user or `null`. |
 | POST | /auth/forgot-password | 🌐 | Always 200 ("If an account exists…"). Dev: reset link logged to console. Links last 1 hour and work once. Limited to 5 requests per 15 minutes (429). |
@@ -21,13 +22,15 @@ Legend: 🌐 anyone · 🎓 student · 🏠 landlord (own resources only) · �
 ## Properties (public)
 | Method | Path | Who | Notes |
 |---|---|---|---|
-| GET | /properties | 🌐 | Approved only. Query: `q, locationId, minRent, maxRent, maxDistance, types=SINGLE,SHARED, layout=any\|self\|shared, water, electricity, privateBath, security, rooms=any\|1\|2, availableOnly, sort=recommended\|price-asc\|price-desc\|distance, page, pageSize`. Returns `{ items, total, page, pageSize }`. |
+| GET | /properties | 🌐 | Approved only. `q` matches the sector, cell or village name, the title or the landmark; `locationId` is a sector code. Query: `q, locationId, minRent, maxRent, maxDistance, types=SINGLE,SHARED, layout=any\|self\|shared, water, electricity, privateBath, security, rooms=any\|1\|2, availableOnly, sort=recommended\|price-asc\|price-desc\|distance, page, pageSize`. Returns `{ items, total, page, pageSize }`. |
 | GET | /properties?ids=a,b | 🌐 | The listings with these ids, for the Compare, Saved and Recently viewed lists kept on the device. Same approved-only rule. |
 | GET | /properties/counts | 🌐 | Takes the same filters as `/properties`. Returns how many approved listings each filter option would show with the other filters kept: `areas, budgets, distances, types, layouts, facilities, rooms, availability`. |
 | GET | /properties/featured | 🌐 | 3 most recently approved available listings. Every listing summary has `coverUrl` and `photoUrls`, which holds all public photos with the cover first. |
 | GET | /properties/:id | 🌐 | Approved only for the public; owner and admin can see any status. Records a view for logged-in students. Includes landlord display name and only the enabled contact methods. |
 | POST | /properties/:id/reports | 🌐 | `{ reason, details? }`; notifies admins. |
-| GET | /locations | 🌐 | For filters and the wizard. |
+| GET | /locations | 🌐 | The sectors that have approved listings, nearest to campus first: `{ items: [{ id (sector code), name, distanceKm }] }`. For the search filters and the landing page. |
+| GET | /areas | 🌐 | `?parent=&page=&pageSize=` (max 50). The places inside `parent`, A to Z, or the provinces without it. Each has `code, level, name, parentCode, centre {lat,lng}, bbox [w,s,e,n], outline` for the map. 400 for a code that is not digits. |
+| GET | /areas/:code/path | 🌐 | The place and every place above it, largest first. 404 "This place is not in the list. Choose it again." |
 | POST | /search/parse | 🌐 | `{ text }` → filters object (smart search; also used by the header search). |
 
 ## Student
@@ -48,7 +51,7 @@ Legend: 🌐 anyone · 🎓 student · 🏠 landlord (own resources only) · �
 | Method | Path | Notes |
 |---|---|---|
 | GET | /landlord/summary | Totals: properties, available, occupied, pending, changes requested, drafts, new inquiries; recent inquiries; the five most recently updated listings. |
-| GET | /landlord/properties | `?filter=all\|available\|occupied\|pending\|changes\|drafts`, `availability=all\|available\|occupied`, `status=all\|DRAFT\|PENDING\|APPROVED\|CHANGES_REQUESTED\|REJECTED\|REMOVED`, `q` (title or neighbourhood, up to 100 characters), `sort=updated-desc\|updated-asc`. They all combine. Each row has `type` and `updatedAt`. Also returns `counts` for every `filter` value. |
+| GET | /landlord/properties | `?filter=all\|available\|occupied\|pending\|changes\|drafts`, `availability=all\|available\|occupied`, `status=all\|DRAFT\|PENDING\|APPROVED\|CHANGES_REQUESTED\|REJECTED\|REMOVED`, `q` (title or sector, up to 100 characters), `sort=updated-desc\|updated-asc`. They all combine. Each row has `type` and `updatedAt`. Also returns `counts` for every `filter` value. |
 | GET | /landlord/properties/:id | The wizard's view: saved answers over the live listing, and photos. |
 | POST | /landlord/properties | Creates a DRAFT (wizard step 1 autosave). |
 | PATCH | /landlord/properties/:id | Partial update (autosave). Editing an APPROVED listing does not change it until submit. |
@@ -60,14 +63,14 @@ Legend: 🌐 anyone · 🎓 student · 🏠 landlord (own resources only) · �
 | PATCH | /landlord/properties/:id/availability | `{ availability }`; returns previous value for Undo; notifies students who saved it. |
 | DELETE | /landlord/properties/:id | Soft delete. `POST /landlord/properties/:id/restore` for Undo. |
 | GET | /landlord/inquiries | `?status=all\|new\|handled` and `q` (student name or property title). `lastMessage` includes `createdAt`. |
-| GET | /landlord/inquiries/:id | Thread, with the property's cover photo, neighbourhood, rent and review status. Student contact details are not included. |
+| GET | /landlord/inquiries/:id | Thread, with the property's cover photo, sector, rent and review status. Student contact details are not included. |
 | POST | /landlord/inquiries/:id/messages | Reply; marks HANDLED; notifies student. |
 | PATCH | /landlord/inquiries/:id | `{ status }` |
 
 ## Admin
 | Method | Path | Notes |
 |---|---|---|
-| GET | /admin/summary | Counts (pending reviews, open reports, listings, students, landlords), the 5 oldest pending listings, 5 open reports and the 7 latest activity rows. |
+| GET | /admin/summary | Counts (pending reviews, open reports, new support messages, listings, students, landlords), the 5 oldest pending listings, 5 open reports, the 5 oldest new support messages and the 7 latest activity rows. |
 | GET | /admin/listings | `?status=PENDING\|CHANGES_REQUESTED\|APPROVED\|REJECTED\|REMOVED&page=` (default PENDING, oldest first). Drafts and deleted listings are never listed. Includes `counts` per tab. |
 | GET | /admin/listings/:id | The full listing plus landlord contact, review note and a 4-item checklist: rent 10,000–400,000 RWF, at least 3 photos, area within 5 km, description of 60+ characters. |
 | POST | /admin/listings/:id/approve | Approve, request changes and reject work only from PENDING or CHANGES_REQUESTED (409 otherwise). Each notifies the landlord and writes an ActivityLog row. |
@@ -79,7 +82,12 @@ Legend: 🌐 anyone · 🎓 student · 🏠 landlord (own resources only) · �
 | PATCH | /admin/users/:id/status | `{ status: ACTIVE\|SUSPENDED }`; admins cannot change their own (403). Logged. |
 | GET | /admin/reports | `?status=OPEN\|RESOLVED&page=`, with `counts`. |
 | POST | /admin/reports/:id/resolve | `{ note }` required; 409 if already resolved. |
-| GET/POST/PATCH/DELETE | /admin/locations(/:id) | `?q=&page=`; each row has a `listings` count. Name is unique ignoring case ("This location already exists."); distance 0.1–5 km, one decimal. DELETE returns 409 while any listing that is not deleted or removed uses it. |
+| GET | /admin/support | `?status=NEW\|IN_PROGRESS\|RESOLVED&q=&page=` (default NEW, oldest first; the others newest first). `q` searches name, email and message. Includes `counts` per status for the same search. |
+| GET | /admin/support/:id | The message, the sender's account (role) if they were signed in, and every reply. 404 if missing. |
+| POST | /admin/support/:id/replies | `{ message (1–2000) }`. Saves the reply, emails it to the sender through the `mailer`, sends a SUPPORT_REPLIED notification if they have an account, moves NEW to IN_PROGRESS and is logged. |
+| PATCH | /admin/support/:id | `{ status }`. Logged when it changes. The web offers Undo. |
+| GET | /admin/settings | The platform settings, with who changed them last and when. |
+| PUT | /admin/settings | `{ supportEmail, supportPhone ('' or 9+ digits), announcementOn, announcementText (≤ 300, required when on), announcementTone: INFO\|WARNING }`. Logged as SETTINGS_CHANGED. |
 
 ## Notifications
 | Method | Path | Notes |
@@ -93,6 +101,7 @@ Events that create one (Phase 7): inquiry received (landlord), landlord reply (s
 ## Support
 | Method | Path | Auth | Notes |
 |---|---|---|---|
-| POST | /support | 🌐 | `{ name, email, topic, message (10–2000) }`. Sent to the support team through the `mailer` (printed to the API console in development) and logged as an `ActivityLog` row. 5 per 15 minutes per address. `topic` is SEARCH, ACCOUNT, LISTING or PROBLEM. |
+| POST | /support | 🌐 | `{ name, email, topic, message (10–2000) }`. Saved as a `SupportMessage` (with the account if signed in) for the admin Support inbox, sent to the support team through the `mailer` (printed to the API console in development), logged as an `ActivityLog` row, and every active admin gets a SUPPORT_RECEIVED notification. 5 per 15 minutes per address. `topic` is SEARCH, ACCOUNT, LISTING or PROBLEM. |
+| GET | /settings | 🌐 | `{ supportEmail, supportPhone, announcement: { text, tone } \| null }`. The banner shown on every page and the contact shown on Help & support. |
 
 Every moderation and landlord action writes an `ActivityLog` row.

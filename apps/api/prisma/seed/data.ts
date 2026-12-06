@@ -1,6 +1,7 @@
 // Demonstration data from reference/prototype.html. data.test.ts compares it with the prototype.
-// Everyone here is fictional. Distances are approximate and illustrative, not survey data.
+// Everyone here is fictional. Places are real villages; the pins are made up.
 import type { Prisma } from '@prisma/client';
+import { distanceKm, sectorCodeOf } from '@urcst/shared';
 
 const MONTHS: Record<string, string> = { Aug: '08', Sep: '09', Oct: '10', Nov: '11' };
 
@@ -14,16 +15,25 @@ const ADMIN_ID = 'u-admin';
 
 export const DEMO_PASSWORD = 'demo1234';
 
-export const locations: Prisma.LocationCreateManyInput[] = [
-  { id: 'l1', name: 'Kiyovu', angleDeg: 40, distanceKm: 0.8 },
-  { id: 'l2', name: 'Muhima', angleDeg: 320, distanceKm: 1.2 },
-  { id: 'l3', name: 'Biryogo', angleDeg: 200, distanceKm: 1.5 },
-  { id: 'l4', name: 'Nyarugenge Town', angleDeg: 100, distanceKm: 1.0 },
-  { id: 'l5', name: 'Gitega', angleDeg: 250, distanceKm: 1.8 },
-  { id: 'l6', name: 'Kimisagara', angleDeg: 285, distanceKm: 2.4 },
-  { id: 'l7', name: 'Nyamirambo', angleDeg: 215, distanceKm: 3.0 },
-  { id: 'l8', name: 'Rwampara', angleDeg: 175, distanceKm: 3.5 },
-];
+/**
+ * Where each demo listing is: a real village in the prototype's neighbourhood, with a pin inside it.
+ * The distance to campus comes from the pin, so it can differ from the prototype's made-up one.
+ */
+export const PINS: Record<string, { villageCode: string; lat: number; lng: number }> = {
+  p1: { villageCode: '11090304', lat: -1.95223, lng: 30.06478 }, // Imena
+  p2: { villageCode: '11060703', lat: -1.95515, lng: 30.0745 }, // Isangano
+  p3: { villageCode: '11090204', lat: -1.96762, lng: 30.0603 }, // Nyiranuma
+  p4: { villageCode: '11090105', lat: -1.96817, lng: 30.06328 }, // Uburezi
+  p5: { villageCode: '11010113', lat: -1.94693, lng: 30.05244 }, // Vugizo
+  p6: { villageCode: '11040320', lat: -1.95015, lng: 30.04345 }, // Sangwa
+  p7: { villageCode: '11080112', lat: -1.9802, lng: 30.04616 }, // Rugero
+  p8: { villageCode: '11060501', lat: -1.94588, lng: 30.06981 }, // Imihigo
+  p9: { villageCode: '11090310', lat: -1.95866, lng: 30.06846 }, // Muhabura
+  p10: { villageCode: '11090403', lat: -1.97116, lng: 30.05746 }, // Intwari
+  p11: { villageCode: '11010103', lat: -1.94547, lng: 30.05282 }, // Iterambere
+  p12: { villageCode: '11090103', lat: -1.97136, lng: 30.06593 }, // Inyambo
+  p13: { villageCode: '11090202', lat: -1.96643, lng: 30.05919 }, // Gabiro
+};
 
 type SeedUser = Omit<Prisma.UserCreateManyInput, 'passwordHash'>;
 
@@ -79,9 +89,6 @@ export const landlordProfiles: Prisma.LandlordProfileCreateManyInput[] = [
   { userId: 'u10', allowPhone: true, allowWhatsapp: true, allowInApp: true },
 ];
 
-const LOCATION_IDS: Record<string, string> = Object.fromEntries(
-  locations.map((location) => [location.name, location.id as string]),
-);
 const LANDLORD_IDS = { L1: 'u7', L2: 'u8', L3: 'u9' };
 const ROOM_TYPES = {
   single: 'SINGLE',
@@ -94,11 +101,13 @@ const ROOM_TYPES = {
 // p1, p8, p4, the same three the prototype shows on Landing. Other listings use their submitted date.
 const APPROVED_ON: Record<string, string> = { p1: '23 Oct 2026' };
 
+// Each row keeps the prototype's neighbourhood and distance so it reads like the prototype. PINS
+// gives the real place, and the distance comes from the pin.
 function P(
   id: string,
   title: string,
-  area: string,
-  dist: number,
+  _area: string,
+  _dist: number,
   type: keyof typeof ROOM_TYPES,
   rooms: number,
   rent: number,
@@ -113,6 +122,7 @@ function P(
 ): Prisma.PropertyCreateManyInput {
   const submittedAt = kigali(submitted);
   const approved = review === 'approved';
+  const pin = PINS[id]!;
   const reviewedAt = approved ? kigali(APPROVED_ON[id] ?? submitted) : null;
   return {
     id,
@@ -121,9 +131,12 @@ function P(
     type: ROOM_TYPES[type],
     rooms,
     description,
-    locationId: LOCATION_IDS[area] as string,
+    villageCode: pin.villageCode,
+    sectorCode: sectorCodeOf(pin.villageCode),
+    latitude: pin.lat,
+    longitude: pin.lng,
     landmark,
-    distanceKm: dist,
+    distanceKm: distanceKm(pin),
     rentRwf: rent,
     water,
     electricity,
@@ -637,5 +650,36 @@ export const searchHistory: Prisma.SearchHistoryCreateManyInput[] = [
     // Uses the query names from docs/03-api.md, not the prototype's filter keys.
     filters: { q: 'Muhima', maxRent: 60000 },
     createdAt: kigali('31 Oct 2026'),
+  },
+];
+
+/** Contact support messages for the admin Support inbox. Not in the prototype. */
+export const supportMessages: Prisma.SupportMessageCreateManyInput[] = [
+  {
+    id: 'sm1',
+    userId: 'u1',
+    name: 'Aline K. (demo)',
+    email: 'aline.k@demo.ur',
+    topic: 'SEARCH',
+    message: 'When I choose "Within 1 km" I still see rooms that look further away. Is that right?',
+    createdAt: kigali('20 Oct 2026', '09:15'),
+  },
+  {
+    id: 'sm2',
+    name: 'Jean P.',
+    email: 'jean.p@example.com',
+    topic: 'LISTING',
+    message: 'I own a house in Nyamirambo. How do I list it, and how long does approval take?',
+    createdAt: kigali('21 Oct 2026', '14:40'),
+  },
+  {
+    id: 'sm3',
+    userId: 'u2',
+    name: 'Eric N. (demo)',
+    email: 'eric.n@demo.ur',
+    topic: 'ACCOUNT',
+    message: 'I changed my phone number. Will landlords see the new one when I contact them?',
+    status: 'RESOLVED',
+    createdAt: kigali('12 Oct 2026', '11:05'),
   },
 ];

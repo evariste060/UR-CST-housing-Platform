@@ -27,7 +27,8 @@ const ADMIN_ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: '/admin/review', label: 'Listing review', icon: 'shieldcheck' },
   { to: '/admin/users', label: 'Users', icon: 'users' },
   { to: '/admin/reports', label: 'Reported properties', icon: 'flag' },
-  { to: '/admin/locations', label: 'Locations', icon: 'map' },
+  { to: '/admin/support', label: 'Support', icon: 'help' },
+  { to: '/admin/settings', label: 'Settings', icon: 'palette' },
   { to: '/notifications', label: 'Notifications', icon: 'bell' },
 ];
 
@@ -80,9 +81,11 @@ function AdminCount({ to }: { to: string }) {
       ? [data?.counts.pending, 'pending review']
       : to === '/admin/reports'
         ? [data?.counts.openReports, 'open']
-        : to === '/notifications'
-          ? [unread, 'unread']
-          : [0, ''];
+        : to === '/admin/support'
+          ? [data?.counts.newSupport, 'new']
+          : to === '/notifications'
+            ? [unread, 'unread']
+            : [0, ''];
   if (!count) return null;
   return (
     <span className={SIDE_COUNT}>

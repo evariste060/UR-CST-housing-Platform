@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { LatLng, PlaceNames } from './geo';
 
 export const roomTypeSchema = z.enum(['SINGLE', 'SHARED', 'STUDIO', 'APARTMENT']);
 export type RoomType = z.infer<typeof roomTypeSchema>;
@@ -87,6 +88,7 @@ export const paginationSchema = z.object({
 
 export const propertyQuerySchema = searchFiltersSchema.extend({
   ...paginationSchema.shape,
+  /** A sector code, from GET /locations. */
   locationId: z.string().min(1).optional(),
   sort: sortSchema.default('recommended'),
   /** Fetches named listings, for Compare and a guest's Saved list. */
@@ -159,9 +161,10 @@ export interface PropertyDetail extends PropertySummary {
   description: string;
   address: string | null;
   reviewStatus: ReviewStatus;
-  /** How far the middle of the neighbourhood is from campus. */
-  areaDistanceKm: number;
-  pin: { x: number; y: number } | null;
+  /** The village, cell, sector and district, all official names. */
+  place: PlaceNames;
+  /** The house, as the landlord placed it on the map. */
+  coords: LatLng;
   photos: PropertyPhotoDto[];
   landlord: {
     name: string;
@@ -173,9 +176,10 @@ export interface PropertyDetail extends PropertySummary {
   };
 }
 
+/** A sector that has listings, offered as an area in search. `id` is its official code. */
 export interface LocationDto {
   id: string;
   name: string;
+  /** From the middle of the sector to campus. */
   distanceKm: number;
-  angleDeg: number;
 }

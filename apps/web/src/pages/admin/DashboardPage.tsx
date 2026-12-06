@@ -17,10 +17,14 @@ const ACTIVITY_ICONS: Record<string, IconName> = {
   REPORT_CREATED: 'flag',
   REPORT_RECEIVED: 'flag',
   SUPPORT_MESSAGE_SENT: 'mail',
+  SUPPORT_REPLIED: 'mail',
+  SUPPORT_STATUS: 'help',
+  SETTINGS_CHANGED: 'palette',
   REPORT_RESOLVED: 'check',
   USER_SUSPENDED: 'lock',
   USER_ACTIVE: 'user',
   USER_REGISTERED: 'user',
+  // Older activity, from when administrators managed neighbourhoods.
   LOCATION_ADDED: 'map',
   LOCATION_EDITED: 'map',
   LOCATION_REMOVED: 'map',
@@ -30,7 +34,8 @@ const QUICK: { to: string; label: string; icon: IconName }[] = [
   { to: '/admin/review', label: 'Review listings', icon: 'shieldcheck' },
   { to: '/admin/users', label: 'Manage users', icon: 'users' },
   { to: '/admin/reports', label: 'Reported properties', icon: 'flag' },
-  { to: '/admin/locations', label: 'Locations', icon: 'map' },
+  { to: '/admin/support', label: 'Support messages', icon: 'help' },
+  { to: '/admin/settings', label: 'Platform settings', icon: 'palette' },
 ];
 
 const when = (iso: string) => `${formatDay(iso)}, ${formatTime(iso)}`;
@@ -125,13 +130,17 @@ export function AdminDashboardPage() {
           <div className="grid grid-cols-1 gap-6 min-[1280px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <DashCard
               title={t('Needs your attention')}
-              count={data.counts.pending + data.counts.openReports}
-              intro={t('Listings waiting for review and open reports, oldest listings first.')}
+              count={data.counts.pending + data.counts.openReports + data.counts.newSupport}
+              intro={t(
+                'Listings waiting for review, open reports and new support messages, oldest first.',
+              )}
             >
-              {data.pending.length === 0 && data.reports.length === 0 ? (
+              {data.pending.length === 0 &&
+              data.reports.length === 0 &&
+              data.support.length === 0 ? (
                 <p className="muted m-0 flex items-center gap-2">
                   <Icon name="check" />
-                  {t('Nothing waiting. All listings and reports are handled.')}
+                  {t('Nothing waiting. All listings, reports and messages are handled.')}
                 </p>
               ) : (
                 <ul className="m-0 flex list-none flex-col p-0">
@@ -177,6 +186,31 @@ export function AdminDashboardPage() {
                         className={buttonClass({ variant: 'secondary', size: 'sm' })}
                         to="/admin/reports"
                         aria-label={t('Open the report on {title}', { title })}
+                      >
+                        {t('Open')}
+                      </Link>
+                    </li>
+                  ))}
+                  {data.support.map(({ id, name, topic, createdAt }) => (
+                    <li
+                      key={id}
+                      className="mini flex items-center gap-3 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0"
+                    >
+                      <span className="grid h-12 w-14 flex-none place-items-center rounded-md bg-blue-50 text-blue-700">
+                        <Icon name="help" />
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <b className="truncate">
+                          {t('Support:')} {tNode(name)}
+                        </b>
+                        <span className="text-sm text-muted">
+                          {tNode(topic)} · {tNode(formatDate(createdAt))}
+                        </span>
+                      </span>
+                      <Link
+                        className={buttonClass({ variant: 'secondary', size: 'sm' })}
+                        to={`/admin/support/${id}`}
+                        aria-label={t('Open the message from {name}', { name })}
                       >
                         {t('Open')}
                       </Link>

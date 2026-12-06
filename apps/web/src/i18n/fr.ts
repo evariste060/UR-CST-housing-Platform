@@ -1702,4 +1702,217 @@ export const fr: Dictionary = {
   'Hide step names': 'Masquer le nom des étapes',
   'Photo uploaded successfully.': 'Photo ajoutée avec succès.',
   '{count} photos uploaded successfully.': '{count} photos ajoutées avec succès.',
+  // Places and maps
+  '(opens Google Maps)': '(ouvre Google Maps)',
+  '{km} from UR-CST in a straight line': "à {km} de l'UR-CST à vol d'oiseau",
+  '{km} in a straight line': "{km} à vol d'oiseau",
+  '{village} village, {cell} cell, {sector} sector, {district} district':
+    'Village {village}, cellule {cell}, secteur {sector}, district {district}',
+  'About {minutes} min walk ({km})': 'Environ {minutes} min à pied ({km})',
+  'Choose each place in turn, from the district down to the village. The map follows your choices, and you can also tap a place on the map.':
+    "Choisissez chaque lieu à tour de rôle, du district jusqu'au village. La carte suit vos choix, et vous pouvez aussi toucher un lieu sur la carte.",
+  'Choose the {level} in the list or on the map.':
+    'Choisissez : {level}, dans la liste ou sur la carte.',
+  'City of Kigali': 'Ville de Kigali',
+  'Directions from the landlord:': 'Indications du propriétaire :',
+  'Exact spot of the house': 'Emplacement exact de la maison',
+  'Finding your location…': 'Recherche de votre position…',
+  'Get directions': "Obtenir l'itinéraire",
+  'Loading {level} list…': 'Chargement de la liste : {level}…',
+  'Loading the map…': 'Chargement de la carte…',
+  'Loading the places…': 'Chargement des lieux…',
+  'Map of {place}. Tap a place on the map to choose it.':
+    'Carte de {place}. Touchez un lieu sur la carte pour le choisir.',
+  'Map of {place}. Tap where the house is to place the pin.':
+    "Carte de {place}. Touchez l'emplacement de la maison pour placer le repère.",
+  'Map showing the house, the UR-CST campus gate and the walking route between them.':
+    "Carte montrant la maison, l'entrée du campus UR-CST et l'itinéraire à pied entre les deux.",
+  'Move the pin a little (about 10 m each press)':
+    'Déplacer un peu le repère (environ 10 m par appui)',
+  'No pin yet. Tap the map where the house is.':
+    "Pas encore de repère. Touchez la carte à l'emplacement de la maison.",
+  'Students use this pin to get directions. Put it on the house itself, not the road.':
+    'Les étudiants utilisent ce repère pour trouver leur chemin. Placez-le sur la maison elle-même, pas sur la route.',
+  'Tap the map where the house is, or drag the pin.':
+    "Touchez la carte à l'emplacement de la maison, ou faites glisser le repère.",
+  'The list of places could not be loaded. Check your connection and try again.':
+    "La liste des lieux n'a pas pu être chargée. Vérifiez votre connexion et réessayez.",
+  'The map is not available right now. The place names and directions below still work.':
+    "La carte n'est pas disponible pour le moment. Les noms des lieux et les indications ci-dessous fonctionnent toujours.",
+  'The pin is outside {village} village. Check that it is on the house, or choose the right village.':
+    "Le repère est en dehors du village {village}. Vérifiez qu'il est sur la maison, ou choisissez le bon village.",
+  'This browser cannot share your location. Tap the map instead.':
+    'Ce navigateur ne peut pas partager votre position. Touchez plutôt la carte.',
+  'Use my current location': 'Utiliser ma position actuelle',
+  'Walking route from campus': 'Itinéraire à pied depuis le campus',
+  'Where is the house?': 'Où se trouve la maison ?',
+  'Works best when you are standing at the house.':
+    'Fonctionne mieux lorsque vous êtes devant la maison.',
+  'Your location could not be found. Allow location access, or tap the map instead.':
+    "Votre position est introuvable. Autorisez l'accès à la position, ou touchez plutôt la carte.",
+  'Your location is outside the City of Kigali. Stand at the house, or tap the map.':
+    'Votre position est en dehors de la ville de Kigali. Placez-vous devant la maison, ou touchez la carte.',
+  Province: 'Province',
+  District: 'District',
+  Sector: 'Secteur',
+  Cell: 'Cellule',
+  Village: 'Village',
+  North: 'Nord',
+  South: 'Sud',
+  West: 'Ouest',
+  East: 'Est',
+  'Village, cell, sector, district': 'Village, cellule, secteur, district',
+  'Not placed yet': 'Pas encore placé',
+  'e.g., Muhima, Gitega…': 'Ex. : Muhima, Gitega…',
+  'Please choose the village, down from the district.':
+    'Veuillez choisir le village, en partant du district.',
+  'Please place the pin on the house, on the map.':
+    'Veuillez placer le repère sur la maison, sur la carte.',
+  'Place the pin inside the City of Kigali.': 'Placez le repère dans la ville de Kigali.',
+  'This place is not in the list. Choose it again.':
+    "Ce lieu n'est pas dans la liste. Choisissez-le à nouveau.",
+  'This listing has no village or map pin, so it cannot be shown.':
+    "Cette annonce n'a ni village ni repère sur la carte, elle ne peut donc pas être affichée.",
+  'Choose the place above first': "Choisissez d'abord le lieu au-dessus",
+  'Choose…': 'Choisir…',
+  // Compare page
+  '{count} of 4 facilities': '{count} équipements sur 4',
+  'At a glance': 'En un coup d’œil',
+  'Saved: {title}': 'Enregistré : {title}',
+  'Save {title}': 'Enregistrer {title}',
+  'These properties are the same in every row. Turn off "Show only differences" to see them all.':
+    'Ces logements sont identiques sur chaque ligne. Désactivez « Afficher seulement les différences » pour tout voir.',
+  'Lowest rent': 'Loyer le plus bas',
+  'Closest to UR-CST': "Le plus proche de l'UR-CST",
+  'Most included': 'Le plus complet',
+  'Show only differences': 'Afficher seulement les différences',
+  ' · guest': ' · invité',
+  ' · signed in as a {p0}': ' · connecté en tant que {p0}',
+  '{p0} support messages': "Messages d'assistance : {p0}",
+  'A message at the top of every page, for everyone. Use it for planned maintenance or important news.':
+    'Un message en haut de chaque page, pour tout le monde. Utilisez-le pour une maintenance prévue ou une information importante.',
+  'About this message': 'À propos de ce message',
+  Account: 'Compte',
+  'Announcement text': "Texte de l'annonce",
+  'Announcement:': 'Annonce :',
+  'Back to support messages': "Retour aux messages d'assistance",
+  Banner: 'Bannière',
+  'Banner style': 'Style de la bannière',
+  'Change what everyone sees across the platform. Each change is recorded.':
+    'Modifiez ce que tout le monde voit sur la plateforme. Chaque modification est enregistrée.',
+  'Check the link, or go back to the support inbox.':
+    "Vérifiez le lien ou retournez à la boîte d'assistance.",
+  'Discard changes': 'Annuler les modifications',
+  'Everyone sees the new banner and support contact straight away.':
+    "Tout le monde voit tout de suite la nouvelle bannière et le contact d'assistance.",
+  'Guest (not signed in)': 'Invité (non connecté)',
+  'Hide this announcement': 'Masquer cette annonce',
+  'Important:': 'Important :',
+  'In progress': 'En cours',
+  'It moves to Resolved. You can reopen it later.':
+    'Il passe dans Résolus. Vous pourrez le rouvrir plus tard.',
+  'Last changed by {name} on {date}.': 'Modifié pour la dernière fois par {name} le {date}.',
+  'Leave it empty to show only the email.': "Laissez vide pour n'afficher que l'e-mail.",
+  'Listings waiting for review, open reports and new support messages, oldest first.':
+    "Annonces en attente, signalements ouverts et nouveaux messages d'assistance, les plus anciens d'abord.",
+  'Loading support messages': "Chargement des messages d'assistance",
+  'Loading the message': 'Chargement du message',
+  'Loading the settings': 'Chargement des paramètres',
+  'Mark as in progress': 'Marquer en cours',
+  'Mark as resolved': 'Marquer comme résolu',
+  'Mark this message as resolved?': 'Marquer ce message comme résolu ?',
+  'Marked as {p0}.': 'Marqué : {p0}.',
+  'Message from {name}': 'Message de {name}',
+  'Message not found': 'Message introuvable',
+  'Message status': 'Statut du message',
+  messages: 'messages',
+  'Messages sent through Contact support. Reply by email and mark them resolved.':
+    "Messages envoyés via Contacter l'assistance. Répondez par e-mail et marquez-les comme résolus.",
+  'Moved back to {p0}.': 'Remis dans : {p0}.',
+  'No messages match your search': 'Aucun message ne correspond à votre recherche',
+  'No reply yet. Write one below.': 'Pas encore de réponse. Écrivez-en une ci-dessous.',
+  'No unsaved changes.': 'Aucune modification non enregistrée.',
+  'Not changed yet. These are the starting settings.':
+    'Pas encore modifié. Ce sont les paramètres de départ.',
+  'Nothing waiting. All listings, reports and messages are handled.':
+    'Rien en attente. Annonces, signalements et messages sont tous traités.',
+  'Open and reply': 'Ouvrir et répondre',
+  'Open the message from {name}': 'Ouvrir le message de {name}',
+  'Platform settings': 'Paramètres de la plateforme',
+  Reopen: 'Rouvrir',
+  Replies: 'Réponses',
+  'replies sent': 'réponses envoyées',
+  'reply sent': 'réponse envoyée',
+  'Reply sent to {email}.': 'Réponse envoyée à {email}.',
+  'Save settings': 'Enregistrer les paramètres',
+  'Save these settings?': 'Enregistrer ces paramètres ?',
+  'Search by name, email or message': 'Rechercher par nom, e-mail ou message',
+  'Search support messages': "Rechercher dans les messages d'assistance",
+  Sender: 'Expéditeur',
+  'Sending a reply moves a new message to In progress.':
+    'Envoyer une réponse fait passer un nouveau message dans En cours.',
+  'Sent by email to {email}.': 'Envoyé par e-mail à {email}.',
+  'Settings saved. Everyone sees the changes now.':
+    'Paramètres enregistrés. Tout le monde voit les changements maintenant.',
+  'Shown on the Help & support page, next to the Contact support form.':
+    "Affiché sur la page Aide et assistance, à côté du formulaire Contacter l'assistance.",
+  'Signed in as a {p0}': 'Connecté en tant que {p0}',
+  'Site announcement': 'Annonce du site',
+  'Support contact': "Contact d'assistance",
+  'Support contact settings': "Paramètres du contact d'assistance",
+  'Support email': "E-mail d'assistance",
+  'Support message pages': "Pages des messages d'assistance",
+  'Support messages': "Messages d'assistance",
+  'Support phone (optional)': "Téléphone d'assistance (facultatif)",
+  'Support:': 'Assistance :',
+  'The banner is hidden, so nobody sees this yet.':
+    'La bannière est masquée, personne ne la voit encore.',
+  'The earlier settings are back.': 'Les paramètres précédents sont rétablis.',
+  'The support contact changes for everyone straight away. No banner is shown.':
+    "Le contact d'assistance change tout de suite pour tous. Aucune bannière n'est affichée.",
+  'Unable to load support messages.': "Impossible de charger les messages d'assistance.",
+  'Unable to load the settings.': 'Impossible de charger les paramètres.',
+  'Unable to load this message.': 'Impossible de charger ce message.',
+  'Up to 300 characters. Write it in plain words, from the reader’s side.':
+    '300 caractères au plus. Écrivez simplement, du point de vue du lecteur.',
+  View: 'Voir',
+  'Write the announcement to see a preview.': "Écrivez l'annonce pour voir un aperçu.",
+  'You have not replied yet. It moves to Resolved. You can reopen it later.':
+    "Vous n'avez pas encore répondu. Il passe dans Résolus. Vous pourrez le rouvrir plus tard.",
+  'You have unsaved changes.': 'Vous avez des modifications non enregistrées.',
+  'Your reply': 'Votre réponse',
+  Settings: 'Paramètres',
+  Message: 'Message',
+  new: 'nouveaux',
+  'Show the banner': 'Afficher la bannière',
+  'Hide the banner': 'Masquer la bannière',
+  'Information (blue)': 'Information (bleu)',
+  'Warning (amber)': 'Avertissement (ambre)',
+  'No new messages': 'Aucun nouveau message',
+  'Every message has been read. New ones appear here.':
+    'Tous les messages ont été lus. Les nouveaux apparaîtront ici.',
+  'Nothing in progress': 'Rien en cours',
+  'Messages you reply to move here until you resolve them.':
+    "Les messages auxquels vous répondez arrivent ici jusqu'à leur résolution.",
+  'No resolved messages yet': "Aucun message résolu pour l'instant",
+  'Resolved messages appear here.': 'Les messages résolus apparaissent ici.',
+  'By creating an account you accept the Terms of Use and the Privacy notice.':
+    "En créant un compte, vous acceptez les Conditions d'utilisation et l'Avis de confidentialité.",
+  'Continue with Google': 'Continuer avec Google',
+  'Finish creating your account': 'Terminez la création de votre compte',
+  'Google sign-in could not load. Use your email and password instead.':
+    "La connexion Google n'a pas pu se charger. Utilisez votre e-mail et votre mot de passe.",
+  'Landlords can call you back on it.': 'Les propriétaires peuvent vous rappeler à ce numéro.',
+  'or with your email': 'ou avec votre e-mail',
+  'Sign up with Google': "S'inscrire avec Google",
+  'Signed in with Google as': 'Connecté avec Google en tant que',
+  'Students use it to contact you about your rooms.':
+    "Les étudiants l'utilisent pour vous contacter au sujet de vos chambres.",
+  'Please choose an account type.': 'Veuillez choisir un type de compte.',
+  'Google sign-in did not work. Please try again.':
+    "La connexion Google n'a pas fonctionné. Veuillez réessayer.",
+  'Administrators log in with their email and password.':
+    'Les administrateurs se connectent avec leur e-mail et leur mot de passe.',
+  'Google sign-in is not available. Use your email and password.':
+    "La connexion Google n'est pas disponible. Utilisez votre e-mail et votre mot de passe.",
 };

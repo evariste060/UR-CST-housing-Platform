@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { distanceKm, insideOutline, sectorCodeOf } from '@urcst/shared';
 import { describe, expect, it } from 'vitest';
 import {
   activity,
@@ -6,13 +7,13 @@ import {
   inquiryMessages,
   kigali,
   landlordProfiles,
-  locations,
   notifications,
   photos,
   properties,
   reports,
   users,
 } from './data';
+import { readAreas } from './areas';
 import { photo } from './photos';
 
 type Row = Record<string, unknown>;
@@ -52,7 +53,6 @@ const byId = <T extends { id?: string }>(rows: T[], id: string) => {
 
 describe('demo data matches the prototype', () => {
   it('has the expected totals', () => {
-    expect(locations).toHaveLength(8);
     expect(properties).toHaveLength(13);
     expect(properties.filter((p) => p.reviewStatus === 'APPROVED')).toHaveLength(11);
     expect(properties.filter((p) => p.reviewStatus === 'PENDING')).toHaveLength(2);
@@ -63,24 +63,14 @@ describe('demo data matches the prototype', () => {
     expect(activity).toHaveLength(4);
   });
 
-  it('copies the locations', () => {
-    expect(
-      locations.map(({ name, angleDeg, distanceKm }) => ({ name, angleDeg, distanceKm })),
-    ).toEqual(
-      proto.LOCATIONS_SEED.map((l) => ({ name: l.name, angleDeg: l.angle, distanceKm: l.km })),
-    );
-  });
-
   it('copies every property', () => {
     expect(properties.map((p) => p.id)).toEqual(proto.PROPERTIES_SEED.map((p) => p.id));
 
     for (const source of proto.PROPERTIES_SEED) {
       const seeded = byId(properties, source.id as string);
-      const location = byId(locations, seeded.locationId as string);
 
       expect(seeded).toMatchObject({
         title: source.title,
-        distanceKm: source.dist,
         type: String(source.type).toUpperCase(),
         rooms: source.rooms,
         rentRwf: source.rent,
@@ -95,7 +85,20 @@ describe('demo data matches the prototype', () => {
         landmark: source.landmark,
         submittedAt: kigali(source.submitted as string),
       });
-      expect(location.name).toBe(source.area);
+    }
+  });
+
+  it('puts every pin inside its village, with the distance worked out from the pin', () => {
+    const areas = new Map(readAreas().map((area) => [area.code, area]));
+
+    for (const seeded of properties) {
+      const pin = { lat: seeded.latitude as number, lng: seeded.longitude as number };
+      const village = areas.get(seeded.villageCode as string);
+
+      expect(village?.level).toBe('VILLAGE');
+      expect(insideOutline(pin, village!.outline)).toBe(true);
+      expect(seeded.sectorCode).toBe(sectorCodeOf(village!.code));
+      expect(seeded.distanceKm).toBe(distanceKm(pin));
     }
   });
 

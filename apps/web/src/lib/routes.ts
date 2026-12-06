@@ -45,7 +45,8 @@ const STATIC_TRAILS: Record<string, Crumb[]> = {
   '/admin/review': [ADMIN, { label: 'Listing review' }],
   '/admin/users': [ADMIN, { label: 'Users' }],
   '/admin/reports': [ADMIN, { label: 'Reported properties' }],
-  '/admin/locations': [ADMIN, { label: 'Locations' }],
+  '/admin/support': [ADMIN, { label: 'Support' }],
+  '/admin/settings': [ADMIN, { label: 'Settings' }],
 };
 
 /** The path to a page, used to name it when it opens. `title` names the listing on property pages. */
@@ -67,6 +68,9 @@ export function crumbsFor(pathname: string, role?: Role, title = 'Property'): Cr
   }
   if (/^\/admin\/review\/[^/]+$/.test(path)) {
     return [ADMIN, { label: 'Listing review', to: '/admin/review' }, { label: title }];
+  }
+  if (/^\/admin\/support\/[^/]+$/.test(path)) {
+    return [ADMIN, { label: 'Support', to: '/admin/support' }, { label: 'Message' }];
   }
   if (path === '/landlord/properties/new')
     return [LANDLORD, PROPERTIES, { label: 'Add accommodation' }];
@@ -181,7 +185,14 @@ export const QUICK_FIND_PAGES: QuickFindPage[] = [
   page('Listing review', '/admin/review', 'shieldcheck', ['ADMIN'], 'approve reject pending'),
   page('User management', '/admin/users', 'users', ['ADMIN'], 'accounts suspend'),
   page('Reported properties', '/admin/reports', 'flag', ['ADMIN'], 'reports complaints'),
-  page('Locations', '/admin/locations', 'map', ['ADMIN'], 'neighbourhoods areas'),
+  page('Support messages', '/admin/support', 'help', ['ADMIN'], 'help contact inbox reply'),
+  page(
+    'Platform settings',
+    '/admin/settings',
+    'palette',
+    ['ADMIN'],
+    'announcement banner email phone',
+  ),
   page(
     'Notifications',
     '/notifications',

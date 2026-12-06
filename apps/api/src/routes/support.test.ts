@@ -25,6 +25,26 @@ describe('contact support', () => {
       action: 'SUPPORT_MESSAGE_SENT',
       text: 'Aline K. contacted support about searching for rooms',
     });
+    expect(await prisma.supportMessage.findFirst()).toMatchObject({
+      userId: null,
+      email: 'aline@example.com',
+      topic: 'SEARCH',
+      status: 'NEW',
+    });
+  });
+
+  it('saves the message for the admin inbox and tells every active administrator', async () => {
+    const { app } = createTestApp();
+    const admin = await createUser({ email: 'admin@example.com', role: 'ADMIN' });
+
+    await request(app).post('/api/support').send(MESSAGE);
+
+    const saved = await prisma.supportMessage.findFirstOrThrow();
+    expect(await prisma.notification.findFirst({ where: { userId: admin.id } })).toMatchObject({
+      type: 'SUPPORT_RECEIVED',
+      text: 'New support message from Aline K. about searching for rooms.',
+      link: `/admin/support/${saved.id}`,
+    });
   });
 
   it('records who sent it when they are logged in', async () => {
@@ -36,6 +56,7 @@ describe('contact support', () => {
     await agent.post('/api/support').send(MESSAGE);
 
     expect(await prisma.activityLog.findFirst()).toMatchObject({ actorId: student.id });
+    expect(await prisma.supportMessage.findFirst()).toMatchObject({ userId: student.id });
   });
 
   it('explains each problem in the form', async () => {

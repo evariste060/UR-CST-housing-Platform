@@ -6,11 +6,13 @@ import { AvailabilityBadge, badgeClass } from '../components/Badge';
 import { Button, buttonClass } from '../components/Button';
 import { Icon } from '../components/Icon';
 import { ListingCard } from '../components/ListingCard';
+import { ToggleChip } from '../components/PickGroup';
 import { EmptyState, ErrorState, SkeletonCards } from '../components/StateBlocks';
 import { useToast } from '../components/Toast';
 import { api } from '../lib/api';
 import { formatNumber, formatRwf, layoutLabel, typeLabel, formatKm } from '../lib/format';
 import { MAX_COMPARE, useCompare } from '../student/CompareProvider';
+import { useSaved } from '../student/SavedProvider';
 import { usePropertiesByIds } from '../student/queries';
 import { t, tNode } from '../i18n';
 
@@ -166,16 +168,153 @@ function AddProperty() {
   );
 }
 
-function CompareTable({ properties }: { properties: PropertySummary[] }) {
+const facilityCount = (p: PropertySummary) =>
+  [p.water, p.electricity, p.bathroom === 'PRIVATE', p.security].filter(Boolean).length;
+
+/** The single best property for each thing students weigh most, so the choice is quick. */
+function AtAGlance({ properties }: { properties: PropertySummary[] }) {
+  const cheapest = [...properties].sort((a, b) => a.rentRwf - b.rentRwf)[0]!;
+  const closest = [...properties].sort((a, b) => a.distanceKm - b.distanceKm)[0]!;
+  const fullest = [...properties].sort((a, b) => facilityCount(b) - facilityCount(a))[0]!;
+  const tiles = [
+    {
+      icon: 'coins' as const,
+      label: 'Lowest rent',
+      property: cheapest,
+      value: <span className="num">{formatRwf(cheapest.rentRwf)}</span>,
+    },
+    {
+      icon: 'pin' as const,
+      label: 'Closest to UR-CST',
+      property: closest,
+      value: <span className="num">{formatKm(closest.distanceKm)}</span>,
+    },
+    {
+      icon: 'check' as const,
+      label: 'Most included',
+      property: fullest,
+      value: t('{count} of 4 facilities', { count: facilityCount(fullest) }),
+    },
+  ];
+
+  return (
+    <section aria-labelledby="glance-h" className="mb-5">
+      <h2 id="glance-h" className="sr-only">
+        {t('At a glance')}
+      </h2>
+      <ul className="m-0 grid list-none gap-3 p-0 tablet:grid-cols-3">
+        {tiles.map(({ icon, label, property, value }) => (
+          <li
+            key={label}
+            className="flex items-start gap-3 rounded-lg border border-line bg-card p-4"
+          >
+            <span className="grid size-10 flex-none place-items-center rounded-md bg-blue-50 text-blue-700">
+              <Icon name={icon} />
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-sm text-muted">{tNode(label)}</span>
+              <Link className="truncate font-semibold text-ink" to={`/properties/${property.id}`}>
+                {tNode(property.title)}
+              </Link>
+              <span className="text-sm font-semibold text-blue-700">{value}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** A property's column heading: what it is, and everything a student can do with it. */
+function PropertyHead({ property }: { property: PropertySummary }) {
   const compare = useCompare();
+  const saved = useSaved();
+  const { id, title, coverUrl, rentRwf, availability } = property;
+  const isSaved = saved.isSaved(id);
+
+  return (
+    <th scope="col" className="head-cell align-top">
+      <div className="flex flex-col gap-2.5">
+        <div className="relative">
+          {coverUrl ? (
+            <img src={coverUrl} alt="" />
+          ) : (
+            <span className="grid h-[120px] place-items-center rounded-[10px] bg-surface text-muted">
+              <Icon name="image" />
+            </span>
+          )}
+          <button
+            type="button"
+            className="absolute top-2 right-2 grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-card text-ink shadow-soft hover:bg-red-50 hover:text-red-text"
+            aria-label={t('Remove {title} from compare', { title })}
+            onClick={() => compare.toggle(id)}
+          >
+            <Icon name="x" />
+          </button>
+        </div>
+        <Link className="cmp-title mt-0! font-semibold" to={`/properties/${id}`}>
+          {tNode(title)}
+        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <b className="num text-blue-700">{formatRwf(rentRwf)}</b>
+          <AvailabilityBadge availability={availability} />
+        </div>
+        <Link
+          className={buttonClass({ block: true })}
+          to={`/properties/${id}/contact`}
+          aria-label={t('Contact the landlord of {title}', { title })}
+        >
+          <Icon name="message" />
+          {t('Contact landlord')}
+        </Link>
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            className={buttonClass({ variant: 'secondary', size: 'sm' })}
+            to={`/properties/${id}`}
+            aria-label={t('Details of {title}', { title })}
+          >
+            <Icon name="eye" />
+            {t('Details')}
+          </Link>
+          <Button
+            variant={isSaved ? 'outline' : 'secondary'}
+            size="sm"
+            icon={isSaved ? 'check' : 'heart'}
+            aria-pressed={isSaved}
+            aria-label={isSaved ? t('Saved: {title}', { title }) : t('Save {title}', { title })}
+            onClick={() => saved.toggle(id)}
+          >
+            {isSaved ? t('Saved') : t('Save')}
+          </Button>
+        </div>
+      </div>
+    </th>
+  );
+}
+
+function CompareTable({ properties }: { properties: PropertySummary[] }) {
+  const [onlyDifferences, setOnlyDifferences] = useState(false);
+  const all = rows(properties).map((row) => ({
+    ...row,
+    differs: new Set(properties.map(row.key)).size > 1,
+  }));
+  const shown = onlyDifferences ? all.filter(({ differs }) => differs) : all;
 
   return (
     <>
-      <div className="row-between cmp-head">
-        <p className="tip">
-          <Icon name="info" />
-          {t('Rows marked "Differs" are where these properties are not the same.')}
-        </p>
+      <AtAGlance properties={properties} />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <ToggleChip
+            label="Show only differences"
+            icon="filter"
+            pressed={onlyDifferences}
+            onToggle={() => setOnlyDifferences(!onlyDifferences)}
+          />
+          <span className="t-support">
+            {t('Rows marked "Differs" are where these properties are not the same.')}
+          </span>
+        </div>
         {properties.length < MAX_COMPARE ? (
           <AddProperty />
         ) : (
@@ -191,62 +330,32 @@ function CompareTable({ properties }: { properties: PropertySummary[] }) {
           </caption>
           <thead>
             <tr>
-              <th scope="col">{t('Property')}</th>
-              {properties.map(({ id, title, coverUrl }) => (
-                <th scope="col" className="head-cell" key={id}>
-                  {coverUrl && <img src={coverUrl} alt="" />}
-                  <Link className="cmp-title" to={`/properties/${id}`}>
-                    {tNode(title)}
-                  </Link>
-                  <div className="row cmp-actions">
-                    <Link
-                      className={buttonClass({ variant: 'secondary', size: 'sm' })}
-                      to={`/properties/${id}`}
-                      aria-label={t('Details of {title}', { title })}
-                    >
-                      {t('Details')}
-                    </Link>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon="x"
-                      aria-label={t('Remove {title} from compare', { title })}
-                      onClick={() => compare.toggle(id)}
-                    >
-                      {t('Remove')}
-                    </Button>
-                  </div>
-                </th>
+              <th scope="col" className="align-bottom">
+                {t('Property')}
+              </th>
+              {properties.map((property) => (
+                <PropertyHead key={property.id} property={property} />
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows(properties).map(({ label, cell, key }) => {
-              const differs = new Set(properties.map(key)).size > 1;
-              return (
-                <tr key={label} className={differs ? 'diff' : undefined}>
-                  <th scope="row">{tNode(label)}</th>
-                  {properties.map((property) => (
-                    <td key={property.id}>{tNode(cell(property))}</td>
-                  ))}
-                </tr>
-              );
-            })}
-            <tr>
-              <th scope="row">{t('Action')}</th>
-              {properties.map(({ id, title }) => (
-                <td key={id}>
-                  <Link
-                    className={buttonClass({ size: 'sm' })}
-                    to={`/properties/${id}/contact`}
-                    aria-label={t('Contact the landlord of {title}', { title })}
-                  >
-                    <Icon name="message" />
-                    {t('Contact')}
-                  </Link>
+            {shown.map(({ label, cell, differs }) => (
+              <tr key={label} className={differs ? 'diff' : undefined}>
+                <th scope="row">{tNode(label)}</th>
+                {properties.map((property) => (
+                  <td key={property.id}>{tNode(cell(property))}</td>
+                ))}
+              </tr>
+            ))}
+            {shown.length === 0 && (
+              <tr>
+                <td colSpan={properties.length + 1}>
+                  {t(
+                    'These properties are the same in every row. Turn off "Show only differences" to see them all.',
+                  )}
                 </td>
-              ))}
-            </tr>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

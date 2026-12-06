@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client';
-import type { PropertyDetail, PropertySummary, Role } from '@urcst/shared';
+import type { PlaceNames, PropertyDetail, PropertySummary, Role } from '@urcst/shared';
 
 /** The only listings students and guests may ever see. */
 export const PUBLIC_LISTING = {
@@ -10,8 +10,13 @@ export const PUBLIC_LISTING = {
 /** A photo added in the wizard stays hidden until the listing is submitted. */
 const PUBLIC_PHOTOS = { pendingAdd: false };
 
+/** Village, then cell, sector and district. */
+const PLACE_INCLUDE = {
+  include: { parent: { include: { parent: { include: { parent: true } } } } },
+} satisfies Prisma.AreaDefaultArgs;
+
 export const SUMMARY_INCLUDE = {
-  location: true,
+  sector: true,
   photos: {
     where: PUBLIC_PHOTOS,
     orderBy: [{ isCover: 'desc' }, { position: 'asc' }],
@@ -19,7 +24,8 @@ export const SUMMARY_INCLUDE = {
 } satisfies Prisma.PropertyInclude;
 
 export const DETAIL_INCLUDE = {
-  location: true,
+  sector: true,
+  village: PLACE_INCLUDE,
   photos: { where: PUBLIC_PHOTOS, orderBy: [{ isCover: 'desc' }, { position: 'asc' }] },
   landlord: { include: { landlordProfile: true } },
 } satisfies Prisma.PropertyInclude;
@@ -29,20 +35,20 @@ type DetailRow = Prisma.PropertyGetPayload<{ include: typeof DETAIL_INCLUDE }>;
 
 /** Only a draft that was never submitted lacks these, and such a draft is never shown. */
 function submitted<T extends SummaryRow>(row: T) {
-  const { type, location, distanceKm } = row;
-  if (!type || !location || !distanceKm) throw new Error(`Listing ${row.id} is not complete.`);
-  return { type, location, distanceKm };
+  const { type, sector, distanceKm } = row;
+  if (!type || !sector || !distanceKm) throw new Error(`Listing ${row.id} is not complete.`);
+  return { type, sector, distanceKm };
 }
 
 export function toSummary(row: SummaryRow): PropertySummary {
-  const { type, location, distanceKm } = submitted(row);
+  const { type, sector, distanceKm } = submitted(row);
 
   return {
     id: row.id,
     title: row.title,
     type,
     rooms: row.rooms,
-    area: location.name,
+    area: sector.name,
     landmark: row.landmark,
     distanceKm: distanceKm.toNumber(),
     rentRwf: row.rentRwf,
@@ -63,6 +69,24 @@ function whatsappNumber(phone: string) {
   return digits.startsWith('0') ? `250${digits.slice(1)}` : digits;
 }
 
+function place(row: DetailRow): PlaceNames {
+  const village = row.village;
+  const cell = village?.parent;
+  const sector = cell?.parent;
+  const district = sector?.parent;
+  if (
+    !village ||
+    !cell ||
+    !sector ||
+    !district ||
+    row.latitude === null ||
+    row.longitude === null
+  ) {
+    throw new Error(`Listing ${row.id} has no place.`);
+  }
+  return { village: village.name, cell: cell.name, sector: sector.name, district: district.name };
+}
+
 export function toDetail(row: DetailRow): PropertyDetail {
   const { landlord } = row;
   const profile = landlord.landlordProfile;
@@ -72,8 +96,8 @@ export function toDetail(row: DetailRow): PropertyDetail {
     description: row.description,
     address: row.address,
     reviewStatus: row.reviewStatus,
-    areaDistanceKm: submitted(row).location.distanceKm.toNumber(),
-    pin: row.pinX !== null && row.pinY !== null ? { x: row.pinX, y: row.pinY } : null,
+    place: place(row),
+    coords: { lat: row.latitude as number, lng: row.longitude as number },
     photos: row.photos.map(({ id, url }) => ({ id, url })),
     landlord: {
       name: landlord.fullName,
@@ -95,12 +119,12 @@ export function canView(
     reviewStatus: string;
     deletedAt: Date | null;
     landlordId: string;
-    locationId: string | null;
+    villageCode: string | null;
   },
   viewer: Viewer | null,
 ) {
   // The wizard shows a draft to its owner. It has nothing to show here yet.
-  if (row.locationId === null) return false;
+  if (row.villageCode === null) return false;
   if (row.reviewStatus === 'APPROVED' && row.deletedAt === null) return true;
   if (viewer?.role === 'ADMIN') return true;
   return row.deletedAt === null && viewer?.role === 'LANDLORD' && viewer.id === row.landlordId;

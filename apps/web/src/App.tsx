@@ -4,9 +4,11 @@ import { AppLayout } from './components/AppLayout';
 import { Icon } from './components/Icon';
 import { AdminDashboardPage } from './pages/admin/DashboardPage';
 import { AdminListingDetailPage } from './pages/admin/ListingDetailPage';
-import { AdminLocationsPage } from './pages/admin/LocationsPage';
 import { AdminReportsPage } from './pages/admin/ReportsPage';
 import { AdminReviewPage } from './pages/admin/ReviewPage';
+import { AdminSettingsPage } from './pages/admin/SettingsPage';
+import { AdminSupportDetailPage } from './pages/admin/SupportDetailPage';
+import { AdminSupportPage } from './pages/admin/SupportPage';
 import { AdminUsersPage } from './pages/admin/UsersPage';
 import { HelpPage } from './pages/HelpPage';
 import { NotificationsPage } from './pages/NotificationsPage';
@@ -97,7 +99,9 @@ export function App() {
           <Route path="/admin/review/:id" element={<AdminListingDetailPage />} />
           <Route path="/admin/users" element={<AdminUsersPage />} />
           <Route path="/admin/reports" element={<AdminReportsPage />} />
-          <Route path="/admin/locations" element={<AdminLocationsPage />} />
+          <Route path="/admin/support" element={<AdminSupportPage />} />
+          <Route path="/admin/support/:id" element={<AdminSupportDetailPage />} />
+          <Route path="/admin/settings" element={<AdminSettingsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

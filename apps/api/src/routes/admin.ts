@@ -1,20 +1,18 @@
 import { Prisma, type ReviewStatus } from '@prisma/client';
 import {
   adminListingsQuerySchema,
-  adminLocationsQuerySchema,
   adminReportsQuerySchema,
   adminUsersQuerySchema,
-  locationInputSchema,
   moderationNoteSchema,
   REPORT_REASON_LABELS,
   removeListingSchema,
   resolveReportSchema,
   REVIEW_TABS,
+  SUPPORT_TOPIC_LABELS,
   userStatusSchema,
   type AdminListing,
   type AdminListingDetail,
   type AdminListingList,
-  type AdminLocation,
   type AdminReport,
   type AdminReportList,
   type AdminSummary,
@@ -30,7 +28,7 @@ import {
 } from '@urcst/shared';
 import { Router, type Request, type Response } from 'express';
 import { prisma } from '../db';
-import { AppError, isUniqueViolation } from '../lib/errors';
+import { AppError } from '../lib/errors';
 import { notifyUsers } from '../lib/notify';
 import { DETAIL_INCLUDE, toDetail } from '../lib/propertyDto';
 import { requireAuth, requireRole } from '../middleware/auth';
@@ -42,12 +40,6 @@ type Tx = Prisma.TransactionClient;
 const REVIEWABLE = {
   deletedAt: null,
   reviewStatus: { not: 'DRAFT' },
-} satisfies Prisma.PropertyWhereInput;
-
-/** Listings that count as using a location. */
-const IN_USE = {
-  deletedAt: null,
-  reviewStatus: { not: 'REMOVED' },
 } satisfies Prisma.PropertyWhereInput;
 
 const MIN_REALISTIC_RENT = 10_000;
@@ -85,7 +77,7 @@ function log(
 
 const LISTING_INCLUDE = {
   landlord: { select: { fullName: true } },
-  location: { select: { name: true } },
+  sector: { select: { name: true } },
   photos: {
     where: { pendingAdd: false },
     orderBy: [{ isCover: 'desc' }, { position: 'asc' }],
@@ -101,7 +93,7 @@ function toListing(row: ListingRow): AdminListing {
     title: row.title,
     landlord: row.landlord.fullName,
     rentRwf: row.rentRwf,
-    area: row.location?.name ?? '-',
+    area: row.sector?.name ?? '-',
     submittedAt: iso(row.submittedAt),
     photoCount: row.photos.length,
     photoUrls: row.photos.slice(0, 2).map(({ url }) => url),
@@ -115,7 +107,7 @@ function checklist(row: {
   rentRwf: number;
   description: string;
   distanceKm: Prisma.Decimal | null;
-  locationId: string | null;
+  villageCode: string | null;
   photos: unknown[];
 }): ChecklistItem[] {
   const km = row.distanceKm?.toNumber();
@@ -133,7 +125,7 @@ function checklist(row: {
     {
       key: 'area',
       label: 'Location is inside the UR-CST pilot area',
-      ok: row.locationId !== null && km !== undefined && km <= 5,
+      ok: row.villageCode !== null && km !== undefined && km <= 5,
     },
     {
       key: 'description',
@@ -218,69 +210,54 @@ function toReport(row: Prisma.ReportGetPayload<{ include: typeof REPORT_INCLUDE 
 
 const NOT_ADMIN = { role: { not: 'ADMIN' } } satisfies Prisma.UserWhereInput;
 
-async function toLocation(row: {
-  id: string;
-  name: string;
-  distanceKm: Prisma.Decimal;
-  angleDeg: number;
-}): Promise<AdminLocation> {
-  const listings = await prisma.property.count({ where: { locationId: row.id, ...IN_USE } });
-  return {
-    id: row.id,
-    name: row.name,
-    distanceKm: row.distanceKm.toNumber(),
-    angleDeg: row.angleDeg,
-    listings,
-  };
-}
-
-const nameTaken = () =>
-  new AppError(400, 'VALIDATION_ERROR', 'Please check the highlighted fields.', {
-    name: 'This location already exists.',
-  });
-
-async function assertNameFree(name: string, exceptId?: string) {
-  const clash = await prisma.location.findFirst({
-    where: {
-      name: { equals: name, mode: 'insensitive' },
-      ...(exceptId && { id: { not: exceptId } }),
-    },
-  });
-  if (clash) throw nameTaken();
-}
-
 export function adminRouter() {
   const router = Router();
   router.use(requireAuth, requireRole('ADMIN'));
 
   router.get('/summary', async (_req, res) => {
-    const [students, landlords, listings, pending, openReports, pendingRows, reportRows, activity] =
-      await Promise.all([
-        prisma.user.count({ where: { role: 'STUDENT' } }),
-        prisma.user.count({ where: { role: 'LANDLORD' } }),
-        prisma.property.count({ where: REVIEWABLE }),
-        prisma.property.count({ where: { ...REVIEWABLE, reviewStatus: 'PENDING' } }),
-        prisma.report.count({ where: { status: 'OPEN' } }),
-        prisma.property.findMany({
-          where: { ...REVIEWABLE, reviewStatus: 'PENDING' },
-          include: LISTING_INCLUDE,
-          orderBy: { submittedAt: 'asc' },
-          take: ATTENTION_COUNT,
-        }),
-        prisma.report.findMany({
-          where: { status: 'OPEN' },
-          include: { property: { select: { id: true, title: true } } },
-          orderBy: { createdAt: 'desc' },
-          take: ATTENTION_COUNT,
-        }),
-        prisma.activityLog.findMany({
-          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-          take: ACTIVITY_COUNT,
-        }),
-      ]);
+    const [
+      students,
+      landlords,
+      listings,
+      pending,
+      openReports,
+      pendingRows,
+      reportRows,
+      activity,
+      newSupport,
+      supportRows,
+    ] = await Promise.all([
+      prisma.user.count({ where: { role: 'STUDENT' } }),
+      prisma.user.count({ where: { role: 'LANDLORD' } }),
+      prisma.property.count({ where: REVIEWABLE }),
+      prisma.property.count({ where: { ...REVIEWABLE, reviewStatus: 'PENDING' } }),
+      prisma.report.count({ where: { status: 'OPEN' } }),
+      prisma.property.findMany({
+        where: { ...REVIEWABLE, reviewStatus: 'PENDING' },
+        include: LISTING_INCLUDE,
+        orderBy: { submittedAt: 'asc' },
+        take: ATTENTION_COUNT,
+      }),
+      prisma.report.findMany({
+        where: { status: 'OPEN' },
+        include: { property: { select: { id: true, title: true } } },
+        orderBy: { createdAt: 'desc' },
+        take: ATTENTION_COUNT,
+      }),
+      prisma.activityLog.findMany({
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: ACTIVITY_COUNT,
+      }),
+      prisma.supportMessage.count({ where: { status: 'NEW' } }),
+      prisma.supportMessage.findMany({
+        where: { status: 'NEW' },
+        orderBy: { createdAt: 'asc' },
+        take: ATTENTION_COUNT,
+      }),
+    ]);
 
     const body: AdminSummary = {
-      counts: { students, landlords, listings, pending, openReports },
+      counts: { students, landlords, listings, pending, openReports, newSupport },
       pending: pendingRows.map((row) => ({
         id: row.id,
         title: row.title,
@@ -294,6 +271,12 @@ export function adminRouter() {
         title: row.property.title,
         reason: REPORT_REASON_LABELS[row.reason],
         createdAt: row.createdAt.toISOString(),
+      })),
+      support: supportRows.map(({ id, name, topic, createdAt }) => ({
+        id,
+        name,
+        topic: SUPPORT_TOPIC_LABELS[topic],
+        createdAt: createdAt.toISOString(),
       })),
       activity: activity.map(({ id, action, text, createdAt }) => ({
         id,
@@ -341,12 +324,12 @@ export function adminRouter() {
       include: DETAIL_INCLUDE,
     });
     if (!row) throw notFound('listing');
-    // A removed listing can lose its neighbourhood when an administrator removes the location.
-    if (!row.location || !row.type || !row.distanceKm) {
+    // Only a listing from before villages were added can lack a place.
+    if (!row.village || !row.type || !row.distanceKm) {
       throw new AppError(
         409,
         'INCOMPLETE',
-        'This listing has no neighbourhood any more, so it cannot be shown.',
+        'This listing has no village or map pin, so it cannot be shown.',
       );
     }
 
@@ -599,110 +582,6 @@ export function adminRouter() {
       return saved;
     });
     res.json(toReport(updated));
-  });
-
-  // ----- Locations -----
-
-  router.get('/locations', async (req, res) => {
-    const { q, page, pageSize } = parseQuery(adminLocationsQuerySchema, req.query);
-    const where: Prisma.LocationWhereInput = q
-      ? { name: { contains: q, mode: 'insensitive' } }
-      : {};
-    const [rows, total] = await Promise.all([
-      prisma.location.findMany({
-        where,
-        orderBy: [{ distanceKm: 'asc' }, { name: 'asc' }],
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      }),
-      prisma.location.count({ where }),
-    ]);
-    const body: Paginated<AdminLocation> = {
-      items: await Promise.all(rows.map(toLocation)),
-      total,
-      page,
-      pageSize,
-    };
-    res.json(body);
-  });
-
-  router.post('/locations', validate(locationInputSchema), async (req, res) => {
-    const { name, distanceKm, angleDeg } = req.body as {
-      name: string;
-      distanceKm: number;
-      angleDeg?: number;
-    };
-    await assertNameFree(name);
-    try {
-      const row = await prisma.$transaction(async (tx) => {
-        const created = await tx.location.create({
-          data: { name, distanceKm, angleDeg: angleDeg ?? Math.floor(Math.random() * 360) },
-        });
-        await log(tx, req, 'LOCATION_ADDED', 'Location', created.id, `added location ${name}`);
-        return created;
-      });
-      res.status(201).json(await toLocation(row));
-    } catch (error) {
-      if (isUniqueViolation(error)) throw nameTaken();
-      throw error;
-    }
-  });
-
-  router.patch('/locations/:id', validate(locationInputSchema), async (req, res) => {
-    const existing = await prisma.location.findUnique({ where: { id: idOf(req) } });
-    if (!existing) throw notFound('location');
-    const { name, distanceKm, angleDeg } = req.body as {
-      name: string;
-      distanceKm: number;
-      angleDeg?: number;
-    };
-    await assertNameFree(name, existing.id);
-
-    try {
-      const row = await prisma.$transaction(async (tx) => {
-        const saved = await tx.location.update({
-          where: { id: existing.id },
-          data: { name, distanceKm, ...(angleDeg !== undefined && { angleDeg }) },
-        });
-        await log(tx, req, 'LOCATION_EDITED', 'Location', existing.id, `edited location ${name}`);
-        return saved;
-      });
-      res.json(await toLocation(row));
-    } catch (error) {
-      if (isUniqueViolation(error)) throw nameTaken();
-      throw error;
-    }
-  });
-
-  router.delete('/locations/:id', async (req, res) => {
-    const existing = await prisma.location.findUnique({ where: { id: idOf(req) } });
-    if (!existing) throw notFound('location');
-    const listings = await prisma.property.count({ where: { locationId: existing.id, ...IN_USE } });
-    if (listings > 0) {
-      throw new AppError(
-        409,
-        'LOCATION_IN_USE',
-        `${listings} ${listings === 1 ? 'listing uses' : 'listings use'} this location. Ask landlords to move ${listings === 1 ? 'it' : 'them'} to another neighbourhood first.`,
-      );
-    }
-
-    await prisma.$transaction(async (tx) => {
-      // Removed and deleted listings keep their history but lose the neighbourhood.
-      await tx.property.updateMany({
-        where: { locationId: existing.id },
-        data: { locationId: null },
-      });
-      await tx.location.delete({ where: { id: existing.id } });
-      await log(
-        tx,
-        req,
-        'LOCATION_REMOVED',
-        'Location',
-        existing.id,
-        `removed location ${existing.name}`,
-      );
-    });
-    res.json({ ok: true });
   });
 
   return router;

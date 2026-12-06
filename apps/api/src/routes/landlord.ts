@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import {
   availabilityInputSchema,
+  distanceKm,
   EMPTY_DRAFT,
   inquiryStatusInputSchema,
   landlordFilterSchema,
@@ -12,6 +13,7 @@ import {
   MAX_PHOTOS,
   photoArrangementSchema,
   replySchema,
+  sectorCodeOf,
   type AvailabilityResult,
   type InquiryFilter,
   type InquiryStatus,
@@ -39,7 +41,7 @@ import { photoError, photoExtension, uploadPhotos } from '../middleware/upload';
 import { parseQuery, validate } from '../middleware/validate';
 
 const PROPERTY_INCLUDE = {
-  location: true,
+  sector: true,
   photos: { orderBy: [{ isCover: 'desc' }, { position: 'asc' }] },
 } satisfies Prisma.PropertyInclude;
 
@@ -55,7 +57,7 @@ const INQUIRY_INCLUDE = {
       draft: true,
       rentRwf: true,
       reviewStatus: true,
-      location: { select: { name: true } },
+      sector: { select: { name: true } },
       photos: {
         where: { pendingAdd: false },
         orderBy: [{ isCover: 'desc' }, { position: 'asc' }],
@@ -86,17 +88,20 @@ interface StoredDraft extends Partial<ListingDraft> {
 const storedDraft = (row: { draft: Prisma.JsonValue }) => (row.draft ?? {}) as StoredDraft;
 
 function liveValues(row: PropertyRow): ListingDraft {
-  if (row.reviewStatus === 'DRAFT' && row.locationId === null) return EMPTY_DRAFT;
+  if (row.reviewStatus === 'DRAFT' && row.villageCode === null) return EMPTY_DRAFT;
 
   return {
     title: row.title,
     type: row.type,
     rooms: row.rooms,
     description: row.description,
-    locationId: row.locationId,
+    areaCode: row.villageCode,
     landmark: row.landmark,
     address: row.address ?? '',
-    pin: row.pinX !== null && row.pinY !== null ? { x: row.pinX, y: row.pinY } : null,
+    coords:
+      row.latitude !== null && row.longitude !== null
+        ? { lat: row.latitude, lng: row.longitude }
+        : null,
     rentRwf: row.rentRwf,
     availability: row.availability,
     water: row.water,
@@ -145,7 +150,7 @@ function toForm(row: PropertyRow): ListingForm {
 }
 
 function toListItem(row: PropertyRow): LandlordProperty {
-  const live = row.locationId !== null;
+  const live = row.villageCode !== null;
   const answers = storedDraft(row);
   const { photos, coverId } = arrangedPhotos(row);
   const cover = live
@@ -155,7 +160,7 @@ function toListItem(row: PropertyRow): LandlordProperty {
   return {
     id: row.id,
     title: live ? row.title : (answers.title ?? ''),
-    area: row.location?.name ?? null,
+    area: row.sector?.name ?? null,
     distanceKm: row.distanceKm?.toNumber() ?? null,
     rentRwf: live ? row.rentRwf : (answers.rentRwf ?? null),
     availability: row.availability,
@@ -192,7 +197,7 @@ function toThread(row: InquiryRow): InquiryThread {
     property: {
       ...inquiry.property,
       coverUrl: row.property.photos[0]?.url ?? null,
-      area: row.property.location?.name ?? null,
+      area: row.property.sector?.name ?? null,
       rentRwf: row.property.rentRwf,
       reviewStatus: row.property.reviewStatus,
     },
@@ -230,7 +235,7 @@ function listWhere(
     and.push({
       OR: [
         { title: { contains: q, mode: 'insensitive' } },
-        { location: { name: { contains: q, mode: 'insensitive' } } },
+        { sector: { name: { contains: q, mode: 'insensitive' } } },
         { draft: { path: ['title'], string_contains: q } },
       ],
     });
@@ -465,15 +470,17 @@ export function landlordRouter(storage: Storage) {
       throw new AppError(400, 'VALIDATION_ERROR', 'Please check the highlighted fields.', errors);
     }
 
-    const location = await prisma.location.findUnique({ where: { id: values.locationId! } });
-    if (!location) {
+    const village = await prisma.area.findFirst({
+      where: { code: values.areaCode!, level: 'VILLAGE' },
+    });
+    if (!village) {
       throw new AppError(400, 'VALIDATION_ERROR', 'Please check the highlighted fields.', {
-        locationId: 'Please choose the neighbourhood.',
+        areaCode: 'Please choose the village, down from the district.',
       });
     }
+    const coords = values.coords!;
 
     const removed = row.photos.filter(({ pendingRemove }) => pendingRemove);
-    const moved = location.id !== row.locationId || row.distanceKm === null;
 
     const updated = await prisma.$transaction(async (tx) => {
       await tx.propertyPhoto.deleteMany({ where: { propertyId: row.id, pendingRemove: true } });
@@ -509,12 +516,13 @@ export function landlordRouter(storage: Storage) {
           type: values.type,
           rooms: values.rooms,
           description: values.description.trim(),
-          locationId: location.id,
-          distanceKm: moved ? location.distanceKm : row.distanceKm,
+          villageCode: village.code,
+          sectorCode: sectorCodeOf(village.code),
+          latitude: coords.lat,
+          longitude: coords.lng,
+          distanceKm: distanceKm(coords),
           landmark: values.landmark.trim(),
           address: values.address.trim() || null,
-          pinX: values.pin?.x ?? null,
-          pinY: values.pin?.y ?? null,
           rentRwf: values.rentRwf!,
           availability: values.availability,
           water: values.water,
@@ -540,7 +548,7 @@ export function landlordRouter(storage: Storage) {
     validate(availabilityInputSchema),
     async (req, res) => {
       const row = await findOwned(req);
-      if (row.locationId === null) {
+      if (row.villageCode === null) {
         throw new AppError(
           409,
           'NOT_SUBMITTED',

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { toFieldErrors } from './auth';
+import { areaLevel, coordsSchema, insideBbox, KIGALI_BBOX } from './geo';
 import {
   availabilitySchema,
   paginationSchema,
@@ -28,10 +29,15 @@ export const listingDraftSchema = z.object({
   type: roomTypeSchema.nullable(),
   rooms: z.number().int().min(1).max(MAX_ROOMS),
   description: z.string().max(2000, 'Use 2,000 characters or fewer.'),
-  locationId: z.string().nullable(),
+  /** The smallest place chosen so far. Submit needs a village. */
+  areaCode: z
+    .string()
+    .regex(/^\d{1,8}$/)
+    .nullable(),
   landmark: z.string().max(120, 'Use 120 characters or fewer.'),
   address: z.string().max(200, 'Use 200 characters or fewer.'),
-  pin: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).nullable(),
+  /** Where the house is, placed on the map by the landlord. */
+  coords: coordsSchema.nullable(),
   rentRwf: z.number().int().min(0).nullable(),
   availability: availabilitySchema,
   water: z.boolean(),
@@ -51,10 +57,10 @@ export const EMPTY_DRAFT: ListingDraft = {
   type: null,
   rooms: 1,
   description: '',
-  locationId: null,
+  areaCode: null,
   landmark: '',
   address: '',
-  pin: null,
+  coords: null,
   rentRwf: null,
   availability: 'AVAILABLE',
   water: true,
@@ -84,10 +90,18 @@ const basicInfoSchema = z.object({
 });
 
 const locationSchema = z.object({
-  locationId: z
+  areaCode: z
     .string()
     .nullable()
-    .refine((value) => value !== null, { error: 'Please choose the neighbourhood.' }),
+    .refine((value) => value !== null && areaLevel(value) === 'VILLAGE', {
+      error: 'Please choose the village, down from the district.',
+    }),
+  coords: coordsSchema.nullable().superRefine((value, ctx) => {
+    if (!value) ctx.addIssue('Please place the pin on the house, on the map.');
+    else if (!insideBbox(value, KIGALI_BBOX)) {
+      ctx.addIssue('Place the pin inside the City of Kigali.');
+    }
+  }),
   landmark: z
     .string()
     .refine(

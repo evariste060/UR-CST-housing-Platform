@@ -5,7 +5,7 @@ import {
   useQueryClient,
   type QueryKey,
 } from '@tanstack/react-query';
-import type { ReportStatusFilter, ReviewTab, UserRoleFilter } from '@urcst/shared';
+import type { ReportStatusFilter, ReviewTab, SupportStatus, UserRoleFilter } from '@urcst/shared';
 import { useToast } from '../components/Toast';
 import { api } from '../lib/api';
 
@@ -58,12 +58,24 @@ export function useAdminReports(status: ReportStatusFilter, page: number) {
   });
 }
 
-export function useAdminLocations(q: string, page: number) {
+export function useAdminSupport(status: SupportStatus, q: string, page: number) {
   return useQuery({
-    queryKey: [...ADMIN_KEY, 'locations', q, page],
-    queryFn: () => api.adminLocations(q, page, ADMIN_PAGE_SIZE),
+    queryKey: [...ADMIN_KEY, 'support', status, q, page],
+    queryFn: () => api.adminSupport(status, q, page, ADMIN_PAGE_SIZE),
     placeholderData: keepPreviousData,
   });
+}
+
+export function useAdminSupportMessage(id: string) {
+  return useQuery({
+    queryKey: [...ADMIN_KEY, 'support-message', id],
+    queryFn: () => api.adminSupportMessage(id),
+    retry: false,
+  });
+}
+
+export function useAdminSettings() {
+  return useQuery({ queryKey: [...ADMIN_KEY, 'settings'], queryFn: api.adminSettings });
 }
 
 /**
@@ -84,13 +96,14 @@ export function useAdminAction<T>(action: (input: T) => Promise<unknown>) {
         refresh(['property']),
         refresh(['locations']),
         refresh(['notifications']),
+        refresh(['settings']),
       ]),
   });
 
-  return (input: T, success: string, onDone?: () => void) =>
+  return (input: T, success: string, onDone?: () => void, undo?: () => void) =>
     mutation.mutate(input, {
       onSuccess: () => {
-        toast(success);
+        toast(success, undo ? { undo } : undefined);
         onDone?.();
       },
       onError: (error) =>

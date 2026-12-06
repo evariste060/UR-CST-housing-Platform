@@ -5,10 +5,10 @@ import { prisma } from '../db';
 import {
   clearDatabase,
   createListing,
-  createLocation,
   createTestApp,
   createUser,
   PASSWORD,
+  TEST_PLACE,
 } from '../test/helpers';
 
 beforeEach(clearDatabase);
@@ -133,7 +133,6 @@ describe('notification events', () => {
     const { app, owner, landlordAgent } = await setUp();
     await createUser({ email: 'admin@example.com', role: 'ADMIN' });
     await createUser({ email: 'old-admin@example.com', role: 'ADMIN', status: 'SUSPENDED' });
-    const location = await createLocation();
     const { body: draft } = await landlordAgent.post('/api/landlord/properties').send({
       title: 'Kiyovu Sunny Room',
       type: 'SINGLE',
@@ -142,7 +141,8 @@ describe('notification events', () => {
       landmark: 'Near the roundabout',
       rentRwf: 80000,
       availability: 'AVAILABLE',
-      locationId: location.id,
+      areaCode: TEST_PLACE.villageCode,
+      coords: TEST_PLACE.coords,
     });
     await landlordAgent
       .post(`/api/landlord/properties/${draft.id as string}/photos`)

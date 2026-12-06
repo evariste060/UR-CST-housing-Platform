@@ -8,6 +8,16 @@ const SMALLEST_PNG = Buffer.from(
 );
 const DESCRIPTION = 'A bright single room in a quiet compound, ten minutes from campus.';
 
+// "Use my current location" reads this spot: Imena village, Kiyovu cell, near campus.
+test.use({
+  geolocation: { latitude: -1.95223, longitude: 30.06478 },
+  permissions: ['geolocation'],
+});
+
+/** Chooses a place in one level's dropdown, such as the District. */
+const pick = (page: Page, level: string, name: string) =>
+  page.getByLabel(new RegExp(`^\\d\\. ${level}`)).selectOption({ label: name });
+
 async function logInAsLandlord(page: Page) {
   await page.goto('/login');
   await logIn(page, 'landlord@demo.ur');
@@ -33,8 +43,23 @@ async function fillToReview(page: Page, title: string) {
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(stepHeading(page, '2 of 5')).toBeVisible();
 
-  await page.getByRole('radio', { name: /Kiyovu/ }).click();
+  // The City of Kigali is chosen already; then district, sector, cell and village.
+  await expect(page.getByLabel(/^1\. Province/)).toHaveValue('1');
+  await pick(page, 'District', 'Nyarugenge');
+  await pick(page, 'Sector', 'Nyarugenge');
+  await pick(page, 'Cell', 'Kiyovu');
   await page.getByLabel('Nearby landmark').fill('Kiyovu main road');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Please choose the village, down from the district.')).toBeVisible();
+
+  await pick(page, 'Village', 'Imena');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Please place the pin on the house, on the map.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Use my current location' }).click();
+  await expect(page.getByText('Pin placed')).toBeVisible();
+  await expect(page.getByText('0.8 km from UR-CST in a straight line')).toBeVisible();
+  await page.getByRole('button', { name: 'North' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(stepHeading(page, '3 of 5')).toBeVisible();
 

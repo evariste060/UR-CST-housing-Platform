@@ -1,10 +1,19 @@
-import { ROOM_TYPE_LABELS, type PropertyDetail } from '@urcst/shared';
+import {
+  CAMPUS,
+  directionsUrl,
+  ROOM_TYPE_LABELS,
+  type AreaDto,
+  type LatLng,
+  type PropertyDetail,
+} from '@urcst/shared';
 import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { AvailabilityBadge, ReviewBadge } from './Badge';
 import { Button, buttonClass } from './Button';
 import { Gallery } from './Gallery';
 import { Icon, type IconName } from './Icon';
+import { MapView } from './map/MapView';
+import { useWalkingRoute, walkingFromCampusUrl } from './map/useWalkingRoute';
 import { OnThisPage, type OnThisPageItem } from './OnThisPage';
 import { ReportDialog } from './ReportDialog';
 import {
@@ -132,22 +141,81 @@ function About({ description }: { description: string }) {
   );
 }
 
+/** Frames both the house and the campus gate. */
+function houseAndCampus(coords: LatLng): AreaDto {
+  const margin = 0.002;
+  return {
+    code: 'house',
+    level: 'VILLAGE',
+    name: '',
+    parentCode: null,
+    centre: coords,
+    bbox: [
+      Math.min(coords.lng, CAMPUS.lng) - margin,
+      Math.min(coords.lat, CAMPUS.lat) - margin,
+      Math.max(coords.lng, CAMPUS.lng) + margin,
+      Math.max(coords.lat, CAMPUS.lat) + margin,
+    ],
+    outline: [],
+  };
+}
+
+const minutes = (seconds: number) => Math.max(1, Math.round(seconds / 60));
+
 function Location({ property }: { property: PropertyDetail }) {
-  const { area, landmark, distanceKm, areaDistanceKm } = property;
+  const { landmark, distanceKm, place, coords, address } = property;
+  const { data: route } = useWalkingRoute(coords);
 
   return (
     <section className="panel" aria-labelledby="loc-h" id="sec-loc">
       <h2 className="t-section" id="loc-h">
         {t('Location')}
       </h2>
-      <p className="muted">
-        <Icon name="pin" /> {tNode(area)} · {tNode(landmark)}
+      <p className="muted flex items-start gap-1.5">
+        <Icon name="pin" />
+        <span>
+          {t('{village} village, {cell} cell, {sector} sector, {district} district', {
+            ...place,
+          })}
+        </span>
       </p>
-      {/* The schematic map is hidden for now; a real map will replace it. */}
+      <MapView
+        className="mt-4 h-[280px] tablet:h-[340px]"
+        focus={houseAndCampus(coords)}
+        pin={coords}
+        route={route?.points}
+        label={t(
+          'Map showing the house, the UR-CST campus gate and the walking route between them.',
+        )}
+      />
+      <div className="mt-4 flex flex-wrap gap-3">
+        <a className={buttonClass()} href={directionsUrl(coords)} target="_blank" rel="noreferrer">
+          <Icon name="route" />
+          {t('Get directions')}
+          <span className="sr-only"> {t('(opens Google Maps)')}</span>
+        </a>
+        <a
+          className={buttonClass({ variant: 'secondary' })}
+          href={walkingFromCampusUrl(coords)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <Icon name="map" />
+          {t('Walking route from campus')}
+          <span className="sr-only"> {t('(opens Google Maps)')}</span>
+        </a>
+      </div>
       <ul className="landmarks">
         <li>
           <span>{t('UR-CST campus gate')}</span>
-          <b className="num">{formatKm(distanceKm)}</b>
+          <b className="num">
+            {route
+              ? t('About {minutes} min walk ({km})', {
+                  minutes: minutes(route.seconds),
+                  km: formatKm(Math.round(route.metres / 100) / 10),
+                })
+              : t('{km} in a straight line', { km: formatKm(distanceKm) })}
+          </b>
         </li>
         <li>
           <span>
@@ -155,14 +223,13 @@ function Location({ property }: { property: PropertyDetail }) {
           </span>
           <b>{t('Nearby')}</b>
         </li>
-        <li>
-          <span>
-            {t('Neighbourhood centre:')} {tNode(area)}
-          </span>
-          <b className="num">
-            {formatKm(areaDistanceKm)} {t('from campus')}
-          </b>
-        </li>
+        {address && (
+          <li>
+            <span>
+              {t('Directions from the landlord:')} {tNode(address)}
+            </span>
+          </li>
+        )}
       </ul>
     </section>
   );

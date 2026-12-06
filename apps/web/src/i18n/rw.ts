@@ -1716,4 +1716,211 @@ export const rw: Dictionary = {
   'Hide step names': "Hisha amazina y'intambwe",
   'Photo uploaded successfully.': 'Ifoto yashyizweho neza.',
   '{count} photos uploaded successfully.': 'Amafoto {count} yashyizweho neza.',
+  // Places and maps
+  '(opens Google Maps)': '(ifungura Google Maps)',
+  '{km} from UR-CST in a straight line': '{km} uvuye kuri UR-CST mu murongo ugororotse',
+  '{km} in a straight line': '{km} mu murongo ugororotse',
+  '{village} village, {cell} cell, {sector} sector, {district} district':
+    'Umudugudu wa {village}, akagari ka {cell}, umurenge wa {sector}, akarere ka {district}',
+  'About {minutes} min walk ({km})': "Hafi iminota {minutes} n'amaguru ({km})",
+  'Choose each place in turn, from the district down to the village. The map follows your choices, and you can also tap a place on the map.':
+    'Hitamo buri hantu ukurikije uko bikurikirana, uhereye ku karere ukageza ku mudugudu. Ikarita ikurikira ibyo uhisemo, kandi ushobora no gukanda ahantu ku ikarita.',
+  'Choose the {level} in the list or on the map.': 'Hitamo {level} ku rutonde cyangwa ku ikarita.',
+  'City of Kigali': 'Umujyi wa Kigali',
+  'Directions from the landlord:': "Ibisobanuro bya nyir'inzu:",
+  'Exact spot of the house': 'Aho inzu iri neza neza',
+  'Finding your location…': 'Turimo gushaka aho uri…',
+  'Get directions': 'Erekwa inzira',
+  'Loading {level} list…': 'Urutonde rwa {level} rurimo kuza…',
+  'Loading the map…': 'Ikarita irimo kuza…',
+  'Loading the places…': 'Ahantu harimo kuza…',
+  'Map of {place}. Tap a place on the map to choose it.':
+    'Ikarita ya {place}. Kanda ahantu ku ikarita kugira ngo uhahitemo.',
+  'Map of {place}. Tap where the house is to place the pin.':
+    'Ikarita ya {place}. Kanda aho inzu iri kugira ngo ushyireho akamenyetso.',
+  'Map showing the house, the UR-CST campus gate and the walking route between them.':
+    "Ikarita yerekana inzu, irembo rya kaminuza UR-CST n'inzira y'amaguru iri hagati yabyo.",
+  'Move the pin a little (about 10 m each press)':
+    'Imura akamenyetso gato (hafi metero 10 buri gukanda)',
+  'No pin yet. Tap the map where the house is.':
+    'Nta kamenyetso karashyirwaho. Kanda ku ikarita aho inzu iri.',
+  'Students use this pin to get directions. Put it on the house itself, not the road.':
+    'Abanyeshuri bakoresha aka kamenyetso kugira ngo babone inzira. Gashyire ku nzu ubwayo, si ku muhanda.',
+  'Tap the map where the house is, or drag the pin.':
+    'Kanda ku ikarita aho inzu iri, cyangwa ukurure akamenyetso.',
+  'The list of places could not be loaded. Check your connection and try again.':
+    "Urutonde rw'ahantu ntirwabashije kuza. Reba murandasi yawe wongere ugerageze.",
+  'The map is not available right now. The place names and directions below still work.':
+    "Ikarita ntiboneka ubu. Amazina y'ahantu n'ibisobanuro by'inzira biri hepfo biracyakora.",
+  'The pin is outside {village} village. Check that it is on the house, or choose the right village.':
+    "Akamenyetso kari hanze y'umudugudu wa {village}. Reba ko kari ku nzu, cyangwa uhitemo umudugudu nyawo.",
+  'This browser cannot share your location. Tap the map instead.':
+    'Iyi mushakisha ntishobora gutanga aho uri. Kanda ku ikarita aho kubikora.',
+  'Use my current location': 'Koresha aho ndi ubu',
+  'Walking route from campus': "Inzira y'amaguru uvuye kuri kaminuza",
+  'Where is the house?': 'Inzu iri he?',
+  'Works best when you are standing at the house.': 'Bikora neza iyo uhagaze ku nzu.',
+  'Your location could not be found. Allow location access, or tap the map instead.':
+    'Aho uri ntihabonetse. Emera gutanga aho uri, cyangwa ukande ku ikarita.',
+  'Your location is outside the City of Kigali. Stand at the house, or tap the map.':
+    "Aho uri hari hanze y'Umujyi wa Kigali. Hagarara ku nzu, cyangwa ukande ku ikarita.",
+  Province: 'Intara',
+  District: 'Akarere',
+  Sector: 'Umurenge',
+  Cell: 'Akagari',
+  Village: 'Umudugudu',
+  North: 'Ruguru',
+  South: 'Epfo',
+  West: 'Iburengerazuba',
+  East: 'Iburasirazuba',
+  'Village, cell, sector, district': 'Umudugudu, akagari, umurenge, akarere',
+  'Not placed yet': 'Ntikarashyirwaho',
+  'e.g., Muhima, Gitega…': 'Urugero: Muhima, Gitega…',
+  'Please choose the village, down from the district.': 'Hitamo umudugudu, uhereye ku karere.',
+  'Please place the pin on the house, on the map.': 'Shyira akamenyetso ku nzu, ku ikarita.',
+  'Place the pin inside the City of Kigali.': 'Shyira akamenyetso mu Mujyi wa Kigali.',
+  'This place is not in the list. Choose it again.':
+    'Aha hantu ntihari ku rutonde. Ongera uhahitemo.',
+  'This listing has no village or map pin, so it cannot be shown.':
+    'Iri tangazo nta mudugudu cyangwa akamenyetso ku ikarita rifite, bityo ntirishobora kwerekanwa.',
+  'Choose the place above first': 'Banza uhitemo ahantu hari hejuru',
+  'Choose…': 'Hitamo…',
+  // Compare page
+  '{count} of 4 facilities': 'Ibikoresho {count} kuri 4',
+  'At a glance': 'Mu ncamake',
+  'Saved: {title}': 'Byabitswe: {title}',
+  'Save {title}': 'Bika {title}',
+  'These properties are the same in every row. Turn off "Show only differences" to see them all.':
+    'Aya macumbi arasa ku murongo wose. Funga "Erekana itandukaniro gusa" kugira ngo ubone yose.',
+  'Lowest rent': 'Ubukode buto kurusha',
+  'Closest to UR-CST': 'Hafi ya UR-CST kurusha',
+  'Most included': 'Birimo byinshi kurusha',
+  'Show only differences': 'Erekana itandukaniro gusa',
+  ' · guest': ' · umushyitsi',
+  ' · signed in as a {p0}': ' · yinjiye nka {p0}',
+  '{p0} support messages': "Ubutumwa bw'ubufasha: {p0}",
+  'A message at the top of every page, for everyone. Use it for planned maintenance or important news.':
+    "Ubutumwa buri hejuru ya buri paji, kuri bose. Bukoreshe ku isuzuma riteganyijwe cyangwa amakuru y'ingenzi.",
+  'About this message': 'Ibyerekeye ubu butumwa',
+  Account: 'Konti',
+  'Announcement text': "Inyandiko y'itangazo",
+  'Announcement:': 'Itangazo:',
+  'Back to support messages': "Subira ku butumwa bw'ubufasha",
+  Banner: 'Itangazo ryo hejuru',
+  'Banner style': 'Uko itangazo rigaragara',
+  'Change what everyone sees across the platform. Each change is recorded.':
+    'Hindura ibyo buri wese abona ku rubuga. Buri mpinduka irabikwa.',
+  'Check the link, or go back to the support inbox.':
+    "Reba umuyoboro, cyangwa usubire ku butumwa bw'ubufasha.",
+  'Discard changes': 'Reka impinduka',
+  'Everyone sees the new banner and support contact straight away.':
+    "Buri wese ahita abona itangazo rishya n'aho babona ubufasha.",
+  'Guest (not signed in)': 'Umushyitsi (ntiyinjiye)',
+  'Hide this announcement': 'Hisha iri tangazo',
+  'Important:': "Icy'ingenzi:",
+  'In progress': 'Birimo gukorwaho',
+  'It moves to Resolved. You can reopen it later.':
+    'Bujya mu Byakemutse. Ushobora kubwongera gufungura nyuma.',
+  'Last changed by {name} on {date}.': 'Byahinduwe bwa nyuma na {name} ku wa {date}.',
+  'Leave it empty to show only the email.': 'Bireke ari ubusa kugira ngo hagaragare imeyili gusa.',
+  'Listings waiting for review, open reports and new support messages, oldest first.':
+    "Amatangazo ategereje isuzuma, raporo zifunguye n'ubutumwa bushya bw'ubufasha, ibya kera mbere.",
+  'Loading support messages': "Turimo gufungura ubutumwa bw'ubufasha",
+  'Loading the message': 'Turimo gufungura ubutumwa',
+  'Loading the settings': 'Turimo gufungura igenamiterere',
+  'Mark as in progress': 'Shyira mu birimo gukorwaho',
+  'Mark as resolved': 'Shyira mu byakemutse',
+  'Mark this message as resolved?': 'Ushyire ubu butumwa mu byakemutse?',
+  'Marked as {p0}.': 'Byashyizwe: {p0}.',
+  'Message from {name}': 'Ubutumwa bwa {name}',
+  'Message not found': 'Ubutumwa ntibwabonetse',
+  'Message status': 'Uko ubutumwa buhagaze',
+  messages: 'ubutumwa',
+  'Messages sent through Contact support. Reply by email and mark them resolved.':
+    "Ubutumwa bwoherejwe binyuze kuri Vugana n'ubufasha. Subiza ukoresheje imeyili kandi ubushyire mu byakemutse.",
+  'Moved back to {p0}.': 'Byasubijwe: {p0}.',
+  'No messages match your search': "Nta butumwa buhuye n'ibyo washakishije",
+  'No reply yet. Write one below.': 'Nta gisubizo kiraboneka. Andika kimwe hepfo.',
+  'No unsaved changes.': 'Nta mpinduka zitabitswe.',
+  'Not changed yet. These are the starting settings.':
+    'Ntibirahinduka. Iri ni igenamiterere ryo gutangira.',
+  'Nothing waiting. All listings, reports and messages are handled.':
+    "Nta gitegereje. Amatangazo, raporo n'ubutumwa byose byakozweho.",
+  'Open and reply': 'Fungura usubize',
+  'Open the message from {name}': 'Fungura ubutumwa bwa {name}',
+  'Platform settings': "Igenamiterere ry'urubuga",
+  Reopen: 'Ongera ufungure',
+  Replies: 'Ibisubizo',
+  'replies sent': 'ibisubizo byoherejwe',
+  'reply sent': 'igisubizo cyoherejwe',
+  'Reply sent to {email}.': 'Igisubizo cyoherejwe kuri {email}.',
+  'Save settings': 'Bika igenamiterere',
+  'Save these settings?': 'Ubike iri genamiterere?',
+  'Search by name, email or message': 'Shakisha ukoresheje izina, imeyili cyangwa ubutumwa',
+  'Search support messages': "Shakisha ubutumwa bw'ubufasha",
+  Sender: 'Uwohereje',
+  'Sending a reply moves a new message to In progress.':
+    'Kohereza igisubizo bishyira ubutumwa bushya mu Birimo gukorwaho.',
+  'Sent by email to {email}.': 'Byoherezwa kuri imeyili {email}.',
+  'Settings saved. Everyone sees the changes now.':
+    'Igenamiterere ryabitswe. Buri wese arabona impinduka ubu.',
+  'Shown on the Help & support page, next to the Contact support form.':
+    "Bigaragara kuri paji y'Ubufasha, iruhande rw'ifishi yo Kuvugana n'ubufasha.",
+  'Signed in as a {p0}': 'Yinjiye nka {p0}',
+  'Site announcement': "Itangazo ry'urubuga",
+  'Support contact': 'Aho babona ubufasha',
+  'Support contact settings': "Igenamiterere ry'aho babona ubufasha",
+  'Support email': "Imeyili y'ubufasha",
+  'Support message pages': "Paji z'ubutumwa bw'ubufasha",
+  'Support messages': "Ubutumwa bw'ubufasha",
+  'Support phone (optional)': "Telefoni y'ubufasha (si ngombwa)",
+  'Support:': 'Ubufasha:',
+  'The banner is hidden, so nobody sees this yet.': 'Itangazo rirahishe, nta muntu urabibona.',
+  'The earlier settings are back.': 'Igenamiterere ryabanje ryagarutse.',
+  'The support contact changes for everyone straight away. No banner is shown.':
+    'Aho babona ubufasha bihinduka kuri bose ako kanya. Nta tangazo rigaragara.',
+  'Unable to load support messages.': "Ntibyashobotse gufungura ubutumwa bw'ubufasha.",
+  'Unable to load the settings.': 'Ntibyashobotse gufungura igenamiterere.',
+  'Unable to load this message.': 'Ntibyashobotse gufungura ubu butumwa.',
+  'Up to 300 characters. Write it in plain words, from the reader’s side.':
+    'Inyuguti 300 gusa. Andika mu magambo yoroshye, ureba usoma.',
+  View: 'Reba',
+  'Write the announcement to see a preview.': 'Andika itangazo kugira ngo urebe uko rizagaragara.',
+  'You have not replied yet. It moves to Resolved. You can reopen it later.':
+    'Ntabwo urasubiza. Bujya mu Byakemutse. Ushobora kubwongera gufungura nyuma.',
+  'You have unsaved changes.': 'Ufite impinduka zitabitswe.',
+  'Your reply': 'Igisubizo cyawe',
+  Settings: 'Igenamiterere',
+  new: 'bishya',
+  'Show the banner': 'Erekana itangazo',
+  'Hide the banner': 'Hisha itangazo',
+  'Information (blue)': 'Amakuru (ubururu)',
+  'Warning (amber)': 'Iburira (umuhondo)',
+  'No new messages': 'Nta butumwa bushya',
+  'Every message has been read. New ones appear here.':
+    'Ubutumwa bwose bwasomwe. Ubushya buzagaragara hano.',
+  'Nothing in progress': 'Nta kirimo gukorwaho',
+  'Messages you reply to move here until you resolve them.':
+    'Ubutumwa usubije buza hano kugeza ubukemuye.',
+  'No resolved messages yet': 'Nta butumwa burakemuka',
+  'Resolved messages appear here.': 'Ubutumwa bwakemutse buzagaragara hano.',
+  'By creating an account you accept the Terms of Use and the Privacy notice.':
+    "Ufunguye konti, uba wemeye Amategeko yo gukoresha n'Itangazo ry'ibanga.",
+  'Continue with Google': 'Komeza na Google',
+  'Finish creating your account': 'Rangiza gufungura konti yawe',
+  'Google sign-in could not load. Use your email and password instead.':
+    "Kwinjira na Google ntibyashobotse. Koresha imeyili n'ijambo ry'ibanga.",
+  'Landlords can call you back on it.': "Ba nyir'inzu bashobora kukugarukaho kuri yo.",
+  'or with your email': 'cyangwa ukoresheje imeyili yawe',
+  'Sign up with Google': 'Iyandikishe na Google',
+  'Signed in with Google as': 'Winjiye na Google nka',
+  'Students use it to contact you about your rooms.':
+    'Abanyeshuri bayikoresha bakuvugisha ku byumba byawe.',
+  'Please choose an account type.': 'Hitamo ubwoko bwa konti.',
+  'Google sign-in did not work. Please try again.':
+    'Kwinjira na Google ntibyakunze. Ongera ugerageze.',
+  'Administrators log in with their email and password.':
+    "Abayobozi binjira bakoresheje imeyili n'ijambo ry'ibanga.",
+  'Google sign-in is not available. Use your email and password.':
+    "Kwinjira na Google ntibiboneka. Koresha imeyili n'ijambo ry'ibanga.",
 };

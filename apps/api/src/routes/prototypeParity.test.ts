@@ -2,12 +2,7 @@ import type { SearchFilters } from '@urcst/shared';
 import { EMPTY_FILTERS } from '@urcst/shared';
 import request from 'supertest';
 import { beforeAll, describe, expect, it } from 'vitest';
-import {
-  landlordProfiles,
-  locations,
-  properties as seedProperties,
-  users,
-} from '../../prisma/seed/data';
+import { landlordProfiles, properties as seedProperties, users } from '../../prisma/seed/data';
 import { prisma } from '../db';
 import { clearDatabase, createTestApp } from '../test/helpers';
 
@@ -142,20 +137,26 @@ const CASES: [string, Partial<PrototypeFilters>][] = [
 
 describe('search matches the prototype on the same data', () => {
   let listings: Listing[];
-  const locationName = new Map(locations.map(({ id, name }) => [id, name]));
-
   beforeAll(async () => {
     await clearDatabase();
-    await prisma.location.createMany({ data: locations });
     await prisma.user.createMany({
       data: users.map((user) => ({ ...user, passwordHash: 'not-used' })),
     });
     await prisma.landlordProfile.createMany({ data: landlordProfiles });
     await prisma.property.createMany({ data: seedProperties });
 
+    // The prototype searched one neighbourhood name. The API searches the sector, cell and village.
+    const villages = await prisma.area.findMany({
+      where: { code: { in: seedProperties.map((row) => row.villageCode as string) } },
+      include: { parent: { include: { parent: true } } },
+    });
+    const placeNames = new Map(
+      villages.map((v) => [v.code, `${v.parent?.parent?.name}|${v.parent?.name}|${v.name}`]),
+    );
+
     listings = seedProperties.map((row) => ({
       id: row.id as string,
-      area: locationName.get(row.locationId as string) as string,
+      area: placeNames.get(row.villageCode as string) as string,
       title: row.title,
       landmark: row.landmark,
       rent: row.rentRwf,

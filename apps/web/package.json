@@ -12,6 +12,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.106.1",
     "@urcst/shared": "*",
+    "mapbox-gl": "^3.36.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.5"
@@ -21,6 +22,7 @@
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.0",
+    "@types/geojson": "^7946.0.16",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^6.2.1",

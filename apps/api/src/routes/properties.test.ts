@@ -1,16 +1,23 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../db';
-import {
-  clearDatabase,
-  createListing,
-  createLocation,
-  createTestApp,
-  createUser,
-  PASSWORD,
-} from '../test/helpers';
+import { clearDatabase, createListing, createTestApp, createUser, PASSWORD } from '../test/helpers';
 
 beforeEach(clearDatabase);
+
+/** Real villages in two other sectors, with a pin inside each. */
+const MUHIMA = {
+  villageCode: '11060703',
+  sectorCode: '1106',
+  latitude: -1.95515,
+  longitude: 30.0745,
+};
+const KIMISAGARA = {
+  villageCode: '11040320',
+  sectorCode: '1104',
+  latitude: -1.95015,
+  longitude: 30.04345,
+};
 
 const landlord = () => createUser({ email: 'landlord@example.com', role: 'LANDLORD' });
 
@@ -51,7 +58,7 @@ describe('GET /api/properties', () => {
     expect(res.body.items[0].distanceKm).toBe(1.2);
     expect(res.body.items[0].coverUrl).toMatch(/^\/uploads\/demo\//);
     expect(res.body.items[0].photoUrls[0]).toBe(res.body.items[0].coverUrl);
-    expect(res.body.items[0].area).toBe('Kiyovu');
+    expect(res.body.items[0].area).toBe('Nyarugenge');
   });
 
   it('pages through results and limits the page size', async () => {
@@ -98,10 +105,9 @@ describe('GET /api/properties', () => {
     ]);
   });
 
-  it('finds a word in the neighbourhood, title or landmark, in any case', async () => {
+  it('finds a word in the sector, cell, village, title or landmark, in any case', async () => {
     const owner = await landlord();
-    const muhima = await createLocation('Muhima', 1.2);
-    await createListing(owner.id, { title: 'In the area', locationId: muhima.id });
+    await createListing(owner.id, { title: 'In the area', ...MUHIMA });
     await createListing(owner.id, { title: 'Muhima Corner' });
     await createListing(owner.id, { title: 'By the landmark', landmark: 'Near Muhima hospital' });
     await createListing(owner.id, { title: 'Elsewhere' });
@@ -459,28 +465,54 @@ describe('POST /api/properties/:id/inquiries', () => {
 });
 
 describe('GET /api/locations', () => {
-  it('lists neighbourhoods, closest first', async () => {
-    await createLocation('Far', 3.2);
-    await createLocation('Near', 0.8);
+  it('lists the sectors that have listings students can see, closest first', async () => {
+    const owner = await landlord();
+    await createListing(owner.id, { ...MUHIMA });
+    await createListing(owner.id);
+    await createListing(owner.id, { ...KIMISAGARA, reviewStatus: 'PENDING' });
     const { app } = createTestApp();
 
     const res = await request(app).get('/api/locations');
 
-    expect(res.body.items.map(({ name }: { name: string }) => name)).toEqual(['Near', 'Far']);
-    expect(res.body.items[0].distanceKm).toBe(0.8);
+    expect(res.body.items).toEqual([
+      { id: '1109', name: 'Nyarugenge', distanceKm: expect.any(Number) as number },
+      { id: '1106', name: 'Muhima', distanceKm: expect.any(Number) as number },
+    ]);
+  });
+
+  it('filters by sector code', async () => {
+    const owner = await landlord();
+    await createListing(owner.id, { title: 'Here', ...MUHIMA });
+    await createListing(owner.id, { title: 'There' });
+    const { app } = createTestApp();
+
+    expect(titles(await request(app).get('/api/properties?locationId=1106'))).toEqual(['Here']);
+  });
+
+  it('finds a listing by its cell name', async () => {
+    const owner = await landlord();
+    await createListing(owner.id, { title: 'In Kiyovu cell' });
+    await createListing(owner.id, { title: 'In Muhima', ...MUHIMA });
+    const { app } = createTestApp();
+
+    expect(titles(await request(app).get('/api/properties?q=kiyovu'))).toEqual(['In Kiyovu cell']);
   });
 });
 
 describe('POST /api/search/parse', () => {
-  it('uses the neighbourhoods in the database', async () => {
-    await createLocation('Kiyovu');
+  it('uses the sectors that have listings', async () => {
+    await createListing((await landlord()).id);
     const { app } = createTestApp();
 
     const res = await request(app)
       .post('/api/search/parse')
-      .send({ text: 'kiyovu single room under 100,000' });
+      .send({ text: 'nyarugenge single room under 100,000' });
 
-    expect(res.body.filters).toMatchObject({ q: 'Kiyovu', types: ['SINGLE'], maxRent: 100000 });
+    expect(res.body.filters).toMatchObject({
+      q: 'Nyarugenge',
+      types: ['SINGLE'],
+      maxRent: 100000,
+    });
   });
 });
 

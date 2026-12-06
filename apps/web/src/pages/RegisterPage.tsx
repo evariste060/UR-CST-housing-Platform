@@ -1,6 +1,7 @@
 import { registerSchema, toFieldErrors } from '@urcst/shared';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { GoogleSignIn } from '../auth/GoogleSignIn';
 import { useAuth } from '../auth/useAuth';
 import { ChoiceCards } from '../components/ChoiceCards';
 import { Field } from '../components/Field';
@@ -85,6 +86,10 @@ function RegisterForm({ role, onChangeRole }: { role: AccountType; onChangeRole:
           <span>{tNode(formError)}</span>
         </div>
       )}
+
+      <div className="auth-form">
+        <GoogleSignIn mode="signup" role={role} onError={setFormError} />
+      </div>
 
       <form ref={formRef} className="stack auth-form" onSubmit={handleSubmit} noValidate>
         <div className="form-grid">

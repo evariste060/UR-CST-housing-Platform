@@ -206,3 +206,20 @@ test('filters chosen in quick succession are all kept', async ({ page }) => {
   await expect(page).toHaveURL(/maxRent=100000/);
   await expect(page).toHaveURL(/maxDistance=2/);
 });
+
+test('a listing names its village and opens directions to the pin', async ({ page }) => {
+  await page.goto('/properties/p1');
+  const location = page.locator('#sec-loc');
+
+  await expect(
+    location.getByText('Imena village, Kiyovu cell, Nyarugenge sector, Nyarugenge district'),
+  ).toBeVisible();
+  await expect(location.getByRole('link', { name: /^Get directions/ })).toHaveAttribute(
+    'href',
+    'https://www.google.com/maps/dir/?api=1&destination=-1.95223,30.06478',
+  );
+  await expect(location.getByRole('link', { name: /^Walking route from campus/ })).toHaveAttribute(
+    'href',
+    /origin=-1.95917,30.06307&destination=-1.95223,30.06478&travelmode=walking/,
+  );
+});

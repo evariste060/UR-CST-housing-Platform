@@ -6,7 +6,8 @@ const complete = {
   title: 'Sunny room',
   type: 'SINGLE' as const,
   description: 'A bright room close to campus with water included.',
-  locationId: 'l1',
+  areaCode: '11010102',
+  coords: { lat: -1.9545, lng: 30.0592 },
   landmark: 'Main road',
   rentRwf: 80000,
 };
@@ -23,6 +24,16 @@ describe('stepErrors', () => {
   it('keeps rent inside the allowed range', () => {
     expect(stepErrors(3, { ...complete, rentRwf: 5000 }, 1).rentRwf).toBe(
       'Enter an amount between 10,000 and 1,000,000 RWF.',
+    );
+  });
+
+  it('needs a village and a pin inside Kigali', () => {
+    expect(stepErrors(2, { ...complete, areaCode: '1101', coords: null }, 1)).toEqual({
+      areaCode: 'Please choose the village, down from the district.',
+      coords: 'Please place the pin on the house, on the map.',
+    });
+    expect(stepErrors(2, { ...complete, coords: { lat: -1.5, lng: 29.6 } }, 1).coords).toBe(
+      'Place the pin inside the City of Kigali.',
     );
   });
 

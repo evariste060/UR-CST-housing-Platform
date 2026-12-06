@@ -1,6 +1,7 @@
 import { loginSchema, toFieldErrors, type LoginInput } from '@urcst/shared';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { GoogleSignIn } from '../auth/GoogleSignIn';
 import { useAuth } from '../auth/useAuth';
 import { Field } from '../components/Field';
 import { Icon } from '../components/Icon';
@@ -71,6 +72,10 @@ export function LoginPage() {
             <span>{tNode(formError)}</span>
           </div>
         )}
+
+        <div className="auth-form">
+          <GoogleSignIn mode="login" remember={remember} onError={setFormError} />
+        </div>
 
         <form ref={formRef} className="stack auth-form" onSubmit={handleSubmit} noValidate>
           <Field
