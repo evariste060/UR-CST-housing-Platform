@@ -110,8 +110,9 @@ function LandlordCard({ property, ...handlers }: { property: LandlordProperty } 
         {coverUrl ? (
           <img className="size-full object-cover" src={coverUrl} alt="" />
         ) : (
-          <span className="grid size-full place-items-center text-muted [&>.ic]:size-8">
+          <span className="flex size-full flex-col items-center justify-center gap-2 bg-[linear-gradient(135deg,var(--blue-50),var(--surface))] text-sm text-muted [&>.ic]:size-8">
             <Icon name="image" />
+            {t('No photos yet')}
           </span>
         )}
         <ListingStatusBadge status={reviewStatus} />

@@ -306,7 +306,7 @@ function ContactMethods() {
       <div className="flex flex-col divide-y divide-line [&_.switch]:py-3">
         {CONTACT_METHODS.map(({ key, icon, label }) => (
           <label className="switch" key={key}>
-            <span>
+            <span className="inline-flex items-center gap-2">
               <Icon name={icon} /> {tNode(label)}
             </span>
             <input
@@ -353,7 +353,7 @@ function EmailNotifications() {
       intro={t('Get an email for each notification, such as new messages and listing decisions.')}
     >
       <label className="switch">
-        <span>
+        <span className="inline-flex items-center gap-2">
           <Icon name="mail" /> {t('Send notifications to my email')}
         </span>
         <input

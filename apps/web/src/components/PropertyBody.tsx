@@ -235,7 +235,15 @@ function Location({ property }: { property: PropertyDetail }) {
   );
 }
 
-function PricePanel({ property, onReport }: { property: PropertyDetail; onReport: () => void }) {
+function PricePanel({
+  property,
+  badgeStatus,
+  onReport,
+}: {
+  property: PropertyDetail;
+  badgeStatus?: PropertyDetail['reviewStatus'];
+  onReport: () => void;
+}) {
   const { id, title, rentRwf, distanceKm, availability, reviewStatus, type, rooms, area } =
     property;
   const compare = useCompare();
@@ -249,7 +257,7 @@ function PricePanel({ property, onReport }: { property: PropertyDetail; onReport
     <div className="panel" id="sec-price">
       <div className="row status-pair">
         <AvailabilityBadge availability={availability} />
-        <ReviewBadge status={reviewStatus} />
+        <ReviewBadge status={badgeStatus ?? reviewStatus} />
       </div>
       <p className="price-big">
         <span className="t-page num">{formatRwf(rentRwf)}</span>{' '}
@@ -366,9 +374,11 @@ interface PropertyBodyProps {
   property: PropertyDetail;
   /** Extra buttons beside Listen, such as those on the landlord's preview. */
   actions?: ReactNode;
+  /** The status badge to show when it differs from `reviewStatus`, as on the landlord's preview. */
+  badgeStatus?: PropertyDetail['reviewStatus'];
 }
 
-export function PropertyBody({ property, actions }: PropertyBodyProps) {
+export function PropertyBody({ property, actions, badgeStatus }: PropertyBodyProps) {
   const { id, title, area, rentRwf, distanceKm, availability, photos, description } = property;
   const reader = useReader();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -414,7 +424,11 @@ export function PropertyBody({ property, actions }: PropertyBodyProps) {
           <Location property={property} />
         </div>
         <aside className="stack sticky" aria-label={t('Price and contact')}>
-          <PricePanel property={property} onReport={() => setReporting(true)} />
+          <PricePanel
+            property={property}
+            badgeStatus={badgeStatus}
+            onReport={() => setReporting(true)}
+          />
           <LandlordPanel property={property} />
         </aside>
       </div>

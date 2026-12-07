@@ -19,9 +19,27 @@ const ICON_BUTTON =
 const DELETE_BUTTON =
   'inline-grid size-11 flex-none cursor-pointer place-items-center rounded-md border border-line bg-card text-red-text transition-colors hover:border-red-border hover:bg-red-50';
 
-function IconLink({ to, icon, label }: { to: string; icon: IconName; label: string }) {
+/** Icon buttons fill their grid cell on cards, and stay square in rows. */
+const fill = (classes: string, stretch: boolean) =>
+  stretch ? classes.replace('size-11', 'h-11 w-full') : classes;
+
+/** On cards, the main action takes the whole first line and the icon buttons share the second. */
+const GRID_COLS = ['grid-cols-1', 'grid-cols-[minmax(0,1fr)_auto]', 'grid-cols-2', 'grid-cols-3'];
+const SPAN_ALL = ['col-span-1', 'col-span-1', 'col-span-2', 'col-span-3'];
+
+function IconLink({
+  to,
+  icon,
+  label,
+  stretch = false,
+}: {
+  to: string;
+  icon: IconName;
+  label: string;
+  stretch?: boolean;
+}) {
   return (
-    <Link className={ICON_BUTTON} to={to} aria-label={tNode(label)} title={label}>
+    <Link className={fill(ICON_BUTTON, stretch)} to={to} aria-label={tNode(label)} title={label}>
       <Icon name={icon} />
     </Link>
   );
@@ -39,10 +57,15 @@ export function PropertyActions({
   const isDraft = property.reviewStatus === 'DRAFT';
   const removed = property.reviewStatus === 'REMOVED';
   const occupied = property.availability === 'OCCUPIED';
-  const main = stretch ? 'flex-1 whitespace-nowrap' : 'whitespace-nowrap';
+  const extras = [!isDraft, !isDraft && !removed, Boolean(onDelete)].filter(Boolean).length;
+  const main = stretch ? `w-full whitespace-nowrap ${SPAN_ALL[extras]}` : 'whitespace-nowrap';
+  // With a single icon button it sits beside the main action, so it stays square.
+  const wideIcons = stretch && extras > 1;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div
+      className={stretch ? `grid gap-2 ${GRID_COLS[extras]}` : 'flex flex-wrap items-center gap-2'}
+    >
       {isDraft ? (
         <Link
           className={`${buttonClass({ size: 'sm' })} ${main}`}
@@ -69,14 +92,16 @@ export function PropertyActions({
           </Button>
         )
       )}
-      {!isDraft && <IconLink to={view} icon="eye" label={t('View {title}', { title })} />}
+      {!isDraft && (
+        <IconLink to={view} icon="eye" label={t('View {title}', { title })} stretch={wideIcons} />
+      )}
       {!isDraft && !removed && (
-        <IconLink to={edit} icon="edit" label={t('Edit {title}', { title })} />
+        <IconLink to={edit} icon="edit" label={t('Edit {title}', { title })} stretch={wideIcons} />
       )}
       {onDelete && (
         <button
           type="button"
-          className={DELETE_BUTTON}
+          className={fill(DELETE_BUTTON, wideIcons)}
           aria-label={t('Delete {title}', { title })}
           title={t('Delete {title}', { title })}
           onClick={() => onDelete(property)}

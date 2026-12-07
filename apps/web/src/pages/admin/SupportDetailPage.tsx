@@ -19,7 +19,8 @@ import { t, tNode } from '../../i18n';
 
 const when = (iso: string) => `${formatDay(iso)}, ${formatTime(iso)}`;
 
-const BACK = 'mb-4 inline-flex min-h-11 items-center gap-1 font-semibold text-blue';
+const BACK =
+  'mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-card py-2 pr-4 pl-3 font-semibold text-blue no-underline hover:border-blue hover:bg-blue-50';
 
 export function AdminSupportDetailPage() {
   const { id = '' } = useParams();

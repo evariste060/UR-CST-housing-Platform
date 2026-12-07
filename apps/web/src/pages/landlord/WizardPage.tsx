@@ -47,18 +47,10 @@ const STEP_INFO = [
   },
 ];
 
-function Progress({
-  step,
-  expanded,
-  onGo,
-}: {
-  step: number;
-  expanded: boolean;
-  onGo: (step: number) => void;
-}) {
+function Progress({ step, onGo }: { step: number; onGo: (step: number) => void }) {
   return (
     <ol
-      className="relative m-0 flex list-none justify-between p-0 desktop:flex-col desktop:gap-1"
+      className="relative m-0 flex list-none justify-between p-0"
       id="wizard-steps"
       aria-label={t('Progress')}
     >
@@ -67,19 +59,19 @@ function Progress({
         const done = number < step;
         const current = number === step;
         return (
-          <li key={label} className="relative flex-1 desktop:flex-none">
+          <li key={label} className="relative flex-1">
             {number < WIZARD_STEPS.length && (
               <span
-                className={`absolute top-[22px] left-[calc(50%+22px)] h-0.5 w-[calc(100%-44px)] desktop:top-[52px] desktop:left-[29px] desktop:h-[calc(100%-40px)] desktop:w-0.5 ${done ? 'bg-blue' : 'bg-line'}`}
+                className={`absolute top-[22px] left-[calc(50%+28px)] h-0.5 w-[calc(100%-56px)] rounded-full ${done ? 'bg-blue' : 'bg-line'}`}
                 aria-hidden="true"
               />
             )}
             <button
               type="button"
-              className="flex w-full cursor-pointer flex-col items-center gap-1 rounded-md border-0 bg-transparent p-1 text-center text-ink transition-colors enabled:hover:bg-blue-50 disabled:cursor-default desktop:flex-row desktop:items-start desktop:gap-3 desktop:p-2 desktop:text-left"
+              className="flex w-full cursor-pointer flex-col items-center gap-2 rounded-md border-0 bg-transparent px-1 py-1 text-center text-ink transition-colors enabled:hover:bg-blue-50 disabled:cursor-default"
               disabled={number > step}
               aria-current={current ? 'step' : undefined}
-              title={expanded ? undefined : tr(label)}
+              title={tr(label)}
               onClick={() => onGo(number)}
             >
               <span
@@ -93,17 +85,13 @@ function Progress({
               >
                 {done ? <Icon name="check" /> : number}
               </span>
-              <span className="flex min-w-0 flex-col desktop:pt-1.5">
+              <span className="flex min-w-0 flex-col items-center">
                 <span
-                  className={
-                    expanded
-                      ? `text-sm leading-tight font-semibold desktop:text-base ${current ? 'text-ink' : 'text-muted'}`
-                      : 'sr-only'
-                  }
+                  className={`text-sm leading-tight font-semibold max-tablet:sr-only ${current ? 'text-ink' : 'text-muted'}`}
                 >
                   {tNode(label)}
                 </span>
-                <span className={expanded ? 'hidden text-sm text-muted desktop:block' : 'hidden'}>
+                <span className="hidden text-[0.8125rem] leading-snug text-muted desktop:block">
                   {tNode(STEP_INFO[index]?.hint)}
                 </span>
                 <span className="sr-only">
@@ -136,8 +124,6 @@ function Wizard({ form }: { form: ListingForm | null }) {
   const heading = useRef<HTMLHeadingElement>(null);
   // Separate from `errors`, so fixing one field does not pull focus to the next while typing.
   const [failedCheck, setFailedCheck] = useState<Record<string, string>>({});
-  // The progress panel starts small, showing only the step numbers.
-  const [stepsOpen, setStepsOpen] = useState(false);
   useFocusFirstError(formElement, failedCheck);
 
   // A step can't be opened before the ones ahead of it are complete, even from the address.
@@ -194,58 +180,30 @@ function Wizard({ form }: { form: ListingForm | null }) {
   const percent = Math.round(((step - 1) / LAST_STEP) * 100);
 
   return (
-    <div
-      className={`grid grid-cols-1 items-start gap-6 transition-[grid-template-columns] duration-200 motion-reduce:transition-none ${stepsOpen ? 'desktop:grid-cols-[300px_minmax(0,1fr)]' : 'desktop:grid-cols-[92px_minmax(0,1fr)]'}`}
-    >
-      <aside className="flex flex-col gap-4 desktop:sticky desktop:top-24">
-        <div
-          className={`rounded-lg border border-line bg-card ${stepsOpen ? 'p-4' : 'p-4 desktop:p-3'}`}
-        >
-          <div
-            className={`mb-3 flex flex-wrap items-center justify-between gap-2 px-1 ${stepsOpen ? '' : 'desktop:flex-col desktop:px-0'}`}
+    <div className="flex flex-col gap-6">
+      <div className="rounded-lg border border-line bg-card p-5 max-phone:p-4">
+        <div className="mb-4 flex items-center gap-3">
+          <span className="text-sm font-semibold text-muted">{t('Your progress')}</span>
+          <span
+            className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"
+            role="progressbar"
+            aria-label={t('Your progress')}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
           >
             <span
-              className={`text-sm font-semibold text-muted ${stepsOpen ? '' : 'desktop:sr-only'}`}
-            >
-              {t('Your progress')}
-            </span>
-            <span className="num text-sm font-semibold text-blue-700">
-              {percent}
-              <span className={stepsOpen ? undefined : 'desktop:sr-only'}>{t('% done')}</span>
-              {!stepsOpen && (
-                <span className="hidden desktop:inline" aria-hidden="true">
-                  %
-                </span>
-              )}
-            </span>
-            <button
-              type="button"
-              className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-md border border-line bg-card px-2 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-50"
-              aria-expanded={stepsOpen}
-              aria-controls="wizard-steps"
-              title={stepsOpen ? t('Hide step names') : t('Show step names')}
-              onClick={() => setStepsOpen((open) => !open)}
-            >
-              <Icon name={stepsOpen ? 'chevL' : 'chevR'} />
-              <span className="desktop:sr-only">
-                {stepsOpen ? t('Hide step names') : t('Show step names')}
-              </span>
-            </button>
-          </div>
-          <Progress step={step} expanded={stepsOpen} onGo={goTo} />
+              className="block h-full rounded-full bg-blue transition-[width] duration-300 motion-reduce:transition-none"
+              style={{ width: `${percent}%` }}
+            />
+          </span>
+          <span className="num text-sm font-semibold text-blue-700">
+            {percent}
+            {t('% done')}
+          </span>
         </div>
-        {stepsOpen && info && (
-          <div className="hidden gap-3 rounded-lg bg-blue-50 p-4 desktop:flex">
-            <span className="mt-0.5 text-blue-700">
-              <Icon name="info" />
-            </span>
-            <p className="m-0 text-sm text-ink">
-              <b className="block">{t('Tip')}</b>
-              {tNode(info.tip)}
-            </p>
-          </div>
-        )}
-      </aside>
+        <Progress step={step} onGo={goTo} />
+      </div>
       <section className="min-w-0 rounded-lg border border-line bg-card">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-6 py-5 max-phone:px-4">
           <div className="min-w-0">
@@ -282,6 +240,14 @@ function Wizard({ form }: { form: ListingForm | null }) {
         </div>
         <form ref={formElement} onSubmit={(event) => void next(event)} noValidate>
           <div className="px-6 py-6 max-phone:px-4 [&_.form-grid]:gap-y-6">
+            {info && (
+              <p className="tip mt-0 mb-6">
+                <Icon name="info" />
+                <span>
+                  <b className="text-ink">{t('Tip')}:</b> {tNode(info.tip)}
+                </span>
+              </p>
+            )}
             {errorCount > 0 && (
               <div className="notice err mb-5" role="alert">
                 <Icon name="alert" />

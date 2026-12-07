@@ -37,7 +37,7 @@ function CountPill({ count }: { count?: number }) {
 /** One item in the main navigation. The current page gets blue text. */
 function navItemClass(current: boolean) {
   const base =
-    'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border-2 bg-transparent px-3 py-1.5 text-[0.9375rem] font-normal no-underline transition-colors duration-150 hover:bg-blue-100 aria-expanded:bg-blue-100 [&_.ic]:size-5';
+    'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border-2 bg-transparent px-3 py-1.5 text-[0.9375rem] font-normal no-underline transition-colors duration-150 hover:bg-blue-100 aria-expanded:bg-blue-100 [&_.ic]:size-5 [&_.ic]:text-inherit [&_.t]:hidden hover:[&_.ic]:text-blue aria-expanded:[&_.ic]:text-blue';
   return current
     ? `${base} border-transparent text-blue hover:text-blue-700 aria-expanded:text-blue-700`
     : `${base} border-transparent text-ink`;
@@ -109,8 +109,8 @@ function MobileSheet({ onClose }: { onClose: () => void }) {
       <div ref={sheet} className="sheet" role="dialog" aria-modal="true" aria-label={t('Menu')}>
         <div className="row-between sheet-head">
           <span className="logo">
-            <span className="logo-mark2">
-              <Icon name="logoHouse" />
+            <span className="logo-mark">
+              <Icon name="home" />
             </span>
             <span>{t('UR-CST Housing')}</span>
           </span>
@@ -246,8 +246,8 @@ export function PublicHeader() {
       <header className="header ph">
         <div className="in">
           <Link className="logo" to="/">
-            <span className="logo-mark2">
-              <Icon name="logoHouse" />
+            <span className="logo-mark">
+              <Icon name="home" />
             </span>
             <span>{t('UR-CST Housing')}</span>
           </Link>
@@ -260,11 +260,8 @@ export function PublicHeader() {
               <label htmlFor="hs-q" className="sr-only">
                 {t('Search accommodation')}
               </label>
-              <span className="pointer-events-none absolute top-1/2 left-[22px] grid -translate-y-1/2 text-subtle max-tablet:left-3.5 [&>.ic]:size-[22px]">
-                <Icon name="search" />
-              </span>
               <input
-                className="size-full min-w-0 rounded-l-[7px] rounded-r-none border-0 bg-card pr-3 pl-16 text-md text-ellipsis text-ink placeholder:text-muted focus:shadow-none focus:outline-none max-tablet:pl-11 max-tablet:text-base"
+                className="size-full min-w-0 rounded-l-[7px] rounded-r-none border-0 bg-card pr-3 pl-5 text-md text-ellipsis text-ink placeholder:text-muted focus:shadow-none focus:outline-none max-tablet:pl-3.5 max-tablet:text-base"
                 id="hs-q"
                 value={search}
                 placeholder={t('Kiyovu, Single room, Apartment, 80000.... ')}

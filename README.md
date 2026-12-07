@@ -98,7 +98,7 @@ Without it, the map areas say the map is not available, and place names and Goog
 1. In https://console.cloud.google.com create a project, then go to **Google Auth Platform**:
    - **Branding**: an app name and your email.
    - **Audience**: External. While the app is in Testing, add every Google account that will sign in under **Test users**.
-   - **Clients**: Create client → Web application. Under **Authorised JavaScript origins** add `http://localhost:5173` and `http://localhost`.
+   - **Clients**: Create client → Web application. Under **Authorised JavaScript origins** add `http://localhost:5173`, and under **Authorised redirect URIs** add `http://localhost:5173/google-callback.html`.
 2. Copy the **Client ID** into both files:
    - `apps/api/.env`: `GOOGLE_CLIENT_ID=...`
    - `apps/web/.env`: `VITE_GOOGLE_CLIENT_ID=...`
@@ -141,8 +141,9 @@ After you pull new code: `npm install`, then `npm run db:migrate`, then `npm run
 | Port 5173 or 4000 is in use | Another app uses it. Stop it, or stop the old `npm run dev` with `Ctrl + C`. |
 | `EPERM ... query_engine` on Windows | Stop `npm run dev`, then run the command again. |
 | Map says it is not available | Add `VITE_MAPBOX_TOKEN` (step 7) and restart. |
+| Nothing happens on the Google button | Allow pop-ups for `localhost:5173`. |
 | No Google button | Add the Google Client ID to both `.env` files (step 7) and restart. |
-| Google says the origin is not allowed or access is blocked | Add `http://localhost:5173` as an origin and your account as a test user, then wait a few minutes. |
+| Google says the origin is not allowed, `redirect_uri_mismatch`, or access is blocked | Add `http://localhost:5173` as an origin, `http://localhost:5173/google-callback.html` as a redirect URI and your account as a test user, then wait a few minutes. |
 | Emails do not arrive | Check the API console for errors, the SMTP settings in `apps/api/.env`, and your spam folder. |
 
 ## Project documents

@@ -190,8 +190,7 @@ export const fr: Dictionary = {
   Legal: 'Mentions légales',
   Privacy: 'Confidentialité',
   Terms: 'Conditions',
-  'Human-Centered Design pilot prototype · UR-CST, Kigali · All listings are demonstration data and are not real offers.':
-    "Prototype pilote de conception centrée sur l'humain · UR-CST, Kigali · Toutes les annonces sont des données de démonstration, pas de vraies offres.",
+  '© UR-CST, Kigali. All rights reserved.': '© UR-CST, Kigali. Tous droits réservés.',
   'Photo {p0} of {length}': 'Photo {p0} sur {length}',
   '{title}, view {p1} of {length}': '{title}, vue {p1} sur {length}',
   'Previous photo': 'Photo précédente',
@@ -1320,8 +1319,6 @@ export const fr: Dictionary = {
   'Property details': 'Détails du logement',
   'Please accept the terms to continue.': 'Veuillez accepter les conditions pour continuer.',
   'Account created. Welcome, {p0}!': 'Compte créé. Bienvenue, {p0} !',
-  'Change account type': 'Changer de type de compte',
-  account: 'compte',
   'Students will contact you using the phone number you add here.':
     'Les étudiants vous contacteront au numéro de téléphone indiqué ici.',
   'Use your student email if you have one.': 'Utilisez votre e-mail étudiant si vous en avez un.',
@@ -1900,8 +1897,6 @@ export const fr: Dictionary = {
     "En créant un compte, vous acceptez les Conditions d'utilisation et l'Avis de confidentialité.",
   'Continue with Google': 'Continuer avec Google',
   'Finish creating your account': 'Terminez la création de votre compte',
-  'Google sign-in could not load. Use your email and password instead.':
-    "La connexion Google n'a pas pu se charger. Utilisez votre e-mail et votre mot de passe.",
   'Landlords can call you back on it.': 'Les propriétaires peuvent vous rappeler à ce numéro.',
   'or with your email': 'ou avec votre e-mail',
   'Sign up with Google': "S'inscrire avec Google",
@@ -1925,4 +1920,16 @@ export const fr: Dictionary = {
   'Get an email for each notification, such as new messages and listing decisions.':
     'Recevez un e-mail pour chaque notification, comme les nouveaux messages et les décisions sur les annonces.',
   'Send notifications to my email': 'Envoyer les notifications à mon e-mail',
+  'Create a student account': 'Créer un compte étudiant',
+  'Create a landlord account': 'Créer un compte propriétaire',
+  'Back to account type': 'Retour au type de compte',
+  'Your browser blocked the Google window. Allow pop-ups for this site and try again.':
+    'Votre navigateur a bloqué la fenêtre Google. Autorisez les fenêtres pop-up pour ce site et réessayez.',
+  'This is how students see your listing. Changes you have not submitted are shown here too.':
+    'Voici comment les étudiants voient votre annonce. Les modifications non envoyées apparaissent aussi ici.',
+  'An administrator is checking this listing. Students will see it once it is approved.':
+    'Un administrateur vérifie cette annonce. Les étudiants la verront une fois approuvée.',
+  'Students cannot see this listing until the requested changes are approved.':
+    'Les étudiants ne peuvent pas voir cette annonce tant que les modifications demandées ne sont pas approuvées.',
+  'Students cannot see this listing.': 'Les étudiants ne peuvent pas voir cette annonce.',
 };

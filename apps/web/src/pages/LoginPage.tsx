@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { GoogleSignIn } from '../auth/GoogleSignIn';
 import { useAuth } from '../auth/useAuth';
+import { AuthCard } from '../components/AuthCard';
 import { Field } from '../components/Field';
 import { Icon } from '../components/Icon';
 import { PasswordField } from '../components/PasswordField';
@@ -59,71 +60,66 @@ export function LoginPage() {
   }
 
   return (
-    <main className="auth-wrap" id="main">
-      <div className="auth-card">
-        <h1 className="t-page auth-title">{t('Log in')}</h1>
-        <p className="muted auth-intro">
-          {t('Welcome back. Log in to see your saved rooms and messages.')}
-        </p>
-
-        {formError && (
-          <div className="notice err auth-notice" role="alert">
-            <Icon name="alert" />
-            <span>{tNode(formError)}</span>
-          </div>
-        )}
-
-        <div className="auth-form">
-          <GoogleSignIn mode="login" remember={remember} onError={setFormError} />
-        </div>
-
-        <form ref={formRef} className="stack auth-form" onSubmit={handleSubmit} noValidate>
-          <Field
-            id="login-email"
-            label={t('Email address')}
-            type="email"
-            value={email}
-            onChange={setEmail}
-            placeholder={t('e.g. name@example.com')}
-            autoComplete="email"
-            error={errors.email}
-          />
-          <PasswordField
-            id="login-password"
-            label={t('Password')}
-            value={password}
-            onChange={setPassword}
-            placeholder={t('Your password')}
-            autoComplete="current-password"
-            error={errors.password}
-          />
-          <div className="row-between">
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(event) => setRemember(event.target.checked)}
-              />{' '}
-              {t('Remember me')}
-            </label>
-            <Link to="/forgot-password">{t('Forgot password?')}</Link>
-          </div>
-          <button
-            className={buttonClass({ size: 'lg', block: true })}
-            type="submit"
-            disabled={busy}
-          >
-            {t('Log in')}
-          </button>
-        </form>
-
-        <p className="auth-footer">
+    <AuthCard
+      title={t('Log in')}
+      intro={t('Welcome back. Log in to see your saved rooms and messages.')}
+      footer={
+        <>
           {t('New here?')}{' '}
-          <Link to="/register" state={state}>
+          <Link className="font-semibold" to="/register" state={state}>
             {t('Create an account')}
           </Link>
-        </p>
+        </>
+      }
+    >
+      {formError && (
+        <div className="notice err mt-6" role="alert">
+          <Icon name="alert" />
+          <span>{tNode(formError)}</span>
+        </div>
+      )}
+
+      <div className="mt-6">
+        <GoogleSignIn mode="login" remember={remember} onError={setFormError} />
       </div>
-    </main>
+
+      <form ref={formRef} className="stack mt-5" onSubmit={handleSubmit} noValidate>
+        <Field
+          id="login-email"
+          label={t('Email address')}
+          type="email"
+          value={email}
+          onChange={setEmail}
+          placeholder={t('e.g. name@example.com')}
+          autoComplete="email"
+          error={errors.email}
+        />
+        <PasswordField
+          id="login-password"
+          label={t('Password')}
+          value={password}
+          onChange={setPassword}
+          placeholder={t('Your password')}
+          autoComplete="current-password"
+          error={errors.password}
+        />
+        <div className="row-between">
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(event) => setRemember(event.target.checked)}
+            />{' '}
+            {t('Remember me')}
+          </label>
+          <Link className="font-semibold" to="/forgot-password">
+            {t('Forgot password?')}
+          </Link>
+        </div>
+        <button className={buttonClass({ size: 'lg', block: true })} type="submit" disabled={busy}>
+          {t('Log in')}
+        </button>
+      </form>
+    </AuthCard>
   );
 }

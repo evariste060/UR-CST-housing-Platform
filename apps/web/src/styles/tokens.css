@@ -5,6 +5,8 @@
   --blue-700: #1e40af;
   --blue-50: #eff4ff;
   --blue-100: #dbe6fe;
+  /* The light blue inside two-tone icons. */
+  --icon-fill: #c9dafd;
   --ink: #0f172a;
   --night: #0f172a;
   --surface: #f8fafc;
@@ -83,6 +85,7 @@ html.dark {
   --blue-700: #a9c6ff;
   --blue-50: #15274a;
   --blue-100: #22407a;
+  --icon-fill: #2b4f94;
   --green-text: #5ee08f;
   --green-50: #0f2a1c;
   --amber-text: #fbc75a;

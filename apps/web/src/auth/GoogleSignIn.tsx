@@ -1,9 +1,8 @@
 import { googleAuthSchema, toFieldErrors, type GoogleAuthResponse } from '@urcst/shared';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Button } from '../components/Button';
 import { ChoiceField } from '../components/ChoiceCards';
 import { Field } from '../components/Field';
-import { Icon } from '../components/Icon';
 import { Modal } from '../components/Modal';
 import { useToast } from '../components/Toast';
 import { ApiError, api } from '../lib/api';
@@ -13,46 +12,116 @@ import { t, tNode } from '../i18n';
 type AccountType = 'STUDENT' | 'LANDLORD';
 
 const CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() ?? '';
-const SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
-
-/** The small part of Google Identity Services this page uses. */
-interface GoogleIdentity {
-  accounts: {
-    id: {
-      initialize(options: {
-        client_id: string;
-        callback: (response: { credential: string }) => void;
-        ux_mode?: 'popup';
-      }): void;
-      renderButton(parent: HTMLElement, options: Record<string, string | number>): void;
-    };
-  };
-}
-
-declare global {
-  interface Window {
-    google?: GoogleIdentity;
-  }
-}
+const CHANNEL = 'urcst-google-sign-in';
+const CANCELLED = 'cancelled';
+const BLOCKED =
+  'Your browser blocked the Google window. Allow pop-ups for this site and try again.';
+const FAILED = 'Google sign-in did not work. Please try again.';
 
 export const hasGoogleSignIn = () => CLIENT_ID !== '';
 
-let loading: Promise<GoogleIdentity> | null = null;
+/** The page Google returns to. Add it under "Authorised redirect URIs" in Google Cloud. */
+export const googleRedirectUri = () => `${window.location.origin}/google-callback.html`;
 
-function loadGoogle(): Promise<GoogleIdentity> {
-  if (window.google) return Promise.resolve(window.google);
-  loading ??= new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = SCRIPT_SRC;
-    script.async = true;
-    script.onload = () => (window.google ? resolve(window.google) : reject(new Error('no google')));
-    script.onerror = () => {
-      loading = null;
-      reject(new Error('Google sign-in could not load.'));
+function randomText() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function nonceOf(idToken: string): unknown {
+  try {
+    const part = idToken.split('.')[1]?.replace(/-/g, '+').replace(/_/g, '/') ?? '';
+    return (JSON.parse(atob(part)) as { nonce?: unknown }).nonce;
+  } catch {
+    return undefined;
+  }
+}
+
+interface CallbackMessage {
+  type?: string;
+  state?: string | null;
+  idToken?: string | null;
+  error?: string | null;
+}
+
+/**
+ * Opens Google's account chooser in a small window and resolves with the Google ID token.
+ * Our own button starts it, so the button never changes into Google's personalised
+ * "Continue as …" version. The answer comes back from google-callback.html.
+ */
+function askGoogle(): Promise<string> {
+  const state = randomText();
+  const nonce = randomText();
+  const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+  url.search = new URLSearchParams({
+    client_id: CLIENT_ID,
+    redirect_uri: googleRedirectUri(),
+    response_type: 'id_token',
+    scope: 'openid email profile',
+    prompt: 'select_account',
+    state,
+    nonce,
+  }).toString();
+
+  const width = 500;
+  const height = 640;
+  const left = Math.round(window.screenX + (window.outerWidth - width) / 2);
+  const top = Math.round(window.screenY + (window.outerHeight - height) / 2);
+  const popup = window.open(
+    url.toString(),
+    'urcst-google',
+    `popup,width=${width},height=${height},left=${left},top=${top}`,
+  );
+
+  return new Promise((resolve, reject) => {
+    if (!popup) {
+      reject(new Error(BLOCKED));
+      return;
+    }
+    // A broadcast channel still works after Google's pages cut the link to the opener.
+    const channel = new BroadcastChannel(CHANNEL);
+    const timer = window.setTimeout(() => finish(() => reject(new Error(CANCELLED))), 10 * 60_000);
+    function finish(settle: () => void) {
+      window.clearTimeout(timer);
+      channel.close();
+      settle();
+    }
+    channel.onmessage = ({ data }: MessageEvent<CallbackMessage>) => {
+      if (data?.type !== CHANNEL || data.state !== state) return;
+      if (data.idToken && nonceOf(data.idToken) === nonce) {
+        const idToken = data.idToken;
+        finish(() => resolve(idToken));
+      } else {
+        const reason = data.error === 'access_denied' ? CANCELLED : FAILED;
+        finish(() => reject(new Error(reason)));
+      }
     };
-    document.head.appendChild(script);
   });
-  return loading;
+}
+
+/** Google's four-colour "G", as its sign-in button guidelines ask. */
+function GoogleMark() {
+  return (
+    <svg className="size-5 flex-none" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
+    </svg>
+  );
 }
 
 const ACCOUNT_TYPES = [
@@ -183,18 +252,11 @@ export function GoogleSignIn({
 }) {
   const { setUser } = useAuth();
   const toast = useToast();
-  const slot = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState<{
     credential: string;
     person: { fullName: string; email: string };
   } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
-  // The Google callback is set once, so it reads the latest props through a ref.
-  const latest = useRef({ role, remember, onError });
-  useEffect(() => {
-    latest.current = { role, remember, onError };
-  });
 
   function signedIn(result: GoogleAuthResponse, created: boolean) {
     if (!('user' in result)) return false;
@@ -209,53 +271,29 @@ export function GoogleSignIn({
     return true;
   }
 
-  useEffect(() => {
-    if (!hasGoogleSignIn()) return;
-    let cancelled = false;
-    loadGoogle()
-      .then((google) => {
-        if (cancelled || !slot.current) return;
-        google.accounts.id.initialize({
-          client_id: CLIENT_ID,
-          ux_mode: 'popup',
-          callback: ({ credential }) => {
-            const { role: chosen, remember: keep, onError: report } = latest.current;
-            report('');
-            setBusy(true);
-            api
-              .googleAuth({ credential, remember: keep, role: chosen })
-              .then((result) => {
-                if (signedIn(result, false)) return;
-                if ('needsAccount' in result) {
-                  setPending({
-                    credential,
-                    person: { fullName: result.fullName, email: result.email },
-                  });
-                }
-              })
-              .catch((error: unknown) =>
-                report(error instanceof ApiError ? error.message : 'Please try again.'),
-              )
-              .finally(() => setBusy(false));
-          },
-        });
-        google.accounts.id.renderButton(slot.current, {
-          type: 'standard',
-          theme: 'outline',
-          size: 'large',
-          shape: 'pill',
-          text: mode === 'signup' ? 'signup_with' : 'continue_with',
-          logo_alignment: 'center',
-          width: Math.min(slot.current.offsetWidth || 400, 400),
-        });
-      })
-      .catch(() => !cancelled && setUnavailable(true));
-    return () => {
-      cancelled = true;
-    };
-    // signedIn only uses stable setters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  async function start() {
+    onError('');
+    let credential: string;
+    try {
+      credential = await askGoogle();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : FAILED;
+      if (message !== CANCELLED) onError(message);
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await api.googleAuth({ credential, remember, role });
+      if (signedIn(result, false)) return;
+      if ('needsAccount' in result) {
+        setPending({ credential, person: { fullName: result.fullName, email: result.email } });
+      }
+    } catch (error) {
+      onError(error instanceof ApiError ? error.message : 'Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function finish(chosen: AccountType, phone: string) {
     if (!pending) return {};
@@ -285,20 +323,16 @@ export function GoogleSignIn({
 
   return (
     <div className="flex flex-col gap-4">
-      {unavailable ? (
-        <p className="notice m-0!">
-          <Icon name="info" />
-          <span>{t('Google sign-in could not load. Use your email and password instead.')}</span>
-        </p>
-      ) : (
-        <div
-          ref={slot}
-          className="flex min-h-11 w-full justify-center"
-          aria-busy={busy || undefined}
-          aria-label={mode === 'signup' ? t('Sign up with Google') : t('Continue with Google')}
-          role="group"
-        />
-      )}
+      <button
+        type="button"
+        className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-line-strong bg-card px-5 text-base font-semibold text-ink transition-colors duration-150 hover:border-blue hover:bg-blue-50 disabled:cursor-wait disabled:opacity-60 high-contrast:border-2"
+        disabled={busy}
+        aria-busy={busy || undefined}
+        onClick={() => void start()}
+      >
+        <GoogleMark />
+        {mode === 'signup' ? t('Sign up with Google') : t('Continue with Google')}
+      </button>
       <div className="flex items-center gap-3 text-sm text-muted" aria-hidden="true">
         <span className="h-px flex-1 bg-line" />
         {t('or with your email')}

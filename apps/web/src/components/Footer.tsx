@@ -46,11 +46,7 @@ export function Footer() {
           </button>
         </div>
       </div>
-      <div className="bottom">
-        {t(
-          'Human-Centered Design pilot prototype · UR-CST, Kigali · All listings are demonstration data and are not real offers.',
-        )}
-      </div>
+      <div className="bottom">{t('© UR-CST, Kigali. All rights reserved.')}</div>
       {topic && <InfoDialog topic={topic} onClose={() => setTopic(null)} />}
     </footer>
   );

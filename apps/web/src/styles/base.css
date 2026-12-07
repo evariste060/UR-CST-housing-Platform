@@ -52,8 +52,55 @@ p {
 .ic {
   @apply w-[1.25em] h-[1.25em] [flex:none] [stroke:currentColor] [fill:none] [stroke-width:2] [stroke-linecap:round] [stroke-linejoin:round];
 }
+/*
+ * Icons are blue by default, like the Find Housing menu. Inside anything that sets its own
+ * colour (solid buttons, dark areas, status badges and messages, selected states) icons keep
+ * that colour, so white stays white and green or red still mean something.
+ */
+.ic {
+  @apply text-(--blue) high-contrast:text-inherit;
+}
+:where(
+    [class~='text-white'],
+    [class~='text-white/90'],
+    [class~='text-blue-700'],
+    [class~='text-green-text'],
+    [class~='text-red-text'],
+    [class~='text-amber-text'],
+    [aria-pressed='true'],
+    [aria-checked='true'],
+    [aria-current='page'],
+    [aria-current='true'],
+    .badge,
+    .notice,
+    .err-msg,
+    .state,
+    .toast,
+    .logo-mark,
+    .logo-mark2,
+    .footer,
+    .side,
+    .reader,
+    .compare-tray,
+    .lightbox,
+    .gallery-main,
+    .a11y-dock,
+    .count-pill,
+    .skip-link
+  )
+  .ic {
+  @apply text-inherit;
+}
 .ic.filled {
   @apply [fill:currentColor];
+}
+/*
+ * The light blue fill inside two-tone icons. It blends with what is behind it, so it stays
+ * visible on white and on light blue tiles, and only darkens solid blue or dark buttons a
+ * little instead of filling white icons. Off in high contrast, where only the lines show.
+ */
+.ic .t {
+  @apply [fill:var(--icon-fill)] [stroke:none] [mix-blend-mode:multiply] dark:[mix-blend-mode:screen] high-contrast:[fill-opacity:0];
 }
 
 /* Type scale */

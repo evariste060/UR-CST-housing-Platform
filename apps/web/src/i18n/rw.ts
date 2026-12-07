@@ -194,8 +194,7 @@ export const rw: Dictionary = {
   Legal: 'Amategeko',
   Privacy: 'Ubuzima bwite',
   Terms: 'Amabwiriza',
-  'Human-Centered Design pilot prototype · UR-CST, Kigali · All listings are demonstration data and are not real offers.':
-    "Igerageza ry'igishushanyo gishingiye ku bantu · UR-CST, Kigali · Amatangazo yose ni ay'icyitegererezo, si ayo gukodesha nyakuri.",
+  '© UR-CST, Kigali. All rights reserved.': '© UR-CST, Kigali. Uburenganzira bwose burabitswe.',
   'Photo {p0} of {length}': 'Ifoto {p0} kuri {length}',
   '{title}, view {p1} of {length}': '{title}, ishusho {p1} kuri {length}',
   'Previous photo': 'Ifoto ibanza',
@@ -1338,8 +1337,6 @@ export const rw: Dictionary = {
   'Property details': "Ibisobanuro by'inzu",
   'Please accept the terms to continue.': 'Emera amabwiriza kugira ngo ukomeze.',
   'Account created. Welcome, {p0}!': 'Konti yafunguwe. Murakaza neza, {p0}!',
-  'Change account type': 'Hindura ubwoko bwa konti',
-  account: 'konti',
   'Students will contact you using the phone number you add here.':
     'Abanyeshuri bazakuvugisha bakoresheje nimero ya telefone ushyira hano.',
   'Use your student email if you have one.': "Koresha imeri y'umunyeshuri niba uyifite.",
@@ -1908,8 +1905,6 @@ export const rw: Dictionary = {
     "Ufunguye konti, uba wemeye Amategeko yo gukoresha n'Itangazo ry'ibanga.",
   'Continue with Google': 'Komeza na Google',
   'Finish creating your account': 'Rangiza gufungura konti yawe',
-  'Google sign-in could not load. Use your email and password instead.':
-    "Kwinjira na Google ntibyashobotse. Koresha imeyili n'ijambo ry'ibanga.",
   'Landlords can call you back on it.': "Ba nyir'inzu bashobora kukugarukaho kuri yo.",
   'or with your email': 'cyangwa ukoresheje imeyili yawe',
   'Sign up with Google': 'Iyandikishe na Google',
@@ -1933,4 +1928,16 @@ export const rw: Dictionary = {
   'Get an email for each notification, such as new messages and listing decisions.':
     "Habwa imeyili kuri buri imenyesha, nk'ubutumwa bushya n'ibyemezo ku matangazo.",
   'Send notifications to my email': 'Ohereza imenyesha kuri imeyili yanjye',
+  'Create a student account': "Fungura konti y'umunyeshuri",
+  'Create a landlord account': "Fungura konti ya nyir'inzu",
+  'Back to account type': 'Subira ku bwoko bwa konti',
+  'Your browser blocked the Google window. Allow pop-ups for this site and try again.':
+    'Mushakisha yabujije idirishya rya Google. Emerera pop-up kuri uru rubuga hanyuma wongere ugerageze.',
+  'This is how students see your listing. Changes you have not submitted are shown here too.':
+    'Uku ni ko abanyeshuri babona itangazo ryawe. Impinduka utarohereza nazo zigaragara hano.',
+  'An administrator is checking this listing. Students will see it once it is approved.':
+    'Umuyobozi ari kugenzura iri tangazo. Abanyeshuri bazaribona nirimara kwemezwa.',
+  'Students cannot see this listing until the requested changes are approved.':
+    'Abanyeshuri ntibashobora kubona iri tangazo kugeza impinduka zasabwe zemejwe.',
+  'Students cannot see this listing.': 'Abanyeshuri ntibashobora kubona iri tangazo.',
 };

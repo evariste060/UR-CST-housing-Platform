@@ -68,7 +68,7 @@ export function AdminListingDetailPage() {
   return (
     <main className="page" id="main">
       <Link
-        className="mb-4 inline-flex min-h-11 items-center gap-1 font-semibold text-blue"
+        className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-card py-2 pr-4 pl-3 font-semibold text-blue no-underline hover:border-blue hover:bg-blue-50"
         to="/admin/review"
       >
         <Icon name="chevL" />

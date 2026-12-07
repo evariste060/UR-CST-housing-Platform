@@ -9,13 +9,7 @@ import { Icon, type IconName } from '../../components/Icon';
 import { ErrorState, Skeleton } from '../../components/StateBlocks';
 import { formatWhen, initials } from '../../lib/format';
 import { ListingStatusBadge, PropertyThumb } from '../../landlord/ListingStatusBadge';
-import {
-  Availability,
-  PropertyActions,
-  PropertyMeta,
-  PropertyTable,
-  Rent,
-} from '../../landlord/PropertyTable';
+import { Availability, PropertyActions, PropertyMeta, Rent } from '../../landlord/PropertyTable';
 import { useLandlordSummary } from '../../landlord/queries';
 import { PLACEHOLDER_TITLE, useListingActions } from '../../landlord/useListingActions';
 import { t, tNode } from '../../i18n';
@@ -94,40 +88,36 @@ function RecentProperties({
     );
   }
   return (
-    <>
-      <PropertyTable
-        items={properties}
-        caption={t('Your most recently updated properties')}
-        onToggle={onToggle}
-      />
-      <ul className="m-0 flex list-none flex-col p-0 min-[1440px]:hidden">
-        {properties.map((property) => (
-          <li
-            key={property.id}
-            className="flex flex-col gap-3 border-b border-line py-4 first:pt-0 last:border-b-0 last:pb-0"
-            aria-label={property.title || PLACEHOLDER_TITLE}
-          >
-            <div className="flex gap-3">
-              <PropertyThumb url={property.coverUrl} />
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="flex flex-wrap items-start justify-between gap-2">
-                  <b className="line-clamp-2 break-words">{property.title || PLACEHOLDER_TITLE}</b>
-                  <Rent rentRwf={property.rentRwf} />
-                </span>
-                <PropertyMeta property={property} />
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="flex flex-wrap gap-2">
-                <Availability property={property} />
-                <ListingStatusBadge status={property.reviewStatus} />
+    <ul className="m-0 flex list-none flex-col p-0">
+      {properties.map((property) => (
+        <li
+          key={property.id}
+          className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-b border-line py-4 first:pt-0 last:border-b-0 last:pb-0 min-[1100px]:grid-cols-[auto_minmax(0,1fr)_auto_auto]"
+          aria-label={property.title || PLACEHOLDER_TITLE}
+        >
+          <PropertyThumb url={property.coverUrl} />
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <b className="line-clamp-1 break-words">{property.title || PLACEHOLDER_TITLE}</b>
+              <span className="min-[1100px]:hidden">
+                <Rent rentRwf={property.rentRwf} />
               </span>
-              <PropertyActions property={property} onToggle={onToggle} />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </>
+            </span>
+            <PropertyMeta property={property} />
+            <span className="flex flex-wrap gap-2">
+              <Availability property={property} />
+              <ListingStatusBadge status={property.reviewStatus} />
+            </span>
+          </div>
+          <span className="hidden text-right min-[1100px]:block">
+            <Rent rentRwf={property.rentRwf} />
+          </span>
+          <div className="col-span-2 min-[1100px]:col-span-1 min-[1100px]:justify-self-end">
+            <PropertyActions property={property} onToggle={onToggle} />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -320,22 +310,7 @@ export function DashboardPage() {
             icon="mail"
           />
         </div>
-        <Card
-          title={t('Recently updated properties')}
-          intro={t('Change availability here, or open a listing to edit it.')}
-          link={{ to: '/landlord/properties', label: 'All properties' }}
-        >
-          <RecentProperties
-            properties={data.properties}
-            onToggle={(property) =>
-              void actions.setAvailability(
-                property,
-                property.availability === 'AVAILABLE' ? 'OCCUPIED' : 'AVAILABLE',
-              )
-            }
-          />
-        </Card>
-        <div className="grid grid-cols-1 gap-6 min-[1280px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid grid-cols-1 items-start gap-6 min-[1280px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <Card
             title={t('Recent inquiries')}
             intro={t('The latest messages from students.')}
@@ -374,28 +349,51 @@ export function DashboardPage() {
             </Card>
           </div>
         </div>
+        <Card
+          title={t('Recently updated properties')}
+          intro={t('Change availability here, or open a listing to edit it.')}
+          link={{ to: '/landlord/properties', label: 'All properties' }}
+        >
+          <RecentProperties
+            properties={data.properties}
+            onToggle={(property) =>
+              void actions.setAvailability(
+                property,
+                property.availability === 'AVAILABLE' ? 'OCCUPIED' : 'AVAILABLE',
+              )
+            }
+          />
+        </Card>
       </div>
     );
   }
 
   return (
     <main className="page" id="main">
-      <div className="page-head items-center!">
-        <div>
-          <h1 className="t-page">
-            {user?.fullName
-              ? t('Welcome back, {fullName}', { fullName: user.fullName })
-              : t('Welcome back')}
-          </h1>
-          <p className="muted m-0">
-            {t("Here's an overview of your accommodation and recent student activity.")}
-          </p>
+      <section className="mb-6 flex flex-wrap items-center justify-between gap-5 rounded-lg border border-blue-100 bg-[linear-gradient(120deg,var(--blue-50),var(--card)_70%)] p-6 max-phone:p-5">
+        <div className="flex min-w-0 items-center gap-4">
+          <span
+            className="grid size-14 flex-none place-items-center rounded-full bg-blue text-lg font-bold text-white max-phone:hidden"
+            aria-hidden="true"
+          >
+            {initials(user?.fullName ?? '')}
+          </span>
+          <div className="min-w-0">
+            <h1 className="t-page">
+              {user?.fullName
+                ? t('Welcome back, {fullName}', { fullName: user.fullName })
+                : t('Welcome back')}
+            </h1>
+            <p className="mt-1 mb-0 text-muted">
+              {t("Here's an overview of your accommodation and recent student activity.")}
+            </p>
+          </div>
         </div>
-        <Link className={buttonClass()} to={ADD_PROPERTY}>
+        <Link className={buttonClass({ size: 'lg' })} to={ADD_PROPERTY}>
           <Icon name="plus" />
           {t('Add Property')}
         </Link>
-      </div>
+      </section>
       {content()}
     </main>
   );

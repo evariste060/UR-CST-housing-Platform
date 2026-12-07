@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { json, renderRoute, sentBody, stubApi } from '../test/render';
@@ -129,13 +129,16 @@ describe('RegisterPage', () => {
     expect(screen.getByRole('checkbox')).not.toBeChecked();
   });
 
-  it('can go back to the account type step', async () => {
+  it('goes back to the account type step with the back button', async () => {
     stubApi(() => json({}));
     await chooseRole('I am a Landlord');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Change account type' }));
+    expect(screen.getByRole('heading', { name: 'Create a landlord account' })).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
 
-    const main = screen.getByRole('main');
-    expect(within(main).getByRole('heading', { name: 'Create an account' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Back to account type' }));
+
+    expect(screen.getByRole('heading', { name: 'Create an account' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /I am a Student/ })).toBeInTheDocument();
   });
 });

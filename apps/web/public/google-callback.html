@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Signing in with Google…</title>
+    <style>
+      body {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        margin: 0;
+        color: #0f172a;
+      }
+    </style>
+  </head>
+  <body>
+    <p>Signing you in. You can close this window if it stays open.</p>
+    <script>
+      // Google sends the result back here after the person picks an account. It is handed to
+      // the sign-in page on this site and the window closes.
+      (function () {
+        var params = new URLSearchParams(window.location.hash.slice(1));
+        var message = {
+          type: 'urcst-google-sign-in',
+          state: params.get('state'),
+          idToken: params.get('id_token'),
+          error: params.get('error'),
+        };
+        // A same-site broadcast channel, because Google's pages may cut the link to the opener.
+        var channel = new BroadcastChannel('urcst-google-sign-in');
+        channel.postMessage(message);
+        channel.close();
+        window.close();
+      })();
+    </script>
+  </body>
+</html>

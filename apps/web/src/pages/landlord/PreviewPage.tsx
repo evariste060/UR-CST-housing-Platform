@@ -14,7 +14,17 @@ import { EmptyState } from '../../components/StateBlocks';
 import { useListing } from '../../landlord/queries';
 import { SubmitButton } from '../../landlord/SubmitButton';
 import { useAreaPath } from '../../lib/areas';
-import { t } from '../../i18n';
+import { t, tNode } from '../../i18n';
+
+/** What the preview banner says, by the listing's real status. */
+const PREVIEW_NOTE: Partial<Record<ListingForm['reviewStatus'], string>> = {
+  APPROVED:
+    'This is how students see your listing. Changes you have not submitted are shown here too.',
+  PENDING: 'An administrator is checking this listing. Students will see it once it is approved.',
+  CHANGES_REQUESTED: 'Students cannot see this listing until the requested changes are approved.',
+  REJECTED: 'Students cannot see this listing.',
+  REMOVED: 'Students cannot see this listing.',
+};
 
 /** The saved answers, shaped like the listing students would see. */
 function toPreview(form: ListingForm, path: AreaDto[], landlord: string): PropertyDetail {
@@ -94,13 +104,17 @@ export function PreviewPage() {
           <p className="m-0">
             <b className="block">{t('Preview mode')}</b>
             <span className="text-sm">
-              {t('This is how students will see your listing. It is not visible to students yet.')}
+              {tNode(
+                PREVIEW_NOTE[form.reviewStatus] ??
+                  'This is how students will see your listing. It is not visible to students yet.',
+              )}
             </span>
           </p>
         </div>
       </div>
       <PropertyBody
         property={toPreview(form, path, user?.fullName ?? '')}
+        badgeStatus={form.reviewStatus}
         actions={
           <>
             <Link

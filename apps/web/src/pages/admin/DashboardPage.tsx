@@ -127,7 +127,7 @@ export function AdminDashboardPage() {
               icon="building"
             />
           </div>
-          <div className="grid grid-cols-1 gap-6 min-[1280px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid grid-cols-1 items-start gap-6 min-[1280px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <DashCard
               title={t('Needs your attention')}
               count={data.counts.pending + data.counts.openReports + data.counts.newSupport}
@@ -240,7 +240,7 @@ export function AdminDashboardPage() {
             </DashCard>
           </div>
           <DashCard title={t('Quick actions')}>
-            <div className="grid grid-cols-4 gap-3 max-tablet:grid-cols-2 max-phone:grid-cols-1">
+            <div className="grid grid-cols-5 gap-3 max-[1279px]:grid-cols-3 max-tablet:grid-cols-2 max-phone:grid-cols-1">
               {QUICK.map(({ to, label, icon }) => (
                 <Link
                   key={to}
