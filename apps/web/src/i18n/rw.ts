@@ -1515,8 +1515,8 @@ export const rw: Dictionary = {
   'Use 60 characters or fewer.': 'Koresha inyuguti 60 cyangwa nke.',
   'Enter a distance between 0.1 and 5 km (the pilot area).':
     "Andika intera iri hagati ya km 0.1 na 5 (agace k'igerageza).",
-  'Enter a phone number with at least 9 digits, e.g. 0788 000 000.':
-    'Andika nimero ya telefone ifite nibura imibare 9, urugero 0788 000 000.',
+  'Enter a phone number with at least 9 digits, e.g. 788 000 000.':
+    'Andika nimero ya telefone ifite nibura imibare 9, urugero 788 000 000.',
   'Please enter your full name.': 'Andika amazina yawe yombi.',
   'Please enter your email address.': 'Andika aderesi ya imeri yawe.',
   'Password must be 72 characters or fewer.':
@@ -1940,4 +1940,8 @@ export const rw: Dictionary = {
   'Students cannot see this listing until the requested changes are approved.':
     'Abanyeshuri ntibashobora kubona iri tangazo kugeza impinduka zasabwe zemejwe.',
   'Students cannot see this listing.': 'Abanyeshuri ntibashobora kubona iri tangazo.',
+  'Country code': "Kode y'igihugu",
+  'Search for a country or code': 'Shakisha igihugu cyangwa kode',
+  'No country matches. Try another name or code.':
+    'Nta gihugu kibonetse. Gerageza irindi zina cyangwa indi kode.',
 };

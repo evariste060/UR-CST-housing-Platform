@@ -55,11 +55,20 @@ describe('registerSchema', () => {
     });
   });
 
+  it('accepts a number with a country code and rejects a short one', () => {
+    expect(registerSchema.safeParse({ ...validStudent, phone: '+250 788 000 000' }).success).toBe(
+      true,
+    );
+    expect(registerSchema.safeParse({ ...validStudent, phone: '+250 788 0000' }).success).toBe(
+      false,
+    );
+  });
+
   it('rejects a short phone number', () => {
     const result = registerSchema.safeParse({ ...validStudent, phone: '0788' });
 
     expect(errorsFrom(result)).toEqual({
-      phone: 'Enter a phone number with at least 9 digits, e.g. 0788 000 000.',
+      phone: 'Enter a phone number with at least 9 digits, e.g. 788 000 000.',
     });
   });
 

@@ -2,7 +2,7 @@ import { googleAuthSchema, toFieldErrors, type GoogleAuthResponse } from '@urcst
 import { useState, type FormEvent } from 'react';
 import { Button } from '../components/Button';
 import { ChoiceField } from '../components/ChoiceCards';
-import { Field } from '../components/Field';
+import { PhoneField } from '../components/PhoneField';
 import { Modal } from '../components/Modal';
 import { useToast } from '../components/Toast';
 import { ApiError, api } from '../lib/api';
@@ -165,7 +165,7 @@ function FinishAccount({
     if (role === 'LANDLORD' && !phone.trim()) {
       found.phone = 'Please enter a phone number so students can reach you.';
     } else if (phone.trim() && digits < 9) {
-      found.phone = 'Enter a phone number with at least 9 digits, e.g. 0788 000 000.';
+      found.phone = 'Enter a phone number with at least 9 digits, e.g. 788 000 000.';
     }
     setErrors(found);
     if (Object.keys(found).length > 0 || !role) {
@@ -209,15 +209,11 @@ function FinishAccount({
             error={errors.role}
           />
         </div>
-        <Field
+        <PhoneField
           id="g-phone"
           label={role === 'LANDLORD' ? t('Phone number') : t('Phone number (optional)')}
-          type="tel"
           value={phone}
           onChange={setPhone}
-          placeholder="e.g. 0788 000 000"
-          autoComplete="tel"
-          inputMode="tel"
           required={role === 'LANDLORD'}
           error={errors.phone}
           help={

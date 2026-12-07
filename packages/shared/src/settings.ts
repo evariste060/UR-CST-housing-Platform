@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { emailSchema } from './auth';
+import { emailSchema, hasEnoughDigits } from './auth';
 
 export const ANNOUNCEMENT_TONES = ['INFO', 'WARNING'] as const;
 export const announcementToneSchema = z.enum(ANNOUNCEMENT_TONES);
@@ -10,7 +10,7 @@ export const ANNOUNCEMENT_TONE_LABELS: Record<AnnouncementTone, string> = {
   WARNING: 'Warning',
 };
 
-const PHONE_MESSAGE = 'Enter a phone number with at least 9 digits, e.g. 0788 000 000.';
+const PHONE_MESSAGE = 'Enter a phone number with at least 9 digits, e.g. 788 000 000.';
 const optionalText = (max: number) =>
   z
     .string()
@@ -22,7 +22,7 @@ export const platformSettingsSchema = z
   .object({
     supportEmail: emailSchema,
     supportPhone: optionalText(30).refine(
-      (value) => value === '' || value.replace(/\D/g, '').length >= 9,
+      (value) => value === '' || hasEnoughDigits(value),
       PHONE_MESSAGE,
     ),
     announcementOn: z.boolean(),

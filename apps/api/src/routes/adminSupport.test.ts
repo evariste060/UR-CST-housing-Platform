@@ -188,7 +188,7 @@ describe('platform settings', () => {
 
     expect(res.body.error.fields).toEqual({
       supportEmail: 'Enter a valid email address.',
-      supportPhone: 'Enter a phone number with at least 9 digits, e.g. 0788 000 000.',
+      supportPhone: 'Enter a phone number with at least 9 digits, e.g. 788 000 000.',
       announcementText: 'Write the announcement, or turn it off.',
     });
   });

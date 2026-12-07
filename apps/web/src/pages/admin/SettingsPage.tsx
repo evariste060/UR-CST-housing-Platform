@@ -9,6 +9,7 @@ import { useAdminAction, useAdminSettings } from '../../admin/queries';
 import { AnnouncementNotice } from '../../components/AnnouncementBanner';
 import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { PhoneField } from '../../components/PhoneField';
 import { Field } from '../../components/Field';
 import { Icon } from '../../components/Icon';
 import { PickGroup } from '../../components/PickGroup';
@@ -164,14 +165,11 @@ function SettingsForm({ saved }: { saved: AdminSettings }) {
             required
             error={errors.supportEmail}
           />
-          <Field
+          <PhoneField
             id="st-supportPhone"
             label={t('Support phone (optional)')}
-            type="tel"
             value={form.supportPhone ?? ''}
             onChange={(value) => set('supportPhone', value)}
-            placeholder="e.g. 0788 000 000"
-            inputMode="tel"
             error={errors.supportPhone}
             help={t('Leave it empty to show only the email.')}
           />

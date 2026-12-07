@@ -49,7 +49,7 @@ describe('sign in with Google', () => {
 
     expect(asked.body.needsAccount).toBe(true);
     expect(bad.body.error.fields).toEqual({
-      phone: 'Enter a phone number with at least 9 digits, e.g. 0788 000 000.',
+      phone: 'Enter a phone number with at least 9 digits, e.g. 788 000 000.',
     });
     expect(made.body.user).toMatchObject({ role: 'LANDLORD', phone: '0788 000 000' });
     expect(await prisma.landlordProfile.count()).toBe(1);

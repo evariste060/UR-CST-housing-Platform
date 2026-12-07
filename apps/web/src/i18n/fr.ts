@@ -1498,8 +1498,8 @@ export const fr: Dictionary = {
   'Use 60 characters or fewer.': 'Utilisez 60 caractères ou moins.',
   'Enter a distance between 0.1 and 5 km (the pilot area).':
     'Saisissez une distance entre 0,1 et 5 km (la zone pilote).',
-  'Enter a phone number with at least 9 digits, e.g. 0788 000 000.':
-    "Saisissez un numéro d'au moins 9 chiffres, ex. 0788 000 000.",
+  'Enter a phone number with at least 9 digits, e.g. 788 000 000.':
+    "Saisissez un numéro d'au moins 9 chiffres, ex. 788 000 000.",
   'Please enter your full name.': 'Veuillez saisir votre nom complet.',
   'Please enter your email address.': 'Veuillez saisir votre adresse e-mail.',
   'Password must be 72 characters or fewer.': 'Le mot de passe doit faire 72 caractères ou moins.',
@@ -1932,4 +1932,8 @@ export const fr: Dictionary = {
   'Students cannot see this listing until the requested changes are approved.':
     'Les étudiants ne peuvent pas voir cette annonce tant que les modifications demandées ne sont pas approuvées.',
   'Students cannot see this listing.': 'Les étudiants ne peuvent pas voir cette annonce.',
+  'Country code': 'Indicatif du pays',
+  'Search for a country or code': 'Rechercher un pays ou un indicatif',
+  'No country matches. Try another name or code.':
+    'Aucun pays ne correspond. Essayez un autre nom ou indicatif.',
 };

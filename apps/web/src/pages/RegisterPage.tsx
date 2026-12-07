@@ -5,6 +5,7 @@ import { GoogleSignIn } from '../auth/GoogleSignIn';
 import { useAuth } from '../auth/useAuth';
 import { AuthCard } from '../components/AuthCard';
 import { ChoiceCards } from '../components/ChoiceCards';
+import { PhoneField } from '../components/PhoneField';
 import { Field } from '../components/Field';
 import { Icon } from '../components/Icon';
 import { InfoDialog, type InfoTopic } from '../components/Modal';
@@ -145,14 +146,11 @@ function RegisterForm({
           required
           error={errors.email}
         />
-        <Field
+        <PhoneField
           id="register-phone"
           label={isLandlord ? t('Phone number') : t('Phone number (optional)')}
-          type="tel"
           value={phone}
           onChange={setPhone}
-          placeholder="e.g. 0788 000 000"
-          autoComplete="tel"
           required={isLandlord}
           help={isLandlord ? t('Shown to students on your listings.') : undefined}
           error={errors.phone}

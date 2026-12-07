@@ -111,7 +111,9 @@ export default function MapboxMap({
       style: dark ? 'mapbox://styles/mapbox/dark-v11' : 'mapbox://styles/mapbox/streets-v12',
       bounds: latest.current.focus?.bbox ?? KIGALI,
       fitBoundsOptions: { padding: 24 },
-      cooperativeGestures: true,
+      // No dark "Use Ctrl + scroll to zoom" cover: the mouse wheel scrolls the page,
+      // and people zoom with the + and − buttons, a double-click or a pinch.
+      scrollZoom: false,
     });
     mapRef.current = map;
     map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');

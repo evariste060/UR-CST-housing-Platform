@@ -9,9 +9,14 @@ const MIN_PASSWORD_LENGTH = 8;
 // bcrypt ignores everything after 72 bytes.
 const MAX_PASSWORD_BYTES = 72;
 
-const PHONE_MESSAGE = 'Enter a phone number with at least 9 digits, e.g. 0788 000 000.';
+const PHONE_MESSAGE = 'Enter a phone number with at least 9 digits, e.g. 788 000 000.';
 
-const hasEnoughDigits = (value: string) => value.replace(/\D/g, '').length >= MIN_PHONE_DIGITS;
+/**
+ * At least 9 digits of the person's own number. A number with a country code, such as
+ * "+250 788 000 000", needs 3 more digits for the code.
+ */
+export const hasEnoughDigits = (value: string) =>
+  value.replace(/\D/g, '').length >= MIN_PHONE_DIGITS + (value.trim().startsWith('+') ? 3 : 0);
 const fitsBcrypt = (value: string) => new TextEncoder().encode(value).length <= MAX_PASSWORD_BYTES;
 
 const requiredText = (message: string) => z.string({ error: message }).trim().min(1, message);

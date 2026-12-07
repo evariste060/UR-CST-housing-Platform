@@ -11,6 +11,7 @@ import { useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { useLogout } from '../auth/useLogout';
 import { Button } from '../components/Button';
+import { PhoneField } from '../components/PhoneField';
 import { Field } from '../components/Field';
 import { Icon, type IconName } from '../components/Icon';
 import { PasswordField } from '../components/PasswordField';
@@ -122,13 +123,11 @@ function ProfileForm() {
         required
         error={errors.email}
       />
-      <Field
+      <PhoneField
         id="ac-phone"
         label={isLandlord ? t('Phone number (shown to students)') : t('Phone number (optional)')}
-        type="tel"
         value={phone}
         onChange={setPhone}
-        autoComplete="tel"
         required={isLandlord}
         error={errors.phone}
       />

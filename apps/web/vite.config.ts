@@ -8,6 +8,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
+    build: {
+      // Flags stay separate files, so only the ones on screen are downloaded.
+      assetsInlineLimit: (file: string) =>
+        file.includes('country-flag-icons') ? false : undefined,
+    },
     server: {
       port: 5173,
       strictPort: true,
