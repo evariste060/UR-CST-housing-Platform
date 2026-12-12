@@ -51,7 +51,7 @@ describe('admin routes', () => {
     await createListing(owner.id, { reviewStatus: 'DRAFT' });
     await createListing(owner.id, { deletedAt: new Date() });
     await prisma.report.create({
-      data: { propertyId: live.id, reporterId: student.id, reason: 'WRONG_INFORMATION' },
+      data: { propertyId: live.id, reporterId: student.id, reason: 'INCORRECT_INFORMATION' },
     });
     await prisma.activityLog.create({
       data: { action: 'X', targetType: 'Property', targetId: live.id, text: 'Something happened' },
@@ -71,7 +71,7 @@ describe('admin routes', () => {
       expect.objectContaining({ id: waiting.id, landlord: 'Test Person' }),
     ]);
     expect(body.reports).toEqual([
-      expect.objectContaining({ propertyId: live.id, reason: 'Information is wrong' }),
+      expect.objectContaining({ propertyId: live.id, reason: 'Incorrect property information' }),
     ]);
     expect(body.activity[0]).toMatchObject({ text: 'Something happened' });
   });
@@ -196,7 +196,7 @@ describe('listing review', () => {
     const listing = await createListing(owner.id, { title: 'Nice Room' });
     await prisma.savedProperty.create({ data: { userId: student.id, propertyId: listing.id } });
     const report = await prisma.report.create({
-      data: { propertyId: listing.id, reason: 'SUSPICIOUS' },
+      data: { propertyId: listing.id, reason: 'FAKE_PROPERTY' },
     });
 
     expect(
@@ -284,14 +284,14 @@ describe('reports', () => {
       data: {
         propertyId: listing.id,
         reporterId: student.id,
-        reason: 'NO_LONGER_AVAILABLE',
+        reason: 'ALREADY_OCCUPIED',
         details: 'Taken last week.',
       },
     });
-    await prisma.report.create({ data: { propertyId: listing.id, reason: 'SUSPICIOUS' } });
+    await prisma.report.create({ data: { propertyId: listing.id, reason: 'FAKE_PROPERTY' } });
 
     const open = await agent.get('/api/admin/reports');
-    expect(open.body.counts).toEqual({ OPEN: 2, RESOLVED: 0 });
+    expect(open.body.counts).toEqual({ open: 2, RESOLVED: 0, DISMISSED: 0 });
     expect(open.body.items).toContainEqual(
       expect.objectContaining({
         id: report.id,
@@ -302,17 +302,15 @@ describe('reports', () => {
     );
     expect(open.body.items).toContainEqual(expect.objectContaining({ reporter: 'A guest' }));
 
-    expect((await agent.post(`/api/admin/reports/${report.id}/resolve`).send({})).status).toBe(400);
-    const done = await agent
-      .post(`/api/admin/reports/${report.id}/resolve`)
-      .send({ note: 'Landlord marked it occupied.' });
+    const decide = (body: object) =>
+      agent.post(`/api/admin/reports/${report.id}/decision`).send(body);
+    expect((await decide({ decision: 'RESOLVED' })).status).toBe(400);
+    const done = await decide({ decision: 'RESOLVED', note: 'Landlord marked it occupied.' });
     expect(done.body).toMatchObject({
       status: 'RESOLVED',
       resolutionNote: 'Landlord marked it occupied.',
     });
     expect((await agent.get('/api/admin/reports?status=RESOLVED')).body.total).toBe(1);
-    expect(
-      (await agent.post(`/api/admin/reports/${report.id}/resolve`).send({ note: 'Again' })).status,
-    ).toBe(409);
+    expect((await decide({ decision: 'DISMISSED', note: 'Again' })).status).toBe(409);
   });
 });

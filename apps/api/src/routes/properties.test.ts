@@ -291,17 +291,17 @@ describe('POST /api/properties/:id/reports', () => {
 
     const res = await request(app)
       .post(`/api/properties/${listing.id}/reports`)
-      .send({ reason: 'SUSPICIOUS', details: 'The photos look copied.' });
+      .send({ reason: 'FAKE_PROPERTY', details: 'The photos look copied.' });
 
     expect(res.status).toBe(201);
     expect(await prisma.report.findFirst()).toMatchObject({
-      reason: 'SUSPICIOUS',
+      reason: 'FAKE_PROPERTY',
       details: 'The photos look copied.',
       reporterId: null,
-      status: 'OPEN',
+      status: 'SUBMITTED',
     });
     expect(await prisma.notification.findFirst({ where: { userId: admin.id } })).toMatchObject({
-      text: 'New report on Bad Room: suspicious or fake listing.',
+      text: 'New report on Bad Room: fake property.',
       link: '/admin/reports',
     });
     expect(await prisma.activityLog.count({ where: { action: 'REPORT_RECEIVED' } })).toBe(1);
@@ -316,7 +316,7 @@ describe('POST /api/properties/:id/reports', () => {
       await logIn(student.email)
     )
       .post(`/api/properties/${listing.id}/reports`)
-      .send({ reason: 'WRONG_INFORMATION' });
+      .send({ reason: 'INCORRECT_INFORMATION' });
 
     expect((await prisma.report.findFirst())?.reporterId).toBe(student.id);
   });
@@ -339,7 +339,7 @@ describe('POST /api/properties/:id/reports', () => {
 
     const res = await request(app)
       .post(`/api/properties/${listing.id}/reports`)
-      .send({ reason: 'SUSPICIOUS' });
+      .send({ reason: 'FAKE_PROPERTY' });
 
     expect(res.status).toBe(404);
   });
@@ -349,7 +349,7 @@ describe('POST /api/properties/:id/reports', () => {
     const listing = await createListing(owner.id);
     const { app } = createTestApp();
     const send = () =>
-      request(app).post(`/api/properties/${listing.id}/reports`).send({ reason: 'SUSPICIOUS' });
+      request(app).post(`/api/properties/${listing.id}/reports`).send({ reason: 'FAKE_PROPERTY' });
 
     for (let count = 0; count < 5; count++) expect((await send()).status).toBe(201);
 

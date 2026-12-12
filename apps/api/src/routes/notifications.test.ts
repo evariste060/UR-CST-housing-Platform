@@ -68,6 +68,7 @@ describe('notification routes', () => {
     expect(body.items[0]).toEqual({
       id: expect.any(String),
       type: 'X',
+      category: 'GENERAL',
       text: 'New',
       link: '/c',
       read: false,

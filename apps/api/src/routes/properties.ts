@@ -1,5 +1,6 @@
 import {
   inquirySchema,
+  OPEN_REPORT_STATUSES,
   propertyQuerySchema,
   REPORT_REASON_LABELS,
   reportSchema,
@@ -103,11 +104,33 @@ export function propertiesRouter() {
     });
     if (!listing) throw listingNotFound();
 
+    // One open report per person and listing: more would only repeat the same alert.
+    if (reporter) {
+      const open = await prisma.report.findFirst({
+        where: {
+          propertyId: listing.id,
+          reporterId: reporter.id,
+          status: { in: OPEN_REPORT_STATUSES },
+        },
+        select: { id: true },
+      });
+      if (open) {
+        throw new AppError(
+          409,
+          'REPORT_ALREADY_OPEN',
+          'You already reported this listing. You can follow it, or add more details, under My reports.',
+        );
+      }
+    }
+
     const label = REPORT_REASON_LABELS[reason].toLowerCase();
 
-    await prisma.$transaction(async (tx) => {
-      const report = await tx.report.create({
+    const report = await prisma.$transaction(async (tx) => {
+      const created = await tx.report.create({
         data: { propertyId: listing.id, reporterId: reporter?.id, reason, details },
+      });
+      await tx.reportEvent.create({
+        data: { reportId: created.id, actorId: reporter?.id, status: 'SUBMITTED' },
       });
       await notifyAdmins(tx, {
         type: 'REPORT_RECEIVED',
@@ -119,12 +142,13 @@ export function propertiesRouter() {
           actorId: reporter?.id,
           action: 'REPORT_RECEIVED',
           targetType: 'Report',
-          targetId: report.id,
+          targetId: created.id,
           text: `Report received for ${listing.title}`,
         },
       });
+      return created;
     });
-    res.status(201).json({ ok: true });
+    res.status(201).json({ ok: true, id: report.id, tracked: reporter !== null });
   });
 
   router.post(

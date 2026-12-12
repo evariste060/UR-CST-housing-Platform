@@ -38,6 +38,7 @@ export function propertyWhere(query: PropertyQuery): Prisma.PropertyWhereInput {
     ...(query.security && { security: true }),
     ...(rooms === '1' && { rooms: 1 }),
     ...(rooms === '2' && { rooms: { gte: 2 } }),
+    ...(query.furnished !== 'any' && { furnished: query.furnished === 'yes' }),
     ...(query.availableOnly && { availability: 'AVAILABLE' }),
   };
 }

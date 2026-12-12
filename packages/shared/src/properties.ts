@@ -23,6 +23,10 @@ export type Layout = z.infer<typeof layoutSchema>;
 export const roomsSchema = z.enum(['any', '1', '2']);
 export type RoomsFilter = z.infer<typeof roomsSchema>;
 
+/** Furnished is optional for landlords, so "yes" and "no" only match listings that say so. */
+export const furnishedSchema = z.enum(['any', 'yes', 'no']);
+export type FurnishedFilter = z.infer<typeof furnishedSchema>;
+
 export const sortSchema = z.enum(['recommended', 'price-asc', 'price-desc', 'distance']);
 export type PropertySort = z.infer<typeof sortSchema>;
 
@@ -75,6 +79,7 @@ export const searchFiltersSchema = z.object({
   privateBath: flag,
   security: flag,
   rooms: roomsSchema.default('any'),
+  furnished: furnishedSchema.default('any'),
   availableOnly: flag,
 });
 export type SearchFilters = z.infer<typeof searchFiltersSchema>;
@@ -106,17 +111,30 @@ export const searchParseSchema = z.object({
 });
 export type SearchParseInput = z.infer<typeof searchParseSchema>;
 
-export const reportReasonSchema = z.enum(
-  ['WRONG_INFORMATION', 'PHOTOS_DONT_MATCH', 'NO_LONGER_AVAILABLE', 'SUSPICIOUS'],
-  { error: 'Please choose what is wrong.' },
-);
+export const REPORT_REASONS = [
+  'FAKE_PROPERTY',
+  'INCORRECT_PRICE',
+  'MISLEADING_IMAGES',
+  'ALREADY_OCCUPIED',
+  'SUSPICIOUS_LANDLORD',
+  'DUPLICATE_LISTING',
+  'INCORRECT_INFORMATION',
+  'OTHER',
+] as const;
+export const reportReasonSchema = z.enum(REPORT_REASONS, {
+  error: 'Please choose what is wrong.',
+});
 export type ReportReason = z.infer<typeof reportReasonSchema>;
 
 export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
-  WRONG_INFORMATION: 'Information is wrong',
-  PHOTOS_DONT_MATCH: "Photos don't match the room",
-  NO_LONGER_AVAILABLE: 'Room is no longer available',
-  SUSPICIOUS: 'Suspicious or fake listing',
+  FAKE_PROPERTY: 'Fake property',
+  INCORRECT_PRICE: 'Incorrect rental price',
+  MISLEADING_IMAGES: 'Misleading property images',
+  ALREADY_OCCUPIED: 'Already occupied',
+  SUSPICIOUS_LANDLORD: 'Suspicious landlord',
+  DUPLICATE_LISTING: 'Duplicate listing',
+  INCORRECT_INFORMATION: 'Incorrect property information',
+  OTHER: 'Other',
 };
 
 export const reportSchema = z.object({
@@ -147,9 +165,15 @@ export interface PropertySummary {
   security: boolean;
   selfContained: boolean;
   availability: Availability;
+  /** Null when the landlord has not said. */
+  furnished: boolean | null;
   coverUrl: string | null;
   /** Every public photo, cover first, for the arrows on a card. */
   photoUrls: string[];
+  /** The house's pin, for the map. Null if it has none. */
+  coords: LatLng | null;
+  /** An administrator checked the landlord's identity. Says nothing about the room itself. */
+  landlordChecked: boolean;
 }
 
 export interface PropertyPhotoDto {

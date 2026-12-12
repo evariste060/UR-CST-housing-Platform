@@ -1,20 +1,17 @@
 import { Prisma, type ReviewStatus } from '@prisma/client';
 import {
   adminListingsQuerySchema,
-  adminReportsQuerySchema,
   adminUsersQuerySchema,
   moderationNoteSchema,
+  OPEN_REPORT_STATUSES,
   REPORT_REASON_LABELS,
   removeListingSchema,
-  resolveReportSchema,
   REVIEW_TABS,
   SUPPORT_TOPIC_LABELS,
   userStatusSchema,
   type AdminListing,
   type AdminListingDetail,
   type AdminListingList,
-  type AdminReport,
-  type AdminReportList,
   type AdminSummary,
   type AdminUser,
   type AdminUserDetail,
@@ -22,13 +19,13 @@ import {
   type ModerationNoteInput,
   type Paginated,
   type RemoveListingInput,
-  type ResolveReportInput,
   type ReviewTab,
   type UserStatusInput,
 } from '@urcst/shared';
 import { Router, type Request, type Response } from 'express';
 import { prisma } from '../db';
 import { AppError } from '../lib/errors';
+import { notifyMatchingAlerts } from '../lib/alerts';
 import { notifyUsers } from '../lib/notify';
 import { DETAIL_INCLUDE, toDetail } from '../lib/propertyDto';
 import { requireAuth, requireRole } from '../middleware/auth';
@@ -170,44 +167,6 @@ function toUser(row: Prisma.UserGetPayload<{ select: typeof ADMIN_USER_SELECT }>
   };
 }
 
-const REPORT_INCLUDE = {
-  reporter: { select: { fullName: true } },
-  property: {
-    select: {
-      id: true,
-      title: true,
-      reviewStatus: true,
-      rentRwf: true,
-      water: true,
-      electricity: true,
-      _count: { select: { photos: { where: { pendingAdd: false } } } },
-    },
-  },
-} satisfies Prisma.ReportInclude;
-
-function toReport(row: Prisma.ReportGetPayload<{ include: typeof REPORT_INCLUDE }>): AdminReport {
-  const { property } = row;
-  return {
-    id: row.id,
-    property: {
-      id: property.id,
-      title: property.title,
-      reviewStatus: property.reviewStatus,
-      rentRwf: property.rentRwf,
-      photoCount: property._count.photos,
-      water: property.water,
-      electricity: property.electricity,
-    },
-    reason: row.reason,
-    details: row.details,
-    reporter: row.reporter?.fullName ?? 'A guest',
-    status: row.status,
-    resolutionNote: row.resolutionNote,
-    createdAt: row.createdAt.toISOString(),
-    resolvedAt: iso(row.resolvedAt),
-  };
-}
-
 const NOT_ADMIN = { role: { not: 'ADMIN' } } satisfies Prisma.UserWhereInput;
 
 export function adminRouter() {
@@ -231,7 +190,7 @@ export function adminRouter() {
       prisma.user.count({ where: { role: 'LANDLORD' } }),
       prisma.property.count({ where: REVIEWABLE }),
       prisma.property.count({ where: { ...REVIEWABLE, reviewStatus: 'PENDING' } }),
-      prisma.report.count({ where: { status: 'OPEN' } }),
+      prisma.report.count({ where: { status: { in: OPEN_REPORT_STATUSES } } }),
       prisma.property.findMany({
         where: { ...REVIEWABLE, reviewStatus: 'PENDING' },
         include: LISTING_INCLUDE,
@@ -239,7 +198,7 @@ export function adminRouter() {
         take: ATTENTION_COUNT,
       }),
       prisma.report.findMany({
-        where: { status: 'OPEN' },
+        where: { status: { in: OPEN_REPORT_STATUSES } },
         include: { property: { select: { id: true, title: true } } },
         orderBy: { createdAt: 'desc' },
         take: ATTENTION_COUNT,
@@ -379,6 +338,7 @@ export function adminRouter() {
           link: '/landlord/properties',
         });
         await log(tx, req, `LISTING_${to}`, 'Property', row.id, `${word} ${row.title}`);
+        if (to === 'APPROVED' && saved.hiddenAt === null) await notifyMatchingAlerts(tx, row);
         return saved;
       });
       res.json(toListing(updated));
@@ -416,7 +376,7 @@ export function adminRouter() {
     const { note, reportId } = req.body as RemoveListingInput;
     if (reportId) {
       const report = await prisma.report.findFirst({
-        where: { id: reportId, propertyId: row.id, status: 'OPEN' },
+        where: { id: reportId, propertyId: row.id, status: { in: OPEN_REPORT_STATUSES } },
       });
       if (!report) throw notFound('report');
     }
@@ -444,6 +404,23 @@ export function adminRouter() {
             resolvedById: req.user!.id,
           },
         });
+        await tx.reportEvent.create({
+          data: {
+            reportId,
+            actorId: req.user!.id,
+            status: 'RESOLVED',
+            note: `Listing removed. ${note}`,
+            internal: true,
+          },
+        });
+        const report = await tx.report.findUniqueOrThrow({ where: { id: reportId } });
+        if (report.reporterId) {
+          await notifyUsers(tx, [report.reporterId], {
+            type: 'REPORT_UPDATED',
+            text: `Your report on ${row.title} has been resolved. Thank you for helping keep listings honest.`,
+            link: `/my-reports?open=${reportId}`,
+          });
+        }
       }
       await notifyUsers(tx, [row.landlordId], {
         type: 'LISTING_REMOVED',
@@ -523,65 +500,6 @@ export function adminRouter() {
       return saved;
     });
     res.json(toUser(updated));
-  });
-
-  // ----- Reports -----
-
-  router.get('/reports', async (req, res) => {
-    const { status, page, pageSize } = parseQuery(adminReportsQuerySchema, req.query);
-    const [rows, total, open, resolved] = await Promise.all([
-      prisma.report.findMany({
-        where: { status },
-        include: REPORT_INCLUDE,
-        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      }),
-      prisma.report.count({ where: { status } }),
-      prisma.report.count({ where: { status: 'OPEN' } }),
-      prisma.report.count({ where: { status: 'RESOLVED' } }),
-    ]);
-    const body: AdminReportList = {
-      items: rows.map(toReport),
-      total,
-      page,
-      pageSize,
-      counts: { OPEN: open, RESOLVED: resolved },
-    };
-    res.json(body);
-  });
-
-  router.post('/reports/:id/resolve', validate(resolveReportSchema), async (req, res) => {
-    const report = await prisma.report.findUnique({
-      where: { id: idOf(req) },
-      include: { property: { select: { title: true } } },
-    });
-    if (!report) throw notFound('report');
-    if (report.status !== 'OPEN') throw wrongState('This report is already resolved.');
-    const { note } = req.body as ResolveReportInput;
-
-    const updated = await prisma.$transaction(async (tx) => {
-      const saved = await tx.report.update({
-        where: { id: report.id },
-        data: {
-          status: 'RESOLVED',
-          resolutionNote: note,
-          resolvedAt: new Date(),
-          resolvedById: req.user!.id,
-        },
-        include: REPORT_INCLUDE,
-      });
-      await log(
-        tx,
-        req,
-        'REPORT_RESOLVED',
-        'Report',
-        report.id,
-        `resolved a report on ${report.property.title}`,
-      );
-      return saved;
-    });
-    res.json(toReport(updated));
   });
 
   return router;

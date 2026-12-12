@@ -4,7 +4,9 @@ import {
   recordSearchSchema,
   replySchema,
   restoreHistorySchema,
+  searchAlertSchema,
   searchFiltersSchema,
+  MAX_SEARCH_ALERTS,
   type HistoryResponse,
   type MergeSavedInput,
   type Paginated,
@@ -30,7 +32,14 @@ const HISTORY_LENGTH = 8;
 const VISIBLE_SAVE = { property: PUBLIC_LISTING };
 
 const INQUIRY_INCLUDE = {
-  property: { include: { ...SUMMARY_INCLUDE, landlord: { select: { fullName: true } } } },
+  property: {
+    include: {
+      ...SUMMARY_INCLUDE,
+      landlord: {
+        select: { fullName: true, landlordProfile: { select: { verificationStatus: true } } },
+      },
+    },
+  },
   messages: { orderBy: { createdAt: 'asc' } },
 } satisfies Prisma.InquiryInclude;
 
@@ -153,11 +162,12 @@ studentRouter.get('/history', async (req, res) => {
       property: toSummary(property),
       viewedAt: viewedAt.toISOString(),
     })),
-    searches: searches.map(({ id, label, filters, createdAt }) => ({
+    searches: searches.map(({ id, label, filters, createdAt, alert }) => ({
       id,
       label,
       filters: searchFiltersSchema.parse(filters),
       createdAt: createdAt.toISOString(),
+      alert,
     })),
   };
   res.json(body);
@@ -167,7 +177,8 @@ studentRouter.delete('/history', async (req, res) => {
   const userId = req.user!.id;
   await prisma.$transaction([
     prisma.propertyView.deleteMany({ where: { userId } }),
-    prisma.searchHistory.deleteMany({ where: { userId } }),
+    // Search alerts are kept: they are managed on their own.
+    prisma.searchHistory.deleteMany({ where: { userId, alert: false } }),
   ]);
   res.json({ ok: true });
 });
@@ -210,13 +221,21 @@ studentRouter.post('/searches', validate(recordSearchSchema), async (req, res) =
   });
   // Running the same search twice in a row keeps one entry.
   if (latest?.label === label) {
-    res.json({ ok: true });
+    const same: RecentSearch & { ok: true } = {
+      ok: true,
+      id: latest.id,
+      label,
+      filters,
+      createdAt: latest.createdAt.toISOString(),
+      alert: latest.alert,
+    };
+    res.json(same);
     return;
   }
 
   const created = await prisma.searchHistory.create({ data: { userId, label, filters } });
   const expired = await prisma.searchHistory.findMany({
-    where: { userId },
+    where: { userId, alert: false },
     orderBy: { createdAt: 'desc' },
     skip: HISTORY_LENGTH,
     select: { id: true },
@@ -228,8 +247,46 @@ studentRouter.post('/searches', validate(recordSearchSchema), async (req, res) =
     label,
     filters,
     createdAt: created.createdAt.toISOString(),
+    alert: false,
   };
   res.status(201).json(body);
+});
+
+studentRouter.get('/alerts', async (req, res) => {
+  const rows = await prisma.searchHistory.findMany({
+    where: { userId: req.user!.id, alert: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  const items: RecentSearch[] = rows.map(({ id, label, filters, createdAt }) => ({
+    id,
+    label,
+    filters: searchFiltersSchema.parse(filters),
+    createdAt: createdAt.toISOString(),
+    alert: true,
+  }));
+  res.json({ items });
+});
+
+/** Turns a search alert on or off. Turning one on keeps the search out of the history clean-up. */
+studentRouter.post('/searches/:id/alert', validate(searchAlertSchema), async (req, res) => {
+  const { alert } = req.body as z.infer<typeof searchAlertSchema>;
+  const userId = req.user!.id;
+  const search = await prisma.searchHistory.findFirst({
+    where: { id: req.params.id as string, userId },
+  });
+  if (!search) throw new AppError(404, 'NOT_FOUND', 'This search could not be found.');
+  if (alert && !search.alert) {
+    const count = await prisma.searchHistory.count({ where: { userId, alert: true } });
+    if (count >= MAX_SEARCH_ALERTS) {
+      throw new AppError(
+        409,
+        'TOO_MANY_ALERTS',
+        `You can keep up to ${MAX_SEARCH_ALERTS} search alerts. Turn one off first.`,
+      );
+    }
+  }
+  await prisma.searchHistory.update({ where: { id: search.id }, data: { alert } });
+  res.json({ ok: true, alert });
 });
 
 studentRouter.get('/inquiries', async (req, res) => {

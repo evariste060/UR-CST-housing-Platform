@@ -45,6 +45,8 @@ export const listingDraftSchema = z.object({
   security: z.boolean(),
   bathroom: z.enum(['PRIVATE', 'SHARED']),
   selfContained: z.boolean(),
+  /** Optional: null means the landlord has not said. */
+  furnished: z.boolean().nullable(),
 });
 export type ListingDraft = z.infer<typeof listingDraftSchema>;
 
@@ -68,6 +70,7 @@ export const EMPTY_DRAFT: ListingDraft = {
   security: false,
   bathroom: 'SHARED',
   selfContained: false,
+  furnished: null,
 };
 
 const basicInfoSchema = z.object({

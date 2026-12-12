@@ -109,6 +109,7 @@ function liveValues(row: PropertyRow): ListingDraft {
     security: row.security,
     bathroom: row.bathroom,
     selfContained: row.selfContained,
+    furnished: row.furnished,
   };
 }
 
@@ -530,6 +531,7 @@ export function landlordRouter(storage: Storage) {
           security: values.security,
           bathroom: values.bathroom,
           selfContained: values.selfContained,
+          furnished: values.furnished,
           reviewStatus: 'PENDING',
           reviewNote: null,
           submittedAt: new Date(),

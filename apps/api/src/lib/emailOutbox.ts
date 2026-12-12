@@ -27,11 +27,21 @@ export async function sendPendingEmails(mailer: Mailer, now = new Date()) {
     take: BATCH,
   });
 
+  // Categories each person turned off for email.
+  const optedOut = await prisma.notificationPreference.findMany({
+    where: { userId: { in: [...new Set(rows.map(({ userId }) => userId))] }, email: false },
+    select: { userId: true, category: true },
+  });
+  const muted = new Set(optedOut.map(({ userId, category }) => `${userId}:${category}`));
+
   let sent = 0;
   for (const row of rows) {
     const { user } = row;
     const skip =
-      !user.emailNotifications || user.status !== 'ACTIVE' || NEVER_EMAIL.test(user.email);
+      !user.emailNotifications ||
+      user.status !== 'ACTIVE' ||
+      NEVER_EMAIL.test(user.email) ||
+      muted.has(`${row.userId}:${row.category}`);
     try {
       if (!skip) {
         await mailer.sendNotification({

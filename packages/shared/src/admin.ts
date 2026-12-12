@@ -4,7 +4,6 @@ import {
   type Paginated,
   type Availability,
   type PropertyDetail,
-  type ReportReason,
   type ReviewStatus,
 } from './properties';
 
@@ -65,13 +64,6 @@ export type AccountStatus = z.infer<typeof accountStatusSchema>;
 
 export const userStatusSchema = z.object({ status: accountStatusSchema });
 export type UserStatusInput = z.infer<typeof userStatusSchema>;
-
-export const reportStatusFilterSchema = z.enum(['OPEN', 'RESOLVED']);
-export type ReportStatusFilter = z.infer<typeof reportStatusFilterSchema>;
-
-export const adminReportsQuerySchema = paginationSchema.extend({
-  status: reportStatusFilterSchema.default('OPEN'),
-});
 
 export interface ActivityItem {
   id: string;
@@ -148,28 +140,4 @@ export interface AdminUserDetail extends AdminUser {
   phone: string | null;
   /** Listings for a landlord, inquiries sent for a student. */
   count: number;
-}
-
-export interface AdminReport {
-  id: string;
-  property: {
-    id: string;
-    title: string;
-    reviewStatus: ReviewStatus;
-    rentRwf: number;
-    photoCount: number;
-    water: boolean;
-    electricity: boolean;
-  };
-  reason: ReportReason;
-  details: string | null;
-  reporter: string;
-  status: 'OPEN' | 'RESOLVED';
-  resolutionNote: string | null;
-  createdAt: string;
-  resolvedAt: string | null;
-}
-
-export interface AdminReportList extends Paginated<AdminReport> {
-  counts: { OPEN: number; RESOLVED: number };
 }

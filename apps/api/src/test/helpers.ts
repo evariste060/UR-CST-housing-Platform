@@ -6,6 +6,7 @@ import { prisma } from '../db';
 import { AppError } from '../lib/errors';
 import type { GoogleVerifier } from '../lib/google';
 import type { Mailer, NotificationEmail, SupportReplyEmail } from '../lib/mailer';
+import { memoryPrivateStorage } from '../lib/privateStorage';
 import type { Storage } from '../lib/storage';
 import { assertTestDatabase } from './testDatabase';
 
@@ -123,8 +124,11 @@ export function createTestApp() {
     return { googleId, email, fullName: fullName ?? 'Google Person' };
   };
 
+  const privateStorage = memoryPrivateStorage();
+
   return {
-    app: createApp({ mailer, storage, verifyGoogle }),
+    app: createApp({ mailer, storage, privateStorage, verifyGoogle }),
+    privateFiles: privateStorage.files,
     sentLinks,
     supportMessages,
     supportReplies,
@@ -136,4 +140,12 @@ export function createTestApp() {
 
 export function tokenFrom(link: string | undefined): string {
   return new URL(link as string).searchParams.get('token') as string;
+}
+
+/** A logged-in agent, which keeps the session cookie between requests. */
+export async function logIn(app: ReturnType<typeof createTestApp>['app'], email: string) {
+  const { default: request } = await import('supertest');
+  const agent = request.agent(app);
+  await agent.post('/api/auth/login').send({ email, password: PASSWORD });
+  return agent;
 }

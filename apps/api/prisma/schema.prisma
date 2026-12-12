@@ -49,16 +49,24 @@ enum InquiryStatus {
   HANDLED
 }
 
+// The first four were renamed in place, so the database keeps them first.
 enum ReportReason {
-  WRONG_INFORMATION
-  PHOTOS_DONT_MATCH
-  NO_LONGER_AVAILABLE
-  SUSPICIOUS
+  INCORRECT_INFORMATION
+  MISLEADING_IMAGES
+  ALREADY_OCCUPIED
+  FAKE_PROPERTY
+  INCORRECT_PRICE
+  SUSPICIOUS_LANDLORD
+  DUPLICATE_LISTING
+  OTHER
 }
 
 enum ReportStatus {
-  OPEN
+  SUBMITTED
+  UNDER_INVESTIGATION
+  INFO_REQUIRED
   RESOLVED
+  DISMISSED
 }
 
 enum SupportStatus {
@@ -111,14 +119,36 @@ model User {
   supportMessages SupportMessage[]
   supportReplies  SupportReply[]
   settingsChanges PlatformSettings[]
+
+  notificationPreferences NotificationPreference[]
+  verifications           LandlordVerification[]   @relation("LandlordVerifications")
+  verificationReviews     LandlordVerification[]   @relation("VerificationReviewer")
+  verificationEvents      VerificationEvent[]
+  reportEvents            ReportEvent[]
+  viewingSlots            ViewingSlot[]
+  studentViewings         ViewingAppointment[]     @relation("StudentViewings")
+  landlordViewings        ViewingAppointment[]     @relation("LandlordViewings")
+  viewingEvents           ViewingEvent[]
+  applications            HousingApplication[]
+  applicationEvents       ApplicationEvent[]
+  reviews                 PropertyReview[]
+  reviewEvents            ReviewEvent[]
+  roommateProfile         RoommateProfile?
+  roommateRequestsSent    RoommateRequest[]        @relation("RoommateRequestsSent")
+  roommateRequestsGot     RoommateRequest[]        @relation("RoommateRequestsReceived")
+  roommateMessages        RoommateMessage[]
+  contentReports          ContentReport[]          @relation("ContentReporter")
+  contentResolved         ContentReport[]          @relation("ContentResolver")
 }
 
 model LandlordProfile {
-  userId        String  @id
-  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  allowPhone    Boolean @default(true)
-  allowWhatsapp Boolean @default(true)
-  allowInApp    Boolean @default(true)
+  userId             String             @id
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  allowPhone         Boolean            @default(true)
+  allowWhatsapp      Boolean            @default(true)
+  allowInApp         Boolean            @default(true)
+  /// Set only by an administrator, after checking the landlord's identity documents.
+  verificationStatus VerificationStatus @default(UNVERIFIED)
 }
 
 enum AreaLevel {
@@ -146,8 +176,9 @@ model Area {
   outline    Json // [[lng, lat], ...] rings, simplified
   distanceKm Decimal   @db.Decimal(4, 1) // middle of the area to campus
 
-  sectorProperties  Property[] @relation("PropertySector")
-  villageProperties Property[] @relation("PropertyVillage")
+  sectorProperties  Property[]        @relation("PropertySector")
+  villageProperties Property[]        @relation("PropertyVillage")
+  roommateProfiles  RoommateProfile[]
 
   @@index([parentCode])
 }
@@ -175,8 +206,13 @@ model Property {
   bathroom      Bathroom
   security      Boolean
   selfContained Boolean
+  /// Null when the landlord has not said.
+  furnished     Boolean?
   availability  Availability @default(AVAILABLE)
   reviewStatus  ReviewStatus @default(DRAFT)
+  /// Hidden from students by an administrator while a report is investigated. Restoring clears it.
+  hiddenAt      DateTime?
+  hiddenReason  String?
   reviewNote    String?
   draft         Json? // wizard answers, copied to the columns above on submit
   submittedAt   DateTime?
@@ -187,11 +223,14 @@ model Property {
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
-  photos    PropertyPhoto[]
-  saves     SavedProperty[]
-  views     PropertyView[]
-  inquiries Inquiry[]
-  reports   Report[]
+  photos       PropertyPhoto[]
+  saves        SavedProperty[]
+  views        PropertyView[]
+  inquiries    Inquiry[]
+  reports      Report[]
+  viewings     ViewingAppointment[]
+  applications HousingApplication[]
+  reviews      PropertyReview[]
 
   @@index([reviewStatus, availability])
   @@index([rentRwf])
@@ -236,6 +275,8 @@ model SearchHistory {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   label     String
   filters   Json
+  /// The student asked to hear about newly approved listings that match this search.
+  alert     Boolean  @default(false)
   createdAt DateTime @default(now())
 }
 
@@ -269,12 +310,18 @@ model Report {
   reporter       User?        @relation("Reporter", fields: [reporterId], references: [id])
   reason         ReportReason
   details        String?
-  status         ReportStatus @default(OPEN)
+  status         ReportStatus @default(SUBMITTED)
   resolutionNote String?
   resolvedById   String?
   resolvedBy     User?        @relation("Resolver", fields: [resolvedById], references: [id])
   createdAt      DateTime     @default(now())
   resolvedAt     DateTime?
+
+  events      ReportEvent[]
+  attachments ReportAttachment[]
+
+  @@index([status, createdAt])
+  @@index([reporterId, createdAt])
 }
 
 model Notification {
@@ -282,6 +329,10 @@ model Notification {
   userId        String
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   type          String // e.g. INQUIRY_RECEIVED, LISTING_APPROVED, AVAILABILITY_CHANGED
+  /// Groups types for the person's preferences, e.g. VIEWINGS. See NOTIFICATION_CATEGORIES.
+  category      String    @default("GENERAL")
+  /// Stops the same notice being sent twice, e.g. a viewing reminder.
+  dedupeKey     String?
   text          String
   link          String // client route, e.g. /properties/abc
   readAt        DateTime?
@@ -290,6 +341,7 @@ model Notification {
   emailedAt     DateTime?
   emailAttempts Int       @default(0)
 
+  @@unique([userId, dedupeKey])
   @@index([userId, readAt])
   @@index([emailedAt, createdAt])
 }
@@ -352,4 +404,458 @@ model PlatformSettings {
   updatedAt        DateTime         @updatedAt
   updatedById      String?
   updatedBy        User?            @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+// ----- Notification preferences -----
+
+/// One row per person and category they changed. A missing row means both channels are on.
+model NotificationPreference {
+  userId   String
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category String
+  inApp    Boolean @default(true)
+  email    Boolean @default(true)
+
+  @@id([userId, category])
+}
+
+// ----- Landlord identity checks -----
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+  INFO_REQUIRED
+  SUSPENDED
+}
+
+enum IdDocumentType {
+  NATIONAL_ID
+  PASSPORT
+  REFUGEE_ID
+}
+
+enum PropertyRole {
+  OWNER
+  MANAGER
+  AGENT
+}
+
+enum DocumentKind {
+  IDENTITY
+  OWNERSHIP
+  AUTHORIZATION
+  OTHER
+}
+
+/// One submission. A landlord who resubmits after a rejection starts a new one, so the old stays as history.
+model LandlordVerification {
+  id           String                 @id @default(cuid())
+  landlordId   String
+  landlord     User                   @relation("LandlordVerifications", fields: [landlordId], references: [id], onDelete: Cascade)
+  status       VerificationStatus     @default(PENDING)
+  legalName    String
+  idType       IdDocumentType
+  idNumber     String
+  propertyRole PropertyRole
+  notes        String?
+  adminNote    String?
+  submittedAt  DateTime               @default(now())
+  reviewedAt   DateTime?
+  reviewedById String?
+  reviewedBy   User?                  @relation("VerificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+  documents    VerificationDocument[]
+  events       VerificationEvent[]
+
+  @@index([status, submittedAt])
+  @@index([landlordId, createdAt])
+}
+
+/// Kept in private storage, never under /uploads. Only the landlord and administrators can download it.
+model VerificationDocument {
+  id             String               @id @default(cuid())
+  verificationId String
+  verification   LandlordVerification @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  kind           DocumentKind
+  fileName       String
+  storageKey     String               @unique
+  mimeType       String
+  sizeBytes      Int
+  createdAt      DateTime             @default(now())
+}
+
+model VerificationEvent {
+  id             String               @id @default(cuid())
+  verificationId String
+  verification   LandlordVerification @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  actorId        String?
+  actor          User?                @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  status         VerificationStatus
+  note           String?
+  createdAt      DateTime             @default(now())
+
+  @@index([verificationId, createdAt])
+}
+
+// ----- Listing report history -----
+
+/// A status change or note on a report. Internal notes are never shown to the reporter.
+model ReportEvent {
+  id        String        @id @default(cuid())
+  reportId  String
+  report    Report        @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?         @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  status    ReportStatus?
+  note      String?
+  internal  Boolean       @default(false)
+  createdAt DateTime      @default(now())
+
+  @@index([reportId, createdAt])
+}
+
+/// Evidence for a report, in private storage. Only administrators can download it.
+model ReportAttachment {
+  id         String   @id @default(cuid())
+  reportId   String
+  report     Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  fileName   String
+  storageKey String   @unique
+  mimeType   String
+  sizeBytes  Int
+  createdAt  DateTime @default(now())
+}
+
+// ----- House viewings -----
+
+enum ViewingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  RESCHEDULE_REQUESTED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum Party {
+  STUDENT
+  LANDLORD
+}
+
+/// A time the landlord is free to show rooms. Viewings last 30 minutes and start on the hour or half hour.
+model ViewingSlot {
+  id         String   @id @default(cuid())
+  landlordId String
+  landlord   User     @relation(fields: [landlordId], references: [id], onDelete: Cascade)
+  startsAt   DateTime
+  createdAt  DateTime @default(now())
+
+  @@unique([landlordId, startsAt])
+}
+
+model ViewingAppointment {
+  id               String         @id @default(cuid())
+  propertyId       String
+  property         Property       @relation(fields: [propertyId], references: [id])
+  studentId        String
+  student          User           @relation("StudentViewings", fields: [studentId], references: [id], onDelete: Cascade)
+  landlordId       String
+  landlord         User           @relation("LandlordViewings", fields: [landlordId], references: [id])
+  startsAt         DateTime
+  endsAt           DateTime
+  /// A new time one side suggested, waiting for the other side.
+  proposedStartsAt DateTime?
+  proposedBy       Party?
+  status           ViewingStatus  @default(PENDING)
+  message          String?
+  landlordNote     String?
+  /// "studentId:propertyId" while the viewing is active, so a student has one per room at a time.
+  activeKey        String?        @unique
+  /// "landlordId:startsAt" while confirmed, so a landlord is never booked twice at once.
+  confirmedKey     String?        @unique
+  reminderSentAt   DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  events           ViewingEvent[]
+
+  @@index([landlordId, startsAt])
+  @@index([studentId, startsAt])
+  @@index([status, startsAt])
+}
+
+model ViewingEvent {
+  id            String             @id @default(cuid())
+  appointmentId String
+  appointment   ViewingAppointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  actorId       String?
+  actor         User?              @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  status        ViewingStatus
+  note          String?
+  startsAt      DateTime?
+  createdAt     DateTime           @default(now())
+
+  @@index([appointmentId, createdAt])
+}
+
+// ----- Housing applications -----
+
+enum ApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  INFO_REQUESTED
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  MOVED_IN
+}
+
+/// A student's request to rent a room. Separate from viewings and inquiries. No contract or payment.
+model HousingApplication {
+  id                  String             @id @default(cuid())
+  propertyId          String
+  property            Property           @relation(fields: [propertyId], references: [id])
+  studentId           String
+  student             User               @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status              ApplicationStatus  @default(SUBMITTED)
+  message             String
+  moveInDate          DateTime?          @db.Date
+  stayMonths          Int?
+  /// What the student allowed the landlord to see.
+  sharePhone          Boolean            @default(false)
+  shareEmail          Boolean            @default(false)
+  landlordNote        String?
+  studentConfirmedAt  DateTime?
+  landlordConfirmedAt DateTime?
+  /// "studentId:propertyId" while the application is open, so there is one at a time per room.
+  activeKey           String?            @unique
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  events              ApplicationEvent[]
+
+  @@index([studentId, updatedAt])
+  @@index([propertyId, status])
+}
+
+model ApplicationEvent {
+  id            String             @id @default(cuid())
+  applicationId String
+  application   HousingApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  actorId       String?
+  actor         User?              @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  status        ApplicationStatus
+  note          String?
+  createdAt     DateTime           @default(now())
+
+  @@index([applicationId, createdAt])
+}
+
+// ----- Reviews and ratings -----
+
+enum ReviewBasis {
+  TENANT
+  VISITOR
+}
+
+enum PropertyReviewStatus {
+  PUBLISHED
+  HIDDEN
+  REMOVED
+  DELETED
+}
+
+/// One per student and property. Ratings are 1 to 5; the category ratings are optional.
+model PropertyReview {
+  id             String               @id @default(cuid())
+  propertyId     String
+  property       Property             @relation(fields: [propertyId], references: [id])
+  studentId      String
+  student        User                 @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  rating         Int
+  condition      Int?
+  cleanliness    Int?
+  communication  Int?
+  accuracy       Int?
+  water          Int?
+  electricity    Int?
+  living         Int?
+  body           String
+  basis          ReviewBasis
+  status         PropertyReviewStatus @default(PUBLISHED)
+  moderationNote String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  editedAt       DateTime?
+  events         ReviewEvent[]
+  reports        ContentReport[]
+
+  @@unique([propertyId, studentId])
+  @@index([propertyId, status])
+}
+
+model ReviewEvent {
+  id        String         @id @default(cuid())
+  reviewId  String
+  review    PropertyReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?          @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  note      String?
+  createdAt DateTime       @default(now())
+
+  @@index([reviewId, createdAt])
+}
+
+// ----- Roommate matching -----
+
+enum RoomSharing {
+  SHARE_ROOM
+  OWN_ROOM
+  EITHER
+}
+
+enum SleepHabit {
+  EARLY
+  LATE
+  FLEXIBLE
+}
+
+enum Tidiness {
+  VERY_TIDY
+  TIDY
+  RELAXED
+}
+
+enum NoiseLevel {
+  QUIET
+  MODERATE
+  LIVELY
+}
+
+enum GuestHabit {
+  RARELY
+  SOMETIMES
+  OFTEN
+}
+
+enum Smoking {
+  NON_SMOKER
+  OUTSIDE_ONLY
+  SMOKER
+}
+
+enum RoommateProfileStatus {
+  ACTIVE
+  PAUSED
+}
+
+/// Shown only to signed-in students. Never holds or shows an email address or phone number.
+model RoommateProfile {
+  userId       String                @id
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  intro        String
+  budgetMin    Int
+  budgetMax    Int
+  /// A sector code, or null for anywhere near campus.
+  areaCode     String?
+  area         Area?                 @relation(fields: [areaCode], references: [code])
+  roomType     RoomType?
+  moveInDate   DateTime              @db.Date
+  sharing      RoomSharing
+  sleep        SleepHabit
+  tidiness     Tidiness
+  noise        NoiseLevel
+  guests       GuestHabit
+  smoking      Smoking
+  photoUrl     String?
+  status       RoommateProfileStatus @default(ACTIVE)
+  hiddenAt     DateTime?
+  hiddenReason String?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  reports      ContentReport[]
+
+  @@index([status, hiddenAt])
+}
+
+enum RoommateRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  ENDED
+}
+
+/// A connection request. Once accepted it is the connection, and the two can message each other.
+model RoommateRequest {
+  id          String                @id @default(cuid())
+  fromId      String
+  from        User                  @relation("RoommateRequestsSent", fields: [fromId], references: [id], onDelete: Cascade)
+  toId        String
+  to          User                  @relation("RoommateRequestsReceived", fields: [toId], references: [id], onDelete: Cascade)
+  message     String?
+  status      RoommateRequestStatus @default(PENDING)
+  /// The two ids in order, while pending or accepted, so a pair has one at a time.
+  pairKey     String?               @unique
+  createdAt   DateTime              @default(now())
+  respondedAt DateTime?
+  messages    RoommateMessage[]
+
+  @@index([toId, status])
+  @@index([fromId, status])
+}
+
+model RoommateMessage {
+  id        String          @id @default(cuid())
+  requestId String
+  request   RoommateRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User            @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime        @default(now())
+
+  @@index([requestId, createdAt])
+}
+
+// ----- Reports on roommate profiles and reviews -----
+
+enum ContentReportReason {
+  INAPPROPRIATE
+  FAKE
+  HARASSMENT
+  SPAM
+  PRIVATE_INFORMATION
+  OTHER
+}
+
+enum ContentReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model ContentReport {
+  id                String              @id @default(cuid())
+  reporterId        String
+  reporter          User                @relation("ContentReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  roommateProfileId String?
+  roommateProfile   RoommateProfile?    @relation(fields: [roommateProfileId], references: [userId], onDelete: SetNull)
+  reviewId          String?
+  review            PropertyReview?     @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+  reason            ContentReportReason
+  details           String?
+  status            ContentReportStatus @default(OPEN)
+  adminNote         String?
+  resolvedById      String?
+  resolvedBy        User?               @relation("ContentResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolvedAt        DateTime?
+  createdAt         DateTime            @default(now())
+
+  @@unique([reporterId, roommateProfileId])
+  @@unique([reporterId, reviewId])
+  @@index([status, createdAt])
 }

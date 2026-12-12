@@ -175,7 +175,8 @@ describe('demo data matches the prototype', () => {
       expect(seeded).toMatchObject({
         propertyId: source.propId,
         details: source.detail,
-        status: String(source.status).toUpperCase(),
+        // The prototype's "open" reports are SUBMITTED in the report workflow.
+        status: source.status === 'open' ? 'SUBMITTED' : String(source.status).toUpperCase(),
       });
       expect(byId(users, seeded.reporterId as string).fullName).toBe(source.by);
     }

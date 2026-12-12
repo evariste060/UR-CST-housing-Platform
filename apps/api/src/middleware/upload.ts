@@ -41,3 +41,37 @@ export function photoExtension(data: Buffer): string | null {
 }
 
 export { photoError };
+
+/**
+ * Reads documents (identity papers, ownership proof, report evidence) into memory. The routes
+ * check each file's first bytes with `documentExtension` before keeping it.
+ */
+export function uploadDocuments(field: string, maxFiles: number): RequestHandler {
+  const parseDocuments = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_PHOTO_BYTES, files: maxFiles, fields: 20 },
+  }).array(field, maxFiles);
+
+  return (req, res, next) => {
+    parseDocuments(req, res, (error: unknown) => {
+      if (error instanceof multer.MulterError) {
+        const message =
+          error.code === 'LIMIT_FILE_SIZE'
+            ? 'Each file must be 5 MB or smaller. Choose a smaller file.'
+            : `You can add up to ${maxFiles} files.`;
+        next(new AppError(400, 'VALIDATION_ERROR', message, { [field]: message }));
+        return;
+      }
+      next(error as Error | undefined);
+    });
+  };
+}
+
+/** PDF, JPG or PNG, judged by the file's first bytes. */
+export function documentExtension(data: Buffer): 'pdf' | 'jpg' | 'png' | null {
+  if (data.subarray(0, 5).toString('latin1') === '%PDF-') return 'pdf';
+  const photo = photoExtension(data);
+  return photo === 'jpg' || photo === 'png' ? photo : null;
+}
+
+export const DOCUMENT_TYPES = { pdf: 'application/pdf', jpg: 'image/jpeg', png: 'image/png' };

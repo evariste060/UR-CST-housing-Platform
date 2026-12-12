@@ -57,7 +57,14 @@ export interface RecentSearch {
   label: string;
   filters: SearchFilters;
   createdAt: string;
+  /** The student gets a notification when a new listing matches this search. */
+  alert?: boolean;
 }
+
+/** A student can keep up to 10 search alerts. */
+export const MAX_SEARCH_ALERTS = 10;
+
+export const searchAlertSchema = z.object({ alert: z.boolean() });
 
 export interface HistoryResponse {
   views: RecentView[];

@@ -10,3 +10,4 @@ test-results/
 apps/api/uploads/*
 !apps/api/uploads/demo/
 .DS_Store
+apps/api/private/

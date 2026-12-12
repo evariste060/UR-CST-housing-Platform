@@ -3,6 +3,7 @@ import { prisma } from './db';
 import { env } from './env';
 import { startEmailOutbox } from './lib/emailOutbox';
 import { consoleMailer, createMailer } from './lib/mailer';
+import { startViewingReminders } from './lib/viewingReminders';
 
 try {
   // Connecting first takes about 2 seconds, so the first login does not have to wait for it.
@@ -13,6 +14,7 @@ try {
 
 const mailer = createMailer();
 startEmailOutbox(mailer);
+startViewingReminders();
 console.log(
   mailer === consoleMailer
     ? 'Emails are printed here. Set SMTP_HOST, SMTP_USER and SMTP_PASS in apps/api/.env to send real email.'

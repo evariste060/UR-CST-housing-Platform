@@ -5,6 +5,8 @@ import type { PlaceNames, PropertyDetail, PropertySummary, Role } from '@urcst/s
 export const PUBLIC_LISTING = {
   reviewStatus: 'APPROVED',
   deletedAt: null,
+  // Hidden by an administrator while a report is investigated.
+  hiddenAt: null,
 } satisfies Prisma.PropertyWhereInput;
 
 /** A photo added in the wizard stays hidden until the listing is submitted. */
@@ -15,12 +17,17 @@ const PLACE_INCLUDE = {
   include: { parent: { include: { parent: { include: { parent: true } } } } },
 } satisfies Prisma.AreaDefaultArgs;
 
+const LANDLORD_CHECK = {
+  select: { landlordProfile: { select: { verificationStatus: true } } },
+} satisfies Prisma.UserDefaultArgs;
+
 export const SUMMARY_INCLUDE = {
   sector: true,
   photos: {
     where: PUBLIC_PHOTOS,
     orderBy: [{ isCover: 'desc' }, { position: 'asc' }],
   },
+  landlord: LANDLORD_CHECK,
 } satisfies Prisma.PropertyInclude;
 
 export const DETAIL_INCLUDE = {
@@ -58,8 +65,14 @@ export function toSummary(row: SummaryRow): PropertySummary {
     security: row.security,
     selfContained: row.selfContained,
     availability: row.availability,
+    furnished: row.furnished,
     coverUrl: row.photos[0]?.url ?? null,
     photoUrls: row.photos.map(({ url }) => url),
+    coords:
+      row.latitude === null || row.longitude === null
+        ? null
+        : { lat: row.latitude, lng: row.longitude },
+    landlordChecked: row.landlord.landlordProfile?.verificationStatus === 'VERIFIED',
   };
 }
 
@@ -118,6 +131,7 @@ export function canView(
   row: {
     reviewStatus: string;
     deletedAt: Date | null;
+    hiddenAt: Date | null;
     landlordId: string;
     villageCode: string | null;
   },
@@ -125,7 +139,9 @@ export function canView(
 ) {
   // The wizard shows a draft to its owner. It has nothing to show here yet.
   if (row.villageCode === null) return false;
-  if (row.reviewStatus === 'APPROVED' && row.deletedAt === null) return true;
+  if (row.reviewStatus === 'APPROVED' && row.deletedAt === null && row.hiddenAt === null) {
+    return true;
+  }
   if (viewer?.role === 'ADMIN') return true;
   return row.deletedAt === null && viewer?.role === 'LANDLORD' && viewer.id === row.landlordId;
 }
