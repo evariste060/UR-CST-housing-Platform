@@ -1,44 +1,255 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
+  CONTENT_REPORT_REASON_LABELS,
+  REPORT_DECISIONS,
   REPORT_REASON_LABELS,
+  REPORT_REASONS,
+  REPORT_STATUS_LABELS,
   reportStatusFilterSchema,
+  type AdminContentReport,
   type AdminReport,
+  type ReportReason,
+  type ReportStatus,
   type ReportStatusFilter,
 } from '@urcst/shared';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AdminReviewBadge, useModeration } from '../../admin/Moderation';
-import { ADMIN_PAGE_SIZE, useAdminAction, useAdminReports } from '../../admin/queries';
+import { ADMIN_PAGE_SIZE, useAdminAction } from '../../admin/queries';
 import { CountTabs } from '../../admin/Tabs';
 import { Badge } from '../../components/Badge';
 import { Button, buttonClass } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Field } from '../../components/Field';
 import { Icon } from '../../components/Icon';
 import { Modal } from '../../components/Modal';
 import { Pagination } from '../../components/Pagination';
+import { PickGroup } from '../../components/PickGroup';
 import { EmptyState, ErrorState, Skeleton } from '../../components/StateBlocks';
+import { Fact, ListSkeleton, ReportStatusBadge, Switch, Timeline } from '../../components/Workflow';
 import { api } from '../../lib/api';
 import { formatDate, formatRwf } from '../../lib/format';
 import { t, tNode } from '../../i18n';
 
-const TABS: { value: ReportStatusFilter; label: string }[] = [
-  { value: 'OPEN', label: 'Open' },
+const STATUS_TABS: { value: ReportStatusFilter; label: string }[] = [
+  { value: 'open', label: 'Open' },
   { value: 'RESOLVED', label: 'Resolved' },
+  { value: 'DISMISSED', label: 'Dismissed' },
 ];
 
-function ReportStatus({ status }: { status: AdminReport['status'] }) {
-  return status === 'OPEN' ? (
-    <Badge tone="pending" icon="clock">
-      {t('Open')}
-    </Badge>
-  ) : (
-    <Badge tone="available" icon="check">
-      {t('Resolved')}
-    </Badge>
-  );
-}
+const REASON_OPTIONS: { value: ReportReason | 'all'; label: string }[] = [
+  { value: 'all', label: 'All reasons' },
+  ...REPORT_REASONS.map((value) => ({ value, label: REPORT_REASON_LABELS[value] })),
+];
 
-function ReportDetails({ report, onClose }: { report: AdminReport; onClose: () => void }) {
-  const { property } = report;
+const DECISION_COPY: Record<
+  Exclude<ReportStatus, 'SUBMITTED'>,
+  { button: string; title: string; body: string; confirm: string; note?: string; success: string }
+> = {
+  UNDER_INVESTIGATION: {
+    button: 'Start investigating',
+    title: 'Start investigating this report?',
+    body: 'The reporter will see that the report is under investigation.',
+    confirm: 'Start investigating',
+    success: 'Marked as under investigation. The reporter was told.',
+  },
+  INFO_REQUIRED: {
+    button: 'Ask the reporter',
+    title: 'Ask the reporter for more information',
+    body: 'The reporter will see your question and can answer from My reports.',
+    confirm: 'Send question',
+    note: 'Your question',
+    success: 'Question sent to the reporter.',
+  },
+  RESOLVED: {
+    button: 'Resolve',
+    title: 'Resolve this report?',
+    body: 'Use this when you have dealt with the problem. Your note stays internal. The reporter only sees that it was resolved.',
+    confirm: 'Resolve report',
+    note: 'Internal note',
+    success: 'Report resolved. The reporter was told.',
+  },
+  DISMISSED: {
+    button: 'Dismiss',
+    title: 'Dismiss this report?',
+    body: 'Use this when the listing is correct. Your note stays internal.',
+    confirm: 'Dismiss report',
+    note: 'Internal note',
+    success: 'Report dismissed. The reporter was told.',
+  },
+};
+
+type Ask =
+  | { kind: 'decision'; to: Exclude<ReportStatus, 'SUBMITTED'> }
+  | { kind: 'note' }
+  | { kind: 'hide' }
+  | { kind: 'unhide' }
+  | { kind: 'suspend' };
+
+function ReportDetails({ reportId, onClose }: { reportId: string; onClose: () => void }) {
+  const {
+    data: report,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ['admin', 'report', reportId],
+    queryFn: () => api.adminReport(reportId),
+  });
+  const [ask, setAsk] = useState<Ask | null>(null);
+  const moderation = useModeration();
+  const act = useAdminAction((action: () => Promise<unknown>) => action());
+
+  if (isError) {
+    return (
+      <Modal
+        title={t('Report')}
+        icon="flag"
+        onClose={onClose}
+        footer={<Button onClick={onClose}>{t('Close')}</Button>}
+      >
+        <ErrorState
+          title={t('This report could not be loaded.')}
+          text={t('Check your connection, then try again.')}
+          actions={<Button onClick={() => void refetch()}>{t('Try again')}</Button>}
+        />
+      </Modal>
+    );
+  }
+  if (!report) {
+    return (
+      <Modal
+        title={t('Report')}
+        icon="flag"
+        onClose={onClose}
+        footer={<Button onClick={onClose}>{t('Close')}</Button>}
+      >
+        <Skeleton height={240} />
+      </Modal>
+    );
+  }
+
+  const { property, landlord } = report;
+  const decisions = REPORT_DECISIONS[report.status] as Exclude<ReportStatus, 'SUBMITTED'>[];
+  const open = decisions.length > 0;
+
+  function dialog() {
+    if (!ask || !report) return null;
+    const close = () => setAsk(null);
+    if (ask.kind === 'decision') {
+      const copy = DECISION_COPY[ask.to];
+      return (
+        <ConfirmDialog
+          title={copy.title}
+          body={copy.body}
+          confirm={copy.confirm}
+          tone={ask.to === 'DISMISSED' ? 'primary' : ask.to === 'RESOLVED' ? 'success' : 'primary'}
+          icon="flag"
+          field={copy.note ? { label: copy.note, required: 'Please add a short note.' } : undefined}
+          onCancel={close}
+          onConfirm={(note) => {
+            close();
+            act(
+              () =>
+                api.decideReport(
+                  report.id,
+                  (copy.note ? { decision: ask.to, note } : { decision: ask.to }) as never,
+                ),
+              copy.success,
+            );
+          }}
+        />
+      );
+    }
+    if (ask.kind === 'note') {
+      return (
+        <ConfirmDialog
+          title={t('Add an internal note')}
+          body={t('Only administrators see internal notes.')}
+          confirm={t('Save note')}
+          icon="edit"
+          field={{ label: 'Note', required: 'Please write the note.' }}
+          onCancel={close}
+          onConfirm={(note) => {
+            close();
+            act(() => api.addReportNote(report.id, note), 'Note saved.');
+          }}
+        />
+      );
+    }
+    if (ask.kind === 'hide') {
+      return (
+        <ConfirmDialog
+          title={t('Hide this listing while you investigate?')}
+          body={t('Students will not see it until you restore it. The landlord will be told why.')}
+          confirm={t('Hide listing')}
+          tone="danger"
+          icon="eyeoff"
+          field={{
+            label: 'Reason for the landlord',
+            required: 'Please give a reason. The landlord will see it.',
+          }}
+          onCancel={close}
+          onConfirm={(note) => {
+            close();
+            act(
+              () => api.hideListing(property.id, note, report.id),
+              'Listing hidden from students.',
+              undefined,
+              () => act(() => api.unhideListing(property.id), 'Listing restored.'),
+            );
+          }}
+        />
+      );
+    }
+    if (ask.kind === 'unhide') {
+      return (
+        <ConfirmDialog
+          title={t('Show this listing to students again?')}
+          body={t('The landlord will be told the listing is back.')}
+          confirm={t('Restore listing')}
+          tone="success"
+          icon="eye"
+          onCancel={close}
+          onConfirm={() => {
+            close();
+            act(
+              () => api.unhideListing(property.id),
+              'Listing restored. Students can see it again.',
+            );
+          }}
+        />
+      );
+    }
+    const suspending = landlord.status === 'ACTIVE';
+    return (
+      <ConfirmDialog
+        title={
+          suspending
+            ? t('Suspend {name}?', { name: landlord.name })
+            : t('Reactivate {name}?', { name: landlord.name })
+        }
+        body={
+          suspending
+            ? t(
+                'They will be logged out and cannot sign in. Their listings stay as they are until you act on them.',
+              )
+            : t('They will be able to sign in again.')
+        }
+        confirm={suspending ? t('Suspend account') : t('Reactivate account')}
+        tone={suspending ? 'danger' : 'success'}
+        icon={suspending ? 'pause' : 'play'}
+        onCancel={close}
+        onConfirm={() => {
+          close();
+          act(
+            () => api.setUserStatus(landlord.id, suspending ? 'SUSPENDED' : 'ACTIVE'),
+            suspending ? 'Account suspended.' : 'Account reactivated.',
+          );
+        }}
+      />
+    );
+  }
+
   return (
     <Modal
       wide
@@ -59,46 +270,167 @@ function ReportDetails({ report, onClose }: { report: AdminReport; onClose: () =
         </>
       }
     >
-      <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-ink [&_dt]:font-semibold [&_dt]:text-muted">
-        <dt>{t('Reason')}</dt>
-        <dd className="m-0">{tNode(REPORT_REASON_LABELS[report.reason])}</dd>
-        <dt>{t('Reported by')}</dt>
-        <dd className="m-0">{tNode(report.reporter)}</dd>
-        <dt>{t('Date')}</dt>
-        <dd className="m-0">{tNode(formatDate(report.createdAt))}</dd>
-        <dt>{t('Status')}</dt>
-        <dd className="m-0">{report.status === 'OPEN' ? t('Open') : t('Resolved')}</dd>
+      <div className="flex flex-wrap gap-2">
+        <ReportStatusBadge status={report.status} />
+        <AdminReviewBadge status={property.reviewStatus} />
+        {property.hidden && (
+          <Badge tone="removed" icon="eyeoff">
+            {t('Hidden by admin')}
+          </Badge>
+        )}
+        {landlord.status === 'SUSPENDED' && (
+          <Badge tone="suspended" icon="pause">
+            {t('Landlord suspended')}
+          </Badge>
+        )}
+      </div>
+      <dl className="m-0 mt-3 grid gap-3 sm:grid-cols-2">
+        <Fact label="Reason">{tNode(REPORT_REASON_LABELS[report.reason])}</Fact>
+        <Fact label="Reported by">{tNode(report.reporter)}</Fact>
+        <Fact label="Date">{tNode(formatDate(report.createdAt))}</Fact>
+        <Fact label="Landlord">{landlord.name}</Fact>
+        <Fact label="Listed details">
+          {formatRwf(property.rentRwf)} · {t('{count} photos', { count: property.photoCount })} ·{' '}
+          {property.water ? t('Water included') : t('No water')} ·{' '}
+          {property.electricity ? t('Electricity included') : t('No electricity')}
+        </Fact>
       </dl>
       <div className="mt-4 rounded-md bg-surface p-4 text-ink">
         <b>{t('Details')}</b>
-        <p className="mt-1 mb-0">{report.details || t('No details were given.')}</p>
-      </div>
-      {report.resolutionNote && (
-        <p className="text-ink">
-          <b>{t('Resolution:')}</b> {tNode(report.resolutionNote)}
+        <p className="mt-1 mb-0 whitespace-pre-line">
+          {report.details || t('No details were given.')}
         </p>
+      </div>
+      {report.attachments.length > 0 && (
+        <section className="mt-4">
+          <h3 className="mb-2 text-base font-semibold">{t('Evidence')}</h3>
+          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+            {report.attachments.map((file) => (
+              <li key={file.id}>
+                <a
+                  className="inline-flex min-h-11 items-center gap-2 font-semibold text-blue-700"
+                  href={api.reportAttachmentUrl(report.id, file.id)}
+                  download
+                >
+                  <Icon name="doc" /> {file.fileName}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-      <p className="text-ink">
-        {t('Listed details:')} {formatRwf(property.rentRwf)} {t('· water')}{' '}
-        {property.water ? 'yes' : 'no'} {t('· electricity')} {property.electricity ? 'yes' : 'no'} ·{' '}
-        {tNode(property.photoCount)} {property.photoCount === 1 ? 'photo' : 'photos'}.
-      </p>
+      <Timeline
+        items={report.history.map((item) => ({
+          label: item.status
+            ? REPORT_STATUS_LABELS[item.status]
+            : item.by === 'REPORTER'
+              ? 'Reporter replied'
+              : 'Note',
+          note: item.note,
+          by: item.by,
+          at: item.createdAt,
+          internal: item.internal,
+        }))}
+      />
+      <section className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+        <h3 className="m-0 text-base font-semibold">{t('Actions')}</h3>
+        {open && (
+          <div className="flex flex-wrap gap-2">
+            {decisions.map((to) => (
+              <Button
+                key={to}
+                size="sm"
+                variant={to === 'RESOLVED' ? 'success' : 'secondary'}
+                onClick={() => setAsk({ kind: 'decision', to })}
+              >
+                {tNode(DECISION_COPY[to].button)}
+              </Button>
+            ))}
+          </div>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="secondary"
+            icon="edit"
+            onClick={() => setAsk({ kind: 'note' })}
+          >
+            {t('Add internal note')}
+          </Button>
+          {property.hidden ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              icon="eye"
+              onClick={() => setAsk({ kind: 'unhide' })}
+            >
+              {t('Restore listing')}
+            </Button>
+          ) : (
+            property.reviewStatus === 'APPROVED' && (
+              <Button
+                size="sm"
+                variant="danger-outline"
+                icon="eyeoff"
+                onClick={() => setAsk({ kind: 'hide' })}
+              >
+                {t('Hide listing')}
+              </Button>
+            )
+          )}
+          {property.reviewStatus === 'APPROVED' && open && (
+            <Button
+              size="sm"
+              variant="danger-outline"
+              icon="trash"
+              onClick={() =>
+                moderation.ask('remove', {
+                  id: property.id,
+                  title: property.title,
+                  reportId: report.id,
+                })
+              }
+            >
+              {t('Remove listing')}
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant={landlord.status === 'ACTIVE' ? 'danger-outline' : 'secondary'}
+            icon={landlord.status === 'ACTIVE' ? 'pause' : 'play'}
+            onClick={() => setAsk({ kind: 'suspend' })}
+          >
+            {landlord.status === 'ACTIVE' ? t('Suspend landlord') : t('Reactivate landlord')}
+          </Button>
+        </div>
+      </section>
+      {dialog()}
+      {tNode(moderation.dialog)}
     </Modal>
   );
 }
 
-export function AdminReportsPage() {
+function ListingReports() {
   const [params, setParams] = useSearchParams();
   const parsed = reportStatusFilterSchema.safeParse(params.get('status'));
-  const tab = parsed.success ? parsed.data : 'OPEN';
+  const status = parsed.success ? parsed.data : 'open';
+  const reason = (params.get('reason') as ReportReason | null) ?? 'all';
   const page = Math.max(1, Number(params.get('page')) || 1);
-  const { data, isError, refetch } = useAdminReports(tab, page);
-  const [viewing, setViewing] = useState<AdminReport | null>(null);
-  const [resolving, setResolving] = useState<AdminReport | null>(null);
-  const moderation = useModeration();
-  const resolve = useAdminAction(({ id, note }: { id: string; note: string }) =>
-    api.resolveReport(id, note),
-  );
+  const openId = params.get('open');
+  const { data, isError, refetch } = useQuery({
+    queryKey: ['admin', 'reports', status, reason, page],
+    queryFn: () => api.adminReports(status, reason, page, ADMIN_PAGE_SIZE),
+    placeholderData: keepPreviousData,
+  });
+
+  function update(next: Record<string, string | null>) {
+    const merged = new URLSearchParams(params);
+    for (const [key, value] of Object.entries(next)) {
+      if (value === null) merged.delete(key);
+      else merged.set(key, value);
+    }
+    setParams(merged);
+  }
 
   function content() {
     if (isError) {
@@ -115,15 +447,9 @@ export function AdminReportsPage() {
         />
       );
     }
-    if (!data) {
-      return (
-        <div role="status" aria-busy="true" aria-label={t('Loading reports')}>
-          <Skeleton height={240} />
-        </div>
-      );
-    }
+    if (!data) return <ListSkeleton label={t('Loading reports')} />;
     if (data.items.length === 0) {
-      return tab === 'OPEN' ? (
+      return status === 'open' ? (
         <EmptyState
           icon="flag"
           title={t('No open reports')}
@@ -132,88 +458,47 @@ export function AdminReportsPage() {
       ) : (
         <EmptyState
           icon="flag"
-          title={t('No resolved reports yet')}
-          text={t('Resolved reports appear here.')}
+          title={t('Nothing here yet')}
+          text={t('Closed reports appear here.')}
         />
       );
     }
     return (
       <div className="flex flex-col gap-4">
-        <ul
-          className="m-0 list-none overflow-hidden rounded-lg border border-line bg-card p-0"
-          aria-label={t('{p0} reports', { p0: tab === 'OPEN' ? 'Open' : 'Resolved' })}
-        >
-          {data.items.map((report) => {
-            const { property } = report;
-            return (
-              <li
-                key={report.id}
-                className="list-item flex! flex-wrap items-center gap-4! border-0! border-b! border-solid border-line p-4! last:border-b-0!"
-              >
-                <span className="grid size-12 flex-none place-items-center rounded-md bg-red-50 text-red-text">
-                  <Icon name="flag" />
-                </span>
-                <span className="flex min-w-[220px] flex-1 flex-col gap-1">
-                  <b>{tNode(property.title)}</b>
-                  <span className="text-sm text-muted">
-                    {tNode(REPORT_REASON_LABELS[report.reason])} ·{' '}
-                    {tNode(formatDate(report.createdAt))} {t('· by')} {tNode(report.reporter)}
-                  </span>
-                  <span className="flex flex-wrap gap-2">
-                    <ReportStatus status={report.status} />
-                    <AdminReviewBadge status={property.reviewStatus} />
-                  </span>
+        <ul className="m-0 flex list-none flex-col gap-3 p-0">
+          {data.items.map((report: AdminReport) => (
+            <li
+              key={report.id}
+              className="list-item flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line bg-card p-4"
+            >
+              <span className="flex min-w-0 flex-col gap-1">
+                <b>{report.property.title}</b>
+                <span>{tNode(REPORT_REASON_LABELS[report.reason])}</span>
+                <span className="t-support">
+                  {tNode(formatDate(report.createdAt))} {t('· by')} {tNode(report.reporter)}
+                  {report.attachments.length > 0 &&
+                    ` · ${t('{count} files', { count: report.attachments.length })}`}
                 </span>
                 <span className="flex flex-wrap gap-2">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    aria-label={t('View report on {title}', { title: property.title })}
-                    onClick={() => setViewing(report)}
-                  >
-                    {t('View report')}
-                  </Button>
-                  <Link
-                    className={buttonClass({ variant: 'secondary', size: 'sm' })}
-                    to={`/admin/review/${property.id}`}
-                    aria-label={t('Inspect listing {title}', { title: property.title })}
-                  >
-                    {t('Inspect listing')}
-                  </Link>
-                  {report.status === 'OPEN' && (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="success"
-                        icon="check"
-                        aria-label={t('Resolve the report on {title}', { title: property.title })}
-                        onClick={() => setResolving(report)}
-                      >
-                        {t('Resolve')}
-                      </Button>
-                      {property.reviewStatus === 'APPROVED' && (
-                        <Button
-                          size="sm"
-                          variant="danger-outline"
-                          icon="trash"
-                          aria-label={t('Remove listing {title}', { title: property.title })}
-                          onClick={() =>
-                            moderation.ask('remove', {
-                              id: property.id,
-                              title: property.title,
-                              reportId: report.id,
-                            })
-                          }
-                        >
-                          {t('Remove listing')}
-                        </Button>
-                      )}
-                    </>
+                  <ReportStatusBadge status={report.status} />
+                  <AdminReviewBadge status={report.property.reviewStatus} />
+                  {report.property.hidden && (
+                    <Badge tone="removed" icon="eyeoff">
+                      {t('Hidden by admin')}
+                    </Badge>
                   )}
                 </span>
-              </li>
-            );
-          })}
+              </span>
+              <Button
+                size="sm"
+                variant="secondary"
+                aria-label={t('Open report on {title}', { title: report.property.title })}
+                onClick={() => update({ open: report.id })}
+              >
+                {t('Open report')}
+              </Button>
+            </li>
+          ))}
         </ul>
         {data.total > ADMIN_PAGE_SIZE && (
           <Pagination
@@ -222,7 +507,7 @@ export function AdminReportsPage() {
             total={data.total}
             noun={t('reports')}
             label={t('Report pages')}
-            onChange={(next) => setParams({ status: tab, page: String(next) })}
+            onChange={(next) => update({ page: String(next) })}
           />
         )}
       </div>
@@ -230,49 +515,282 @@ export function AdminReportsPage() {
   }
 
   return (
+    <>
+      <div className="mb-4 flex flex-col gap-3">
+        <CountTabs
+          label={t('Report status')}
+          value={status}
+          options={STATUS_TABS}
+          counts={data?.counts}
+          onChange={(value) => update({ status: value === 'open' ? null : value, page: null })}
+        />
+        <PickGroup
+          label={t('Reason')}
+          value={reason}
+          options={REASON_OPTIONS}
+          compact
+          onChange={(value) => update({ reason: value === 'all' ? null : value, page: null })}
+        />
+      </div>
+      {content()}
+      {openId && <ReportDetails reportId={openId} onClose={() => update({ open: null })} />}
+    </>
+  );
+}
+
+function ContentDecisionDialog({
+  report,
+  decision,
+  onClose,
+  onSave,
+}: {
+  report: AdminContentReport;
+  decision: 'RESOLVED' | 'DISMISSED';
+  onClose: () => void;
+  onSave: (note: string, hide: boolean) => void;
+}) {
+  const [note, setNote] = useState('');
+  const [hide, setHide] = useState(decision === 'RESOLVED');
+  const [error, setError] = useState('');
+  const canHide = decision === 'RESOLVED' && report.target !== null && !report.target.hidden;
+
+  return (
+    <Modal
+      alert
+      title={decision === 'RESOLVED' ? t('Act on this report?') : t('Dismiss this report?')}
+      icon="flag"
+      tone={decision === 'RESOLVED' ? 'success' : 'primary'}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button
+            variant={decision === 'RESOLVED' ? 'success' : 'primary'}
+            onClick={() => {
+              if (!note.trim()) {
+                setError('Please add a short note.');
+                return;
+              }
+              onSave(note.trim(), canHide && hide);
+            }}
+          >
+            {decision === 'RESOLVED' ? t('Save decision') : t('Dismiss report')}
+          </Button>
+        </>
+      }
+    >
+      <p>
+        {decision === 'RESOLVED'
+          ? t('Add a note about what you did. You can hide the content at the same time.')
+          : t('Use this when the content is fine. It stays visible.')}
+      </p>
+      {canHide && (
+        <Switch
+          label={report.kind === 'review' ? t('Hide the review') : t('Hide the profile')}
+          hint={t('The author is told it was hidden.')}
+          checked={hide}
+          onChange={setHide}
+        />
+      )}
+      <Field
+        id="content-decision-note"
+        label={t('Note')}
+        required
+        rows={3}
+        value={note}
+        error={error}
+        onChange={(value) => {
+          setNote(value);
+          setError('');
+        }}
+      />
+    </Modal>
+  );
+}
+
+function ContentReportRow({ report }: { report: AdminContentReport }) {
+  const [deciding, setDeciding] = useState<'RESOLVED' | 'DISMISSED' | null>(null);
+  const act = useAdminAction((action: () => Promise<unknown>) => action());
+  const target = report.target;
+
+  return (
+    <li className="list-item flex flex-col gap-2 rounded-lg border border-line bg-card p-4">
+      <span className="flex flex-wrap items-center gap-2">
+        <Badge tone="neutral" icon={report.kind === 'review' ? 'star' : 'users'}>
+          {report.kind === 'review' ? t('Review') : t('Roommate profile')}
+        </Badge>
+        <b>{tNode(CONTENT_REPORT_REASON_LABELS[report.reason])}</b>
+        {target?.hidden && (
+          <Badge tone="removed" icon="eyeoff">
+            {t('Hidden')}
+          </Badge>
+        )}
+      </span>
+      <span className="t-support">
+        {tNode(formatDate(report.createdAt))} {t('· by')} {report.reporter}
+        {target && ` · ${t('Written by {name}', { name: target.ownerName })}`}
+        {target?.propertyTitle && ` · ${target.propertyTitle}`}
+      </span>
+      {target ? (
+        <blockquote className="m-0 rounded-md bg-surface p-3 whitespace-pre-line">
+          {target.text}
+        </blockquote>
+      ) : (
+        <p className="t-support m-0">{t('The reported content no longer exists.')}</p>
+      )}
+      {report.details && (
+        <p className="m-0">
+          <b>{t('Reporter says:')}</b> {report.details}
+        </p>
+      )}
+      {report.adminNote && (
+        <p className="m-0">
+          <b>{t('Admin note:')}</b> {report.adminNote}
+        </p>
+      )}
+      {report.status === 'OPEN' && (
+        <span className="flex flex-wrap gap-2">
+          <Button size="sm" variant="success" icon="check" onClick={() => setDeciding('RESOLVED')}>
+            {t('Take action')}
+          </Button>
+          <Button size="sm" variant="secondary" icon="x" onClick={() => setDeciding('DISMISSED')}>
+            {t('Dismiss')}
+          </Button>
+          {target?.propertyId && (
+            <Link
+              className={buttonClass({ variant: 'secondary', size: 'sm' })}
+              to={`/properties/${target.propertyId}`}
+            >
+              {t('View listing')}
+            </Link>
+          )}
+        </span>
+      )}
+      {deciding && (
+        <ContentDecisionDialog
+          report={report}
+          decision={deciding}
+          onClose={() => setDeciding(null)}
+          onSave={(note, hide) => {
+            const decision = deciding;
+            setDeciding(null);
+            act(
+              () => api.decideContentReport(report.id, { decision, note, hide }),
+              decision === 'RESOLVED' ? 'Decision saved.' : 'Report dismissed.',
+            );
+          }}
+        />
+      )}
+    </li>
+  );
+}
+
+function ContentReports() {
+  const [status, setStatus] = useState<'OPEN' | 'RESOLVED' | 'DISMISSED'>('OPEN');
+  const [kind, setKind] = useState<'all' | 'profile' | 'review'>('all');
+  const [page, setPage] = useState(1);
+  const { data, isError, refetch } = useQuery({
+    queryKey: ['admin', 'content-reports', status, kind, page],
+    queryFn: () => api.adminContentReports(status, kind, page, ADMIN_PAGE_SIZE),
+    placeholderData: keepPreviousData,
+  });
+
+  return (
+    <>
+      <div className="mb-4 flex flex-col gap-3">
+        <CountTabs
+          label={t('Report status')}
+          value={status}
+          options={[
+            { value: 'OPEN', label: 'Open' },
+            { value: 'RESOLVED', label: 'Acted on' },
+            { value: 'DISMISSED', label: 'Dismissed' },
+          ]}
+          onChange={(value) => {
+            setStatus(value);
+            setPage(1);
+          }}
+        />
+        <PickGroup
+          label={t('Type')}
+          value={kind}
+          compact
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'review', label: 'Reviews' },
+            { value: 'profile', label: 'Roommate profiles' },
+          ]}
+          onChange={(value) => {
+            setKind(value);
+            setPage(1);
+          }}
+        />
+      </div>
+      {isError ? (
+        <ErrorState
+          title={t('Unable to load reports.')}
+          text={t('Check your internet connection, then try again.')}
+          actions={<Button onClick={() => void refetch()}>{t('Try again')}</Button>}
+        />
+      ) : !data ? (
+        <ListSkeleton label={t('Loading reports')} />
+      ) : data.items.length === 0 ? (
+        <EmptyState
+          icon="flag"
+          title={t('Nothing to show')}
+          text={t('Reports about reviews and roommate profiles appear here.')}
+        />
+      ) : (
+        <div className="flex flex-col gap-4">
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {data.items.map((report) => (
+              <ContentReportRow key={report.id} report={report} />
+            ))}
+          </ul>
+          {data.total > ADMIN_PAGE_SIZE && (
+            <Pagination
+              page={page}
+              pageSize={ADMIN_PAGE_SIZE}
+              total={data.total}
+              noun={t('reports')}
+              label={t('Report pages')}
+              onChange={setPage}
+            />
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+export function AdminReportsPage() {
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'content' ? 'content' : 'listings';
+
+  return (
     <main className="page" id="main">
       <div className="page-head">
         <div>
-          <h1 className="t-page">{t('Reported properties')}</h1>
+          <h1 className="t-page">{t('Reports')}</h1>
           <p className="muted m-0">
-            {t('Reports from students about wrong or misleading listings.')}
+            {t('Investigate reports about listings, reviews and roommate profiles.')}
           </p>
         </div>
       </div>
       <div className="mb-4">
         <CountTabs
-          label={t('Report status')}
+          label={t('What was reported')}
           value={tab}
-          options={TABS}
-          counts={data?.counts}
-          onChange={(value) => setParams(value === 'OPEN' ? {} : { status: value })}
+          options={[
+            { value: 'listings', label: 'Listings' },
+            { value: 'content', label: 'Reviews and profiles' },
+          ]}
+          onChange={(value) => setParams(value === 'content' ? { tab: 'content' } : {})}
         />
       </div>
-      {content()}
-      {viewing && <ReportDetails report={viewing} onClose={() => setViewing(null)} />}
-      {resolving && (
-        <ConfirmDialog
-          title={t('Resolve this report?')}
-          body={t(
-            'Use this when the listing is correct or the landlord has fixed it. The listing stays visible.',
-          )}
-          confirm={t('Resolve report')}
-          tone="success"
-          icon="check"
-          field={{
-            label: 'Resolution note',
-            placeholder: 'e.g. Landlord updated the listing: electricity is prepaid.',
-            required: 'Please add a short note.',
-          }}
-          onCancel={() => setResolving(null)}
-          onConfirm={(note) => {
-            const { id } = resolving;
-            setResolving(null);
-            resolve({ id, note }, 'Report resolved.');
-          }}
-        />
-      )}
-      {tNode(moderation.dialog)}
+      {tab === 'content' ? <ContentReports /> : <ListingReports />}
     </main>
   );
 }

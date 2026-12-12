@@ -4,6 +4,7 @@ import { useAuth } from '../auth/useAuth';
 import { Button, buttonClass } from '../components/Button';
 import { Icon } from '../components/Icon';
 import { NotificationRow } from '../components/NotificationBell';
+import { NotificationPreferences } from '../components/NotificationPreferences';
 import { Pagination } from '../components/Pagination';
 import { EmptyState, ErrorState, Skeleton } from '../components/StateBlocks';
 import { useToast } from '../components/Toast';
@@ -125,6 +126,7 @@ export function NotificationsPage() {
         )}
       </div>
       {content()}
+      {user && <NotificationPreferences />}
     </main>
   );
 }

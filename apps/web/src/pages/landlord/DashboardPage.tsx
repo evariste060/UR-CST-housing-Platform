@@ -345,6 +345,15 @@ export function DashboardPage() {
                 <QuickLink to="/landlord/inquiries" icon="message">
                   {t('Reply to inquiries')}
                 </QuickLink>
+                <QuickLink to="/landlord/viewings?scope=requests" icon="clock">
+                  {t('Answer viewing requests')}
+                </QuickLink>
+                <QuickLink to="/landlord/applications?scope=action" icon="doc">
+                  {t('Review applications')}
+                </QuickLink>
+                <QuickLink to="/landlord/verification" icon="shield">
+                  {t('Identity check')}
+                </QuickLink>
               </div>
             </Card>
           </div>

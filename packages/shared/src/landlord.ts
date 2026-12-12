@@ -219,6 +219,9 @@ export interface LandlordProperty {
   coverUrl: string | null;
   /** Saved answers are waiting to be submitted. */
   hasUnsubmittedChanges: boolean;
+  /** An administrator hid it from students while they look into a report. */
+  hidden: boolean;
+  hiddenReason: string | null;
   updatedAt: string;
   type: RoomType | null;
 }

@@ -7,6 +7,8 @@ import { Icon } from '../components/Icon';
 import { MiniProperty } from '../components/MiniProperty';
 import { ErrorState, Skeleton } from '../components/StateBlocks';
 import { useToast } from '../components/Toast';
+import { useAction } from '../components/Workflow';
+import { api } from '../lib/api';
 import { useResultCount } from '../student/queries';
 import { useHistoryData, useRunSearch, type HistorySearch } from '../student/useHistory';
 import { t, tNode } from '../i18n';
@@ -40,7 +42,34 @@ function SearchRow({ search }: { search: HistorySearch }) {
       >
         {t('Re-run search')}
       </Button>
+      {search.serverId && (
+        <AlertToggle id={search.serverId} on={search.alert ?? false} label={search.label} />
+      )}
     </div>
+  );
+}
+
+/** Asks to be told when a new listing matches this search. */
+function AlertToggle({ id, on, label }: { id: string; on: boolean; label: string }) {
+  const { busy, run } = useAction();
+  return (
+    <Button
+      variant={on ? 'primary' : 'secondary'}
+      size="sm"
+      icon={on ? 'check' : 'bell'}
+      aria-pressed={on}
+      aria-label={t('Alert me about new matches for: {label}', { label })}
+      disabled={busy}
+      onClick={() =>
+        void run(
+          () => api.setSearchAlert(id, !on),
+          on ? 'Alert turned off.' : 'Alert on. We will tell you when a new listing matches.',
+          { keys: [['history']] },
+        )
+      }
+    >
+      {on ? t('Alert on') : t('Alert me')}
+    </Button>
   );
 }
 

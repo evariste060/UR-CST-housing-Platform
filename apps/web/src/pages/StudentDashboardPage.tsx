@@ -1,4 +1,5 @@
 import type { PropertySummary, StudentInquiry } from '@urcst/shared';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { AvailabilityBadge } from '../components/Badge';
@@ -8,6 +9,7 @@ import { Icon } from '../components/Icon';
 import { ReplyBadge } from '../components/InquiryBadge';
 import { ErrorState, Skeleton } from '../components/StateBlocks';
 import { useToast } from '../components/Toast';
+import { api } from '../lib/api';
 import { formatKm, formatRwf, formatWhen } from '../lib/format';
 import { useSaved } from '../student/SavedProvider';
 import { useInquiries, usePropertiesByIds } from '../student/queries';
@@ -141,6 +143,15 @@ export function StudentDashboardPage() {
   const runSearch = useRunSearch();
   const toast = useToast();
   const waiting = inquiries?.filter(({ replied }) => !replied).length ?? 0;
+  // Only the counts are needed, so each asks for one row. The keys match the lists' own.
+  const viewings = useQuery({
+    queryKey: ['viewings', 'mine', 'upcoming', 'count'],
+    queryFn: () => api.myViewings('upcoming', 1, 1),
+  });
+  const applications = useQuery({
+    queryKey: ['applications', 'mine', 'open', 'count'],
+    queryFn: () => api.myApplications('open', 1, 1),
+  });
   const replies = inquiries?.filter(({ replied }) => replied).length ?? 0;
 
   return (
@@ -186,6 +197,27 @@ export function StudentDashboardPage() {
             value={waiting}
             hint={t('Still waiting to hear back')}
             icon="clock"
+          />
+          <StatCard
+            to="/student/viewings"
+            label={t('Viewings')}
+            value={viewings.data?.counts.upcoming ?? 0}
+            hint={t('Visits coming up or waiting')}
+            icon="clock"
+          />
+          <StatCard
+            to="/student/applications"
+            label={t('Applications')}
+            value={applications.data?.counts.open ?? 0}
+            hint={t('Still being decided')}
+            icon="doc"
+          />
+          <StatCard
+            to="/student/applications?scope=action"
+            label={t('Needs your answer')}
+            value={applications.data?.counts.action ?? 0}
+            hint={t('Landlords asked you something')}
+            icon="info"
           />
         </div>
         {isError ? (

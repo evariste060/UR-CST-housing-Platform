@@ -119,5 +119,6 @@ export function toCardData(property: PropertySummary): PropertyCardData {
     photos: property.photoUrls,
     facilities: facilityChips(property),
     spokenSummary: spokenSummary(property),
+    landlordChecked: property.landlordChecked,
   };
 }

@@ -80,6 +80,12 @@ function readQuery(params: URLSearchParams): Query {
 function Notes({ property }: { property: LandlordProperty }) {
   return (
     <>
+      {property.hidden && (
+        <p className="t-help landlord-note m-0! font-semibold text-red-text">
+          <Icon name="eyeoff" /> {t('Hidden by admin while they look into a report.')}{' '}
+          {property.hiddenReason}
+        </p>
+      )}
       {property.reviewNote && (
         <p className="t-help landlord-note m-0!">
           <Icon name="info" /> {t('Admin note:')} {tNode(property.reviewNote)}

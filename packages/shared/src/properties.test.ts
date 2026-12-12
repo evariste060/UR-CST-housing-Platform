@@ -82,7 +82,7 @@ describe('student input', () => {
   });
 
   it('needs a reason from the list for a report', () => {
-    expect(reportSchema.safeParse({ reason: 'SUSPICIOUS' }).success).toBe(true);
+    expect(reportSchema.safeParse({ reason: 'FAKE_PROPERTY' }).success).toBe(true);
     expect(reportSchema.safeParse({ reason: 'BORED' }).success).toBe(false);
     expect(reportSchema.safeParse({}).success).toBe(false);
   });

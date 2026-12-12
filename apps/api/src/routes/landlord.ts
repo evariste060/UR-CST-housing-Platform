@@ -169,6 +169,8 @@ function toListItem(row: PropertyRow): LandlordProperty {
     reviewNote: row.reviewNote,
     coverUrl: cover?.url ?? null,
     hasUnsubmittedChanges: row.draft !== null,
+    hidden: row.hiddenAt !== null,
+    hiddenReason: row.hiddenAt ? row.hiddenReason : null,
     updatedAt: row.updatedAt.toISOString(),
     type: live ? row.type : (answers.type ?? null),
   };

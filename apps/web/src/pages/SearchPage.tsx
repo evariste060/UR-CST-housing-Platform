@@ -6,6 +6,7 @@ import { FiltersPanel } from '../components/FiltersPanel';
 import { HeaderMenu } from '../components/HeaderMenus';
 import { Icon, type IconName } from '../components/Icon';
 import { ListingCard } from '../components/ListingCard';
+import { ListingsMap } from '../components/map/ListingsMap';
 import { EmptyState, ErrorState, SkeletonCards } from '../components/StateBlocks';
 import { useToast } from '../components/Toast';
 import { formatNumber } from '../lib/format';
@@ -156,7 +157,7 @@ export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const { filters, sort } = filtersFromParams(params);
   const toast = useToast();
-  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [view, setView] = useState<'grid' | 'list' | 'map'>('grid');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const search = usePropertySearch(filters, sort);
 
@@ -239,11 +240,15 @@ export function SearchPage() {
           <NoResults filters={filters} onChange={change} />
         ) : (
           <>
-            <div className={view === 'list' ? 'grid-cards list-view' : 'grid-cards'}>
-              {items.map((property) => (
-                <ListingCard key={property.id} property={property} />
-              ))}
-            </div>
+            {view === 'map' ? (
+              <ListingsMap listings={items} />
+            ) : (
+              <div className={view === 'list' ? 'grid-cards list-view' : 'grid-cards'}>
+                {items.map((property) => (
+                  <ListingCard key={property.id} property={property} />
+                ))}
+              </div>
+            )}
             {search.hasNextPage && (
               <div className="show-more">
                 <Button
@@ -305,6 +310,15 @@ export function SearchPage() {
             >
               <Icon name="list" />
               <span className="sr-only">{t('List view')}</span>
+            </button>
+            <button
+              type="button"
+              className="aria-pressed:bg-blue aria-pressed:text-white"
+              aria-pressed={view === 'map'}
+              onClick={() => setView('map')}
+            >
+              <Icon name="map" />
+              <span className="sr-only">{t('Map view')}</span>
             </button>
           </div>
         </div>

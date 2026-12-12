@@ -79,6 +79,8 @@ export interface AdminSummary {
     listings: number;
     pending: number;
     openReports: number;
+    /** Landlord identity checks waiting for an administrator. */
+    openVerifications: number;
     newSupport: number;
   };
   pending: {

@@ -347,3 +347,14 @@ model PasswordReset {
 - The compare list is client-only state (max 4), not stored in the database.
 - Display preferences are stored in localStorage on the device, not in the database.
 - Students see a property only when `reviewStatus = APPROVED AND deletedAt IS NULL`.
+- **Advanced features (migration `20261212090000_advanced_features`).** The full models are in `apps/api/prisma/schema.prisma`, which stays the source of truth; they are summarised here rather than copied.
+  - `Property` gains `furnished Boolean?`, `hiddenAt` and `hiddenReason` (admin hide while a report is checked, separate from `reviewStatus` and `availability`).
+  - `ViewingAppointment` + `ViewingEvent` (history) + `ViewingSlot` (landlord free times). `activeKey` (student + listing while PENDING, RESCHEDULE_REQUESTED or CONFIRMED) and `confirmedKey` (listing + start time while CONFIRMED) are nullable unique columns, so the database itself refuses duplicates and clashes.
+  - `HousingApplication` + `ApplicationEvent`. `activeKey` stops a second active application. `studentConfirmedAt` and `landlordConfirmedAt` lead to MOVED_IN.
+  - `PropertyReview` + `ReviewEvent` (rating, 7 optional category ratings, `basis` TENANT or VISITOR, status PUBLISHED, HIDDEN, REMOVED or DELETED), unique per student and listing. `ContentReport` covers reviews and roommate profiles.
+  - `RoommateProfile` (budget, move-in, sector, room sharing and lifestyle choices; no sensitive attributes), `RoommateRequest` (`pairKey` unique per pair while active) and `RoommateMessage`.
+  - `NotificationPreference` (user + category, `inApp`, `email`). `Notification` gains `category` and `dedupeKey` (unique per user). `RecentSearch` gains `alert`.
+  - `LandlordVerification` + `VerificationDocument` + `VerificationEvent`. The ID number is shown to the landlord masked (last 4 digits) and in full only to admins. Documents live in private storage (`apps/api/private`, git-ignored).
+  - `Report` gains a new status set (SUBMITTED, UNDER_INVESTIGATION, INFO_REQUIRED, RESOLVED, DISMISSED; old OPEN rows became SUBMITTED via `RENAME VALUE`), renamed and added reasons (`RENAME VALUE` keeps old rows), `ReportEvent` (history, with internal notes) and `ReportAttachment`.
+  - `down.sql` next to the migration undoes it for local use.
+

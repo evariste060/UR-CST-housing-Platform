@@ -24,6 +24,9 @@ export interface HistorySearch {
   label: string;
   filters: SearchFilters;
   when: string;
+  /** For a signed-in student: the saved search on the server, which can send alerts. */
+  serverId?: string;
+  alert?: boolean;
 }
 
 export function useStudentId() {
@@ -90,8 +93,10 @@ export function useHistoryData() {
   const searches: HistorySearch[] = useMemo(
     () =>
       studentId
-        ? (server.data?.searches ?? []).map(({ id, label, filters, createdAt }) => ({
+        ? (server.data?.searches ?? []).map(({ id, label, filters, createdAt, alert }) => ({
             key: id,
+            serverId: id,
+            alert: alert ?? false,
             label,
             filters,
             when: formatDate(createdAt),

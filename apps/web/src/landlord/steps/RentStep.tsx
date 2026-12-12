@@ -121,6 +121,17 @@ export function RentStep({ values, errors, change }: StepProps) {
             compact
             onChange={(value) => change({ selfContained: value === 'self' })}
           />
+          <PickGroup
+            label={t('Furniture')}
+            value={values.furnished === null ? 'unsaid' : values.furnished ? 'yes' : 'no'}
+            options={[
+              { value: 'yes', label: 'Furnished' },
+              { value: 'no', label: 'Unfurnished' },
+              { value: 'unsaid', label: 'Prefer not to say' },
+            ]}
+            compact
+            onChange={(value) => change({ furnished: value === 'unsaid' ? null : value === 'yes' })}
+          />
         </div>
       </StepSection>
     </StepSections>

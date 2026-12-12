@@ -12,6 +12,52 @@ import type {
   AdminListingList,
   AdminReport,
   AdminReportList,
+  AdminContentReport,
+  AdminReviewItem,
+  AdminReviewList,
+  AdminVerificationFilter,
+  AdminVerificationItem,
+  AdminVerificationList,
+  ApplicationDecisionInput,
+  ApplicationItem,
+  ApplicationList,
+  ApplicationScope,
+  ApplicationStatus,
+  ApplyInput,
+  AuditLogList,
+  BookViewingInput,
+  ContentReportDecisionInput,
+  ContentReportInput,
+  HousingAnalytics,
+  LandlordAnalytics,
+  LandlordReview,
+  LandlordVerificationState,
+  MyReport,
+  MyReview,
+  MyRoommateProfile,
+  NotificationPreferenceInput,
+  NotificationPreferences,
+  PropertyReviewsResponse,
+  ProposeViewingInput,
+  RecentSearch,
+  ReportDecisionInput,
+  ReportReason,
+  ReviewEligibility,
+  ReviewInput,
+  ReviewItem,
+  ReviewModerationInput,
+  RoommateBrowseQuery,
+  RoommateMatch,
+  RoommateMatchList,
+  RoommateProfileInput,
+  RoommateRequestItem,
+  RoommateRequests,
+  RoommateThread,
+  ViewingItem,
+  ViewingList,
+  ViewingScope,
+  ViewingSlot,
+  ViewingStatus,
   AdminSummary,
   AdminUser,
   AdminUserDetail,
@@ -114,6 +160,26 @@ interface Items<T> {
   items: T[];
 }
 
+type QueryValue = string | number | boolean | undefined | null;
+
+/** A query string from the values that are set. */
+function qs(values: Record<string, QueryValue>) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) {
+    if (value !== undefined && value !== null && value !== '') params.set(key, String(value));
+  }
+  return params.toString();
+}
+
+const id = (value: string) => encodeURIComponent(value);
+
+interface PageList<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export const api = {
   me: () => request<MeResponse>('/auth/me'),
   login: (input: LoginInput) => request<AuthResponse>('/auth/login', 'POST', input),
@@ -200,7 +266,11 @@ export const api = {
   featured: () => request<Items<PropertySummary>>('/properties/featured'),
   property: (id: string) => request<PropertyDetail>(`/properties/${encodeURIComponent(id)}`),
   reportProperty: (id: string, input: ReportInput) =>
-    request<{ ok: true }>(`/properties/${encodeURIComponent(id)}/reports`, 'POST', input),
+    request<{ ok: true; id: string; tracked: boolean }>(
+      `/properties/${encodeURIComponent(id)}/reports`,
+      'POST',
+      input,
+    ),
   sendInquiry: (id: string, message: string) =>
     request<{ id: string }>(`/properties/${encodeURIComponent(id)}/inquiries`, 'POST', {
       message,
@@ -226,7 +296,10 @@ export const api = {
   clearHistory: () => request<{ ok: true }>('/me/history', 'DELETE'),
   restoreHistory: (input: RestoreHistoryInput) =>
     request<{ ok: true }>('/me/history/restore', 'POST', input),
-  recordSearch: (input: RecordSearchInput) => request<unknown>('/me/searches', 'POST', input),
+  recordSearch: (input: RecordSearchInput) => request<RecentSearch>('/me/searches', 'POST', input),
+  searchAlerts: () => request<Items<RecentSearch>>('/me/alerts'),
+  setSearchAlert: (searchId: string, alert: boolean) =>
+    request<{ ok: true; alert: boolean }>(`/me/searches/${id(searchId)}/alert`, 'POST', { alert }),
   inquiries: () => request<Paginated<StudentInquiry>>('/me/inquiries?pageSize=50'),
   inquiry: (id: string) => request<StudentInquiryThread>(`/me/inquiries/${encodeURIComponent(id)}`),
   sendInquiryMessage: (id: string, input: ReplyInput) =>
@@ -268,10 +341,34 @@ export const api = {
   adminUser: (id: string) => request<AdminUserDetail>(`/admin/users/${encodeURIComponent(id)}`),
   setUserStatus: (id: string, status: AccountStatus) =>
     request<AdminUser>(`/admin/users/${encodeURIComponent(id)}/status`, 'PATCH', { status }),
-  adminReports: (status: ReportStatusFilter, page: number, pageSize: number) =>
-    request<AdminReportList>(`/admin/reports?status=${status}&page=${page}&pageSize=${pageSize}`),
-  resolveReport: (id: string, note: string) =>
-    request<AdminReport>(`/admin/reports/${encodeURIComponent(id)}/resolve`, 'POST', { note }),
+  adminReports: (
+    status: ReportStatusFilter,
+    reason: ReportReason | 'all',
+    page: number,
+    pageSize: number,
+  ) => request<AdminReportList>(`/admin/reports?${qs({ status, reason, page, pageSize })}`),
+  adminReport: (reportId: string) => request<AdminReport>(`/admin/reports/${id(reportId)}`),
+  decideReport: (reportId: string, input: ReportDecisionInput) =>
+    request<AdminReport>(`/admin/reports/${id(reportId)}/decision`, 'POST', input),
+  addReportNote: (reportId: string, note: string) =>
+    request<AdminReport>(`/admin/reports/${id(reportId)}/notes`, 'POST', { note }),
+  reportAttachmentUrl: (reportId: string, attachmentId: string) =>
+    `/api/admin/reports/${id(reportId)}/attachments/${id(attachmentId)}`,
+  hideListing: (listingId: string, note: string, reportId?: string) =>
+    request<{ ok: true }>(`/admin/listings/${id(listingId)}/hide`, 'POST', { note, reportId }),
+  unhideListing: (listingId: string) =>
+    request<{ ok: true }>(`/admin/listings/${id(listingId)}/unhide`, 'POST'),
+  adminContentReports: (
+    status: 'OPEN' | 'RESOLVED' | 'DISMISSED',
+    kind: 'all' | 'profile' | 'review',
+    page: number,
+    pageSize: number,
+  ) =>
+    request<PageList<AdminContentReport>>(
+      `/admin/content-reports?${qs({ status, kind, page, pageSize })}`,
+    ),
+  decideContentReport: (reportId: string, input: ContentReportDecisionInput) =>
+    request<AdminContentReport>(`/admin/content-reports/${id(reportId)}/decision`, 'POST', input),
   adminSupport: (status: SupportStatus, q: string, page: number, pageSize: number) =>
     request<AdminSupportList>(
       `/admin/support?${new URLSearchParams({ status, q, page: String(page), pageSize: String(pageSize) })}`,
@@ -288,4 +385,149 @@ export const api = {
   saveSettings: (input: PlatformSettingsInput) =>
     request<AdminSettings>('/admin/settings', 'PUT', input),
   settings: () => request<PublicSettings>('/settings'),
+
+  notificationPreferences: () => request<NotificationPreferences>('/notifications/preferences'),
+  saveNotificationPreference: (input: NotificationPreferenceInput) =>
+    request<NotificationPreferences>('/notifications/preferences', 'PATCH', input),
+
+  myReports: (page: number, pageSize: number) =>
+    request<PageList<MyReport>>(`/me/reports?${qs({ page, pageSize })}`),
+  replyToReport: (reportId: string, message: string) =>
+    request<MyReport>(`/me/reports/${id(reportId)}/reply`, 'POST', { message }),
+  addReportEvidence(reportId: string, files: File[]) {
+    const form = new FormData();
+    for (const file of files) form.append('evidence', file);
+    return request<MyReport>(`/me/reports/${id(reportId)}/evidence`, 'POST', form);
+  },
+
+  viewingSlots: (propertyId: string) =>
+    request<Items<ViewingSlot>>(`/properties/${id(propertyId)}/viewing-slots`),
+  bookViewing: (propertyId: string, input: BookViewingInput) =>
+    request<ViewingItem>(`/properties/${id(propertyId)}/viewings`, 'POST', input),
+  myViewings: (scope: ViewingScope, page: number, pageSize: number) =>
+    request<ViewingList>(`/me/viewings?${qs({ scope, page, pageSize })}`),
+  cancelViewing: (viewingId: string, note?: string) =>
+    request<ViewingItem>(`/me/viewings/${id(viewingId)}/cancel`, 'POST', { note }),
+  rescheduleViewing: (viewingId: string, input: ProposeViewingInput) =>
+    request<ViewingItem>(`/me/viewings/${id(viewingId)}/reschedule`, 'POST', input),
+  acceptViewingProposal: (viewingId: string) =>
+    request<ViewingItem>(`/me/viewings/${id(viewingId)}/accept-proposal`, 'POST'),
+  landlordViewings: (scope: ViewingScope, page: number, pageSize: number) =>
+    request<ViewingList>(`/landlord/viewings?${qs({ scope, page, pageSize })}`),
+  landlordCalendar: (from: string) =>
+    request<Items<ViewingItem>>(`/landlord/viewings/calendar?${qs({ from })}`),
+  landlordSlots: () => request<Items<ViewingSlot>>('/landlord/viewings/slots'),
+  addSlots: (date: string, times: string[]) =>
+    request<{ added: number }>('/landlord/viewings/slots', 'POST', { date, times }),
+  removeSlot: (slotId: string) =>
+    request<{ ok: true }>(`/landlord/viewings/slots/${id(slotId)}`, 'DELETE'),
+  confirmViewing: (viewingId: string) =>
+    request<ViewingItem>(`/landlord/viewings/${id(viewingId)}/confirm`, 'POST'),
+  rejectViewing: (viewingId: string, note?: string) =>
+    request<ViewingItem>(`/landlord/viewings/${id(viewingId)}/reject`, 'POST', { note }),
+  proposeViewing: (viewingId: string, input: ProposeViewingInput) =>
+    request<ViewingItem>(`/landlord/viewings/${id(viewingId)}/propose`, 'POST', input),
+  landlordCancelViewing: (viewingId: string, note?: string) =>
+    request<ViewingItem>(`/landlord/viewings/${id(viewingId)}/cancel`, 'POST', { note }),
+  viewingOutcome: (viewingId: string, outcome: 'COMPLETED' | 'NO_SHOW') =>
+    request<ViewingItem>(`/landlord/viewings/${id(viewingId)}/outcome`, 'POST', { outcome }),
+  adminViewings: (status: ViewingStatus | 'all', page: number, pageSize: number) =>
+    request<PageList<ViewingItem> & { counts: Record<string, number> }>(
+      `/admin/viewings?${qs({ status, page, pageSize })}`,
+    ),
+
+  apply: (propertyId: string, input: ApplyInput) =>
+    request<ApplicationItem>(`/properties/${id(propertyId)}/applications`, 'POST', input),
+  myApplications: (scope: ApplicationScope, page: number, pageSize: number) =>
+    request<ApplicationList>(`/me/applications?${qs({ scope, page, pageSize })}`),
+  withdrawApplication: (applicationId: string) =>
+    request<ApplicationItem>(`/me/applications/${id(applicationId)}/withdraw`, 'POST'),
+  replyToApplication: (applicationId: string, message: string) =>
+    request<ApplicationItem>(`/me/applications/${id(applicationId)}/reply`, 'POST', { message }),
+  confirmMoveIn: (applicationId: string) =>
+    request<ApplicationItem>(`/me/applications/${id(applicationId)}/confirm-move-in`, 'POST'),
+  landlordApplications: (scope: ApplicationScope, page: number, pageSize: number) =>
+    request<ApplicationList>(`/landlord/applications?${qs({ scope, page, pageSize })}`),
+  decideApplication: (applicationId: string, input: ApplicationDecisionInput) =>
+    request<ApplicationItem>(`/landlord/applications/${id(applicationId)}/decision`, 'POST', input),
+  landlordConfirmMoveIn: (applicationId: string) =>
+    request<ApplicationItem>(`/landlord/applications/${id(applicationId)}/confirm-move-in`, 'POST'),
+  adminApplications: (status: ApplicationStatus | 'all', page: number, pageSize: number) =>
+    request<PageList<ApplicationItem> & { counts: Record<string, number> }>(
+      `/admin/applications?${qs({ status, page, pageSize })}`,
+    ),
+
+  propertyReviews: (propertyId: string, sort: string, page: number, pageSize: number) =>
+    request<PropertyReviewsResponse>(
+      `/properties/${id(propertyId)}/reviews?${qs({ sort, page, pageSize })}`,
+    ),
+  reviewEligibility: (propertyId: string) =>
+    request<ReviewEligibility>(`/properties/${id(propertyId)}/reviews/eligibility`),
+  writeReview: (propertyId: string, input: ReviewInput) =>
+    request<ReviewItem>(`/properties/${id(propertyId)}/reviews`, 'POST', input),
+  editReview: (reviewId: string, input: ReviewInput) =>
+    request<MyReview>(`/me/reviews/${id(reviewId)}`, 'PUT', input),
+  deleteReview: (reviewId: string) =>
+    request<{ ok: true }>(`/me/reviews/${id(reviewId)}`, 'DELETE'),
+  myReviews: (page: number, pageSize: number) =>
+    request<PageList<MyReview>>(`/me/reviews?${qs({ page, pageSize })}`),
+  reportReview: (reviewId: string, input: ContentReportInput) =>
+    request<{ ok: true }>(`/reviews/${id(reviewId)}/report`, 'POST', input),
+  landlordReviews: (page: number, pageSize: number) =>
+    request<PageList<LandlordReview> & { average: number | null }>(
+      `/landlord/reviews?${qs({ page, pageSize })}`,
+    ),
+  adminReviews: (status: string, page: number, pageSize: number) =>
+    request<AdminReviewList>(`/admin/reviews?${qs({ status, page, pageSize })}`),
+  moderateReview: (reviewId: string, input: ReviewModerationInput) =>
+    request<AdminReviewItem>(`/admin/reviews/${id(reviewId)}/moderate`, 'POST', input),
+
+  roommateProfile: () => request<MyRoommateProfile | null>('/roommates/profile'),
+  saveRoommateProfile: (input: RoommateProfileInput) =>
+    request<MyRoommateProfile>('/roommates/profile', 'PUT', input),
+  setRoommateStatus: (status: 'ACTIVE' | 'PAUSED') =>
+    request<MyRoommateProfile>('/roommates/profile/status', 'PATCH', { status }),
+  roommatePhoto(file: File) {
+    const form = new FormData();
+    form.append('photos', file);
+    return request<MyRoommateProfile>('/roommates/profile/photo', 'POST', form);
+  },
+  removeRoommatePhoto: () => request<MyRoommateProfile>('/roommates/profile/photo', 'DELETE'),
+  roommateMatches: (query: Partial<RoommateBrowseQuery>) =>
+    request<RoommateMatchList>(`/roommates/matches?${qs(query)}`),
+  roommate: (userId: string) => request<RoommateMatch>(`/roommates/profiles/${id(userId)}`),
+  reportRoommate: (userId: string, input: ContentReportInput) =>
+    request<{ ok: true }>(`/roommates/profiles/${id(userId)}/report`, 'POST', input),
+  requestRoommate: (userId: string, message?: string) =>
+    request<RoommateRequestItem>(`/roommates/profiles/${id(userId)}/request`, 'POST', { message }),
+  roommateRequests: () => request<RoommateRequests>('/roommates/requests'),
+  respondRoommate: (requestId: string, accept: boolean) =>
+    request<RoommateRequestItem>(`/roommates/requests/${id(requestId)}/respond`, 'POST', {
+      accept,
+    }),
+  cancelRoommateRequest: (requestId: string) =>
+    request<{ ok: true }>(`/roommates/requests/${id(requestId)}/cancel`, 'POST'),
+  endRoommateConnection: (requestId: string) =>
+    request<{ ok: true }>(`/roommates/requests/${id(requestId)}/end`, 'POST'),
+  roommateThread: (requestId: string) =>
+    request<RoommateThread>(`/roommates/requests/${id(requestId)}/messages`),
+  sendRoommateMessage: (requestId: string, body: string) =>
+    request<RoommateThread>(`/roommates/requests/${id(requestId)}/messages`, 'POST', { body }),
+
+  verification: () => request<LandlordVerificationState>('/landlord/verification'),
+  submitVerification: (form: FormData) =>
+    request<LandlordVerificationState>('/landlord/verification', 'POST', form),
+  verificationDocumentUrl: (documentId: string) =>
+    `/api/landlord/verification/documents/${id(documentId)}`,
+  adminVerifications: (status: AdminVerificationFilter, page: number, pageSize: number) =>
+    request<AdminVerificationList>(`/admin/verifications?${qs({ status, page, pageSize })}`),
+  decideVerification: (requestId: string, input: { decision: string; note?: string }) =>
+    request<AdminVerificationItem>(`/admin/verifications/${id(requestId)}/decision`, 'POST', input),
+  adminDocumentUrl: (requestId: string, documentId: string) =>
+    `/api/admin/verifications/${id(requestId)}/documents/${id(documentId)}`,
+
+  adminAnalytics: () => request<HousingAnalytics>('/admin/analytics'),
+  auditLog: (target: string, q: string, page: number, pageSize: number) =>
+    request<AuditLogList>(`/admin/audit-log?${qs({ target, q, page, pageSize })}`),
+  landlordAnalytics: () => request<LandlordAnalytics>('/landlord/analytics'),
 };

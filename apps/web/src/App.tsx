@@ -1,5 +1,5 @@
 import { Link, Route, Routes } from 'react-router-dom';
-import { GuestOnly, RequireRole } from './auth/RequireRole';
+import { GuestOnly, RequireLogin, RequireRole } from './auth/RequireRole';
 import { AppLayout } from './components/AppLayout';
 import { Icon } from './components/Icon';
 import { AdminDashboardPage } from './pages/admin/DashboardPage';
@@ -10,6 +10,21 @@ import { AdminSettingsPage } from './pages/admin/SettingsPage';
 import { AdminSupportDetailPage } from './pages/admin/SupportDetailPage';
 import { AdminSupportPage } from './pages/admin/SupportPage';
 import { AdminUsersPage } from './pages/admin/UsersPage';
+import { AdminActivityPage } from './pages/admin/ActivityPage';
+import { AdminAnalyticsPage } from './pages/admin/AnalyticsPage';
+import { AdminAuditLogPage } from './pages/admin/AuditLogPage';
+import { AdminReviewsPage } from './pages/admin/ReviewsPage';
+import { AdminVerificationsPage } from './pages/admin/VerificationsPage';
+import { LandlordAnalyticsPage } from './pages/landlord/AnalyticsPage';
+import { LandlordApplicationsPage } from './pages/landlord/ApplicationsPage';
+import { LandlordReviewsPage } from './pages/landlord/ReviewsPage';
+import { LandlordVerificationPage } from './pages/landlord/VerificationPage';
+import { LandlordViewingsPage } from './pages/landlord/ViewingsPage';
+import { MyReportsPage } from './pages/MyReportsPage';
+import { StudentApplicationsPage } from './pages/student/ApplicationsPage';
+import { MyReviewsPage } from './pages/student/MyReviewsPage';
+import { RoommatesPage } from './pages/student/RoommatesPage';
+import { StudentViewingsPage } from './pages/student/ViewingsPage';
 import { HelpPage } from './pages/HelpPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { StatesPage } from './pages/StatesPage';
@@ -70,6 +85,9 @@ export function App() {
         <Route path="/states" element={<StatesPage />} />
         <Route path="/help" element={<HelpPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
+        <Route element={<RequireLogin />}>
+          <Route path="/my-reports" element={<MyReportsPage />} />
+        </Route>
 
         <Route element={<GuestOnly />}>
           <Route path="/login" element={<LoginPage />} />
@@ -81,6 +99,10 @@ export function App() {
         <Route element={<RequireRole allow="STUDENT" />}>
           <Route path="/student" element={<StudentDashboardPage />} />
           <Route path="/student/inquiries" element={<StudentInquiriesPage />} />
+          <Route path="/student/viewings" element={<StudentViewingsPage />} />
+          <Route path="/student/applications" element={<StudentApplicationsPage />} />
+          <Route path="/student/roommates" element={<RoommatesPage />} />
+          <Route path="/student/reviews" element={<MyReviewsPage />} />
           <Route path="/account" element={<AccountPage />} />
         </Route>
         <Route element={<RequireRole allow="LANDLORD" />}>
@@ -91,6 +113,11 @@ export function App() {
           <Route path="/landlord/properties/:id/preview" element={<PreviewPage />} />
           <Route path="/landlord/properties/:id/submitted" element={<SubmittedPage />} />
           <Route path="/landlord/inquiries" element={<InquiriesPage />} />
+          <Route path="/landlord/viewings" element={<LandlordViewingsPage />} />
+          <Route path="/landlord/applications" element={<LandlordApplicationsPage />} />
+          <Route path="/landlord/verification" element={<LandlordVerificationPage />} />
+          <Route path="/landlord/reviews" element={<LandlordReviewsPage />} />
+          <Route path="/landlord/analytics" element={<LandlordAnalyticsPage />} />
           <Route path="/landlord/account" element={<AccountPage />} />
         </Route>
         <Route element={<RequireRole allow="ADMIN" />}>
@@ -100,6 +127,11 @@ export function App() {
           <Route path="/admin/users" element={<AdminUsersPage />} />
           <Route path="/admin/reports" element={<AdminReportsPage />} />
           <Route path="/admin/support" element={<AdminSupportPage />} />
+          <Route path="/admin/verifications" element={<AdminVerificationsPage />} />
+          <Route path="/admin/reviews" element={<AdminReviewsPage />} />
+          <Route path="/admin/activity" element={<AdminActivityPage />} />
+          <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
+          <Route path="/admin/audit-log" element={<AdminAuditLogPage />} />
           <Route path="/admin/support/:id" element={<AdminSupportDetailPage />} />
           <Route path="/admin/settings" element={<AdminSettingsPage />} />
         </Route>

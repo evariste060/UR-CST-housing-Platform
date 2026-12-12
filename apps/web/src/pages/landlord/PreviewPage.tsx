@@ -47,7 +47,10 @@ function toPreview(form: ListingForm, path: AreaDto[], landlord: string): Proper
     bathroom: values.bathroom,
     security: values.security,
     selfContained: values.selfContained,
+    furnished: values.furnished,
     availability: values.availability,
+    // Shown on the live listing once an administrator has checked the landlord.
+    landlordChecked: false,
     coverUrl: photos.find(({ id }) => id === coverId)?.url ?? null,
     photoUrls: [...photos]
       .sort((a, b) => Number(b.id === coverId) - Number(a.id === coverId))

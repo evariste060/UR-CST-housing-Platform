@@ -24,6 +24,7 @@ export function filtersToParams(filters: SearchFilters, sort: PropertySort = 're
   if (types.length) params.set('types', types.join(','));
   if (layout !== 'any') params.set('layout', layout);
   if (rooms !== 'any') params.set('rooms', rooms);
+  if (filters.furnished !== 'any') params.set('furnished', filters.furnished);
   for (const flag of FLAGS) if (filters[flag]) params.set(flag, 'true');
   if (sort !== 'recommended') params.set('sort', sort);
   return params;
@@ -79,6 +80,12 @@ export function filterChips(filters: SearchFilters): FilterChip[] {
   if (filters.privateBath) chips.push({ key: 'privateBath', label: 'Private bathroom' });
   if (filters.security) chips.push({ key: 'security', label: 'Security' });
   if (rooms !== 'any') chips.push({ key: 'rooms', label: rooms === '2' ? '2+ rooms' : '1 room' });
+  if (filters.furnished !== 'any') {
+    chips.push({
+      key: 'furnished',
+      label: filters.furnished === 'yes' ? 'Furnished' : 'Unfurnished',
+    });
+  }
   if (filters.availableOnly) chips.push({ key: 'availableOnly', label: 'Available only' });
   return chips;
 }
@@ -129,6 +136,7 @@ export function withoutFacilityAndTypeFilters(filters: SearchFilters): SearchFil
     privateBath: false,
     security: false,
     rooms: 'any',
+    furnished: 'any',
     availableOnly: false,
   };
 }

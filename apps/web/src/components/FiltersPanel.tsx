@@ -42,6 +42,12 @@ const LAYOUTS: { value: Layout; label: string }[] = [
   { value: 'shared', label: 'Shared facilities' },
 ];
 
+const FURNISHED: { value: SearchFilters['furnished']; label: string }[] = [
+  { value: 'any', label: 'Any' },
+  { value: 'yes', label: 'Furnished' },
+  { value: 'no', label: 'Unfurnished' },
+];
+
 const FACILITIES = [
   { key: 'water', label: 'Water' },
   { key: 'electricity', label: 'Electricity' },
@@ -372,6 +378,15 @@ export function FiltersPanel({ filters, onChange, open, onClose, onClear }: Filt
               value={draft.layout}
               counts={counts?.layouts}
               onChange={(layout) => setDraft((current) => ({ ...current, layout }))}
+            />
+          </FilterSection>
+          <FilterSection id="furnished" title={t('Furniture')} role="radiogroup">
+            <RadioList
+              name="furnished"
+              options={FURNISHED}
+              value={draft.furnished}
+              counts={undefined}
+              onChange={(furnished) => setDraft((current) => ({ ...current, furnished }))}
             />
           </FilterSection>
           <FilterSection id="must" title={t('Facilities')}>

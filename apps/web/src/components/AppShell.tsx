@@ -26,7 +26,12 @@ const ADMIN_ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: '/admin', label: 'Dashboard', icon: 'dash' },
   { to: '/admin/review', label: 'Listing review', icon: 'shieldcheck' },
   { to: '/admin/users', label: 'Users', icon: 'users' },
-  { to: '/admin/reports', label: 'Reported properties', icon: 'flag' },
+  { to: '/admin/reports', label: 'Reports', icon: 'flag' },
+  { to: '/admin/verifications', label: 'Identity checks', icon: 'shieldcheck' },
+  { to: '/admin/reviews', label: 'Reviews', icon: 'star' },
+  { to: '/admin/activity', label: 'Applications & viewings', icon: 'clock' },
+  { to: '/admin/analytics', label: 'Analytics', icon: 'layers' },
+  { to: '/admin/audit-log', label: 'Audit log', icon: 'doc' },
   { to: '/admin/support', label: 'Support', icon: 'help' },
   { to: '/admin/settings', label: 'Settings', icon: 'palette' },
   { to: '/notifications', label: 'Notifications', icon: 'bell' },
@@ -81,11 +86,13 @@ function AdminCount({ to }: { to: string }) {
       ? [data?.counts.pending, 'pending review']
       : to === '/admin/reports'
         ? [data?.counts.openReports, 'open']
-        : to === '/admin/support'
-          ? [data?.counts.newSupport, 'new']
-          : to === '/notifications'
-            ? [unread, 'unread']
-            : [0, ''];
+        : to === '/admin/verifications'
+          ? [data?.counts.openVerifications, 'waiting']
+          : to === '/admin/support'
+            ? [data?.counts.newSupport, 'new']
+            : to === '/notifications'
+              ? [unread, 'unread']
+              : [0, ''];
   if (!count) return null;
   return (
     <span className={SIDE_COUNT}>

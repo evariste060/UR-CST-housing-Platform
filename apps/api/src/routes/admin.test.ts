@@ -66,6 +66,7 @@ describe('admin routes', () => {
       pending: 1,
       openReports: 1,
       newSupport: 0,
+      openVerifications: 0,
     });
     expect(body.pending).toEqual([
       expect.objectContaining({ id: waiting.id, landlord: 'Test Person' }),

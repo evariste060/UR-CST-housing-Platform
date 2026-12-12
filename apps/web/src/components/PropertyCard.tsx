@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useReader } from '../reader/useReader';
 import { AvailabilityBadge, type Availability } from './Badge';
+import { LandlordCheckedBadge } from './LandlordChecked';
 import { Button, buttonClass } from './Button';
 import { Icon, type IconName } from './Icon';
 import { PhotoArrows } from './PhotoArrows';
@@ -22,6 +23,8 @@ export interface PropertyCardData {
   facilities: { label: string; icon: IconName }[];
   /** What Listen reads for this card. */
   spokenSummary: string;
+  /** An administrator checked the landlord's identity. */
+  landlordChecked?: boolean;
 }
 
 interface PropertyCardProps {
@@ -116,6 +119,7 @@ export function PropertyCard({
         <div className="sub">
           {tNode(property.typeLabel)} · {tNode(property.layoutLabel)} · {tNode(property.area)}
         </div>
+        {property.landlordChecked && <LandlordCheckedBadge />}
         <div className="facs">
           {property.facilities.slice(0, 3).map(({ label, icon }) => (
             <span className="fchip" key={label}>

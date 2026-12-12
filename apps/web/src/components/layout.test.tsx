@@ -200,6 +200,7 @@ function adminApi(path: string) {
         listings: 0,
         pending: 0,
         openReports: 0,
+        openVerifications: 0,
         newSupport: 0,
       },
       pending: [],

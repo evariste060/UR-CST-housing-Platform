@@ -35,16 +35,38 @@ const STATIC_TRAILS: Record<string, Crumb[]> = {
     { label: 'My inquiries' },
   ],
   '/account': [HOME, { label: 'My dashboard', to: '/student' }, { label: 'Account & preferences' }],
+  '/student/viewings': [HOME, { label: 'My dashboard', to: '/student' }, { label: 'My viewings' }],
+  '/student/applications': [
+    HOME,
+    { label: 'My dashboard', to: '/student' },
+    { label: 'My applications' },
+  ],
+  '/student/roommates': [
+    HOME,
+    { label: 'My dashboard', to: '/student' },
+    { label: 'Find a roommate' },
+  ],
+  '/student/reviews': [HOME, { label: 'My dashboard', to: '/student' }, { label: 'My reviews' }],
   '/design-system': [HOME, { label: 'Design system' }],
   '/states': [HOME, { label: 'System states' }],
   '/landlord': [LANDLORD, { label: 'Dashboard' }],
   '/landlord/properties': [LANDLORD, { label: 'My properties' }],
   '/landlord/inquiries': [LANDLORD, { label: 'Student inquiries' }],
   '/landlord/account': [LANDLORD, { label: 'Account & preferences' }],
+  '/landlord/viewings': [LANDLORD, { label: 'House viewings' }],
+  '/landlord/applications': [LANDLORD, { label: 'Housing applications' }],
+  '/landlord/verification': [LANDLORD, { label: 'Identity check' }],
+  '/landlord/reviews': [LANDLORD, { label: 'Reviews' }],
+  '/landlord/analytics': [LANDLORD, { label: 'Listing performance' }],
   '/admin': [ADMIN, { label: 'Dashboard' }],
   '/admin/review': [ADMIN, { label: 'Listing review' }],
   '/admin/users': [ADMIN, { label: 'Users' }],
-  '/admin/reports': [ADMIN, { label: 'Reported properties' }],
+  '/admin/reports': [ADMIN, { label: 'Reports' }],
+  '/admin/verifications': [ADMIN, { label: 'Identity checks' }],
+  '/admin/reviews': [ADMIN, { label: 'Reviews' }],
+  '/admin/activity': [ADMIN, { label: 'Applications and viewings' }],
+  '/admin/analytics': [ADMIN, { label: 'Analytics' }],
+  '/admin/audit-log': [ADMIN, { label: 'Audit log' }],
   '/admin/support': [ADMIN, { label: 'Support' }],
   '/admin/settings': [ADMIN, { label: 'Settings' }],
 };
@@ -54,6 +76,7 @@ export function crumbsFor(pathname: string, role?: Role, title = 'Property'): Cr
   const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
   if (path === '/help') return [workspaceRoot(role), { label: 'Help & support' }];
   if (path === '/notifications') return [workspaceRoot(role), { label: 'Notifications' }];
+  if (path === '/my-reports') return [workspaceRoot(role), { label: 'My reports' }];
   const FIND: Crumb = { label: 'Find Housing', to: '/search' };
   const listing = path.match(/^\/properties\/([^/]+)(\/contact)?$/);
   if (listing) {
@@ -85,7 +108,7 @@ export function pageLabel(pathname: string, role?: Role): string {
 }
 
 function isSharedWorkspacePage(pathname: string) {
-  return pathname === '/help' || pathname === '/notifications';
+  return pathname === '/help' || pathname === '/notifications' || pathname === '/my-reports';
 }
 
 /** Landlords and administrators work inside the sidebar layout on these pages. */
@@ -102,7 +125,12 @@ export const STUDENT_ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: '/account', label: 'Profile', icon: 'user' },
   { to: '/notifications', label: 'Notifications', icon: 'bell' },
   { to: '/student/inquiries', label: 'My inquiries', icon: 'message' },
+  { to: '/student/viewings', label: 'My viewings', icon: 'clock' },
+  { to: '/student/applications', label: 'My applications', icon: 'doc' },
+  { to: '/student/roommates', label: 'Find a roommate', icon: 'users' },
   { to: '/saved', label: 'Saved properties', icon: 'heart' },
+  { to: '/student/reviews', label: 'My reviews', icon: 'star' },
+  { to: '/my-reports', label: 'My reports', icon: 'flag' },
 ];
 
 export const LANDLORD_ITEMS: { to: string; label: string; icon: IconName }[] = [
@@ -110,6 +138,11 @@ export const LANDLORD_ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: '/landlord/properties', label: 'My Properties', icon: 'building' },
   { to: '/landlord/properties/new', label: 'Add Property', icon: 'plus' },
   { to: '/landlord/inquiries', label: 'Student Inquiries', icon: 'message' },
+  { to: '/landlord/viewings', label: 'Viewings', icon: 'clock' },
+  { to: '/landlord/applications', label: 'Applications', icon: 'doc' },
+  { to: '/landlord/reviews', label: 'Reviews', icon: 'star' },
+  { to: '/landlord/analytics', label: 'Performance', icon: 'layers' },
+  { to: '/landlord/verification', label: 'Identity check', icon: 'shieldcheck' },
   { to: '/notifications', label: 'Notifications', icon: 'bell' },
   { to: '/landlord/account', label: 'Account & Settings', icon: 'user' },
 ];
@@ -175,6 +208,22 @@ export const QUICK_FIND_PAGES: QuickFindPage[] = [
   ),
   page('Student inquiries', '/landlord/inquiries', 'message', ['LANDLORD'], 'messages reply'),
   page(
+    'House viewings',
+    '/landlord/viewings',
+    'clock',
+    ['LANDLORD'],
+    'visits calendar times booking',
+  ),
+  page('Housing applications', '/landlord/applications', 'doc', ['LANDLORD'], 'tenants accept'),
+  page('Identity check', '/landlord/verification', 'shieldcheck', ['LANDLORD'], 'id documents'),
+  page('Reviews of my listings', '/landlord/reviews', 'star', ['LANDLORD'], 'ratings'),
+  page('Listing performance', '/landlord/analytics', 'layers', ['LANDLORD'], 'views statistics'),
+  page('My viewings', '/student/viewings', 'clock', ['STUDENT'], 'visits booking'),
+  page('My applications', '/student/applications', 'doc', ['STUDENT'], 'apply rent'),
+  page('Find a roommate', '/student/roommates', 'users', ['STUDENT'], 'share match'),
+  page('My reviews', '/student/reviews', 'star', ['STUDENT'], 'ratings'),
+  page('My reports', '/my-reports', 'flag', ['STUDENT', 'LANDLORD', 'ADMIN'], 'reported listings'),
+  page(
     'Account & preferences',
     '/landlord/account',
     'user',
@@ -184,7 +233,12 @@ export const QUICK_FIND_PAGES: QuickFindPage[] = [
   page('Admin dashboard', '/admin', 'dash', ['ADMIN'], 'summary'),
   page('Listing review', '/admin/review', 'shieldcheck', ['ADMIN'], 'approve reject pending'),
   page('User management', '/admin/users', 'users', ['ADMIN'], 'accounts suspend'),
-  page('Reported properties', '/admin/reports', 'flag', ['ADMIN'], 'reports complaints'),
+  page('Reports', '/admin/reports', 'flag', ['ADMIN'], 'reported properties complaints reviews'),
+  page('Identity checks', '/admin/verifications', 'shieldcheck', ['ADMIN'], 'landlord documents'),
+  page('Review moderation', '/admin/reviews', 'star', ['ADMIN'], 'ratings hide'),
+  page('Applications and viewings', '/admin/activity', 'clock', ['ADMIN'], 'bookings'),
+  page('Housing analytics', '/admin/analytics', 'layers', ['ADMIN'], 'statistics numbers'),
+  page('Audit log', '/admin/audit-log', 'doc', ['ADMIN'], 'history actions'),
   page('Support messages', '/admin/support', 'help', ['ADMIN'], 'help contact inbox reply'),
   page(
     'Platform settings',

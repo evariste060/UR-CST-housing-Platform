@@ -5,7 +5,7 @@ import {
   useQueryClient,
   type QueryKey,
 } from '@tanstack/react-query';
-import type { ReportStatusFilter, ReviewTab, SupportStatus, UserRoleFilter } from '@urcst/shared';
+import type { ReviewTab, SupportStatus, UserRoleFilter } from '@urcst/shared';
 import { useToast } from '../components/Toast';
 import { api } from '../lib/api';
 
@@ -47,14 +47,6 @@ export function useAdminUser(id: string | null) {
     queryKey: [...ADMIN_KEY, 'user', id],
     queryFn: () => api.adminUser(id ?? ''),
     enabled: id !== null,
-  });
-}
-
-export function useAdminReports(status: ReportStatusFilter, page: number) {
-  return useQuery({
-    queryKey: [...ADMIN_KEY, 'reports', status, page],
-    queryFn: () => api.adminReports(status, page, ADMIN_PAGE_SIZE),
-    placeholderData: keepPreviousData,
   });
 }
 

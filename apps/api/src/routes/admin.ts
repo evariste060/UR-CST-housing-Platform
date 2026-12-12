@@ -185,6 +185,7 @@ export function adminRouter() {
       activity,
       newSupport,
       supportRows,
+      openVerifications,
     ] = await Promise.all([
       prisma.user.count({ where: { role: 'STUDENT' } }),
       prisma.user.count({ where: { role: 'LANDLORD' } }),
@@ -213,10 +214,21 @@ export function adminRouter() {
         orderBy: { createdAt: 'asc' },
         take: ATTENTION_COUNT,
       }),
+      prisma.landlordVerification.count({
+        where: { status: { in: ['PENDING', 'UNDER_REVIEW'] } },
+      }),
     ]);
 
     const body: AdminSummary = {
-      counts: { students, landlords, listings, pending, openReports, newSupport },
+      counts: {
+        students,
+        landlords,
+        listings,
+        pending,
+        openReports,
+        newSupport,
+        openVerifications,
+      },
       pending: pendingRows.map((row) => ({
         id: row.id,
         title: row.title,

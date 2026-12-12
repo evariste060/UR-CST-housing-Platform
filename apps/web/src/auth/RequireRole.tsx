@@ -48,6 +48,27 @@ export function RequireRole({ allow }: { allow: Role }) {
 }
 
 /** Login and registration pages send people who are already logged in to their home page. */
+/** Any signed-in account, whatever its role. */
+export function RequireLogin() {
+  const { user, isPending } = useAuth();
+  if (isPending) return <CheckingAccount />;
+  if (user) return <Outlet />;
+  return (
+    <main className="page" id="main">
+      <div className="state narrow">
+        <span className="state-ic">
+          <Icon name="lock" />
+        </span>
+        <h1 className="state-title">{t('Log in to open this page')}</h1>
+        <p>{t('This page shows your own account information.')}</p>
+        <Link className={buttonClass()} to="/login">
+          {t('Go to login')}
+        </Link>
+      </div>
+    </main>
+  );
+}
+
 export function GuestOnly() {
   const { user, isPending } = useAuth();
   const { pathname, state } = useLocation() as {

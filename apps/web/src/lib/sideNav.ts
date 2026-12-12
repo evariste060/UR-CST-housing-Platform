@@ -16,9 +16,9 @@ export const SIDE_ITEM =
   'text-white/90 transition-colors duration-150 hover:bg-white/10 hover:text-white motion-reduce:transition-none aria-[current=page]:bg-blue aria-[current=page]:bg-linear-to-r aria-[current=page]:from-side-active-from aria-[current=page]:to-side-active-to aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:shadow-none';
 
 /** At tablet width and below, the student and administrator sidebars become a toolbar. */
-export const SIDE_TOOLBAR = `side-toolbar flex flex-col ${SIDE_SURFACE} max-tablet:fixed max-tablet:inset-x-0 max-tablet:top-auto max-tablet:bottom-0 max-tablet:z-[43] max-tablet:h-auto max-tablet:flex-row`;
+export const SIDE_TOOLBAR = `side-toolbar flex flex-col ${SIDE_SURFACE} max-tablet:fixed max-tablet:inset-x-0 max-tablet:top-auto max-tablet:bottom-0 max-tablet:z-[43] max-tablet:h-auto max-tablet:flex-row max-tablet:overflow-x-auto`;
 
-export const SIDE_LINK = `group ${SIDE_ITEM} max-tablet:relative max-tablet:flex-1 max-tablet:justify-center`;
+export const SIDE_LINK = `group ${SIDE_ITEM} max-tablet:relative max-tablet:flex-[1_0_3rem] max-tablet:justify-center`;
 
 export const SIDE_LABEL = 'max-tablet:sr-only';
 

@@ -13,7 +13,7 @@ Help UR-CST students find suitable, available accommodation near campus easily, 
 Guests (not logged in) can search, view, save and compare. Saved and compare lists for guests live in localStorage and are merged into the account at login. Sending an in-app message needs a student account. Administrator accounts are never created through public registration (seed or CLI only).
 
 ## Out of scope for the MVP
-Rent payment, booking confirmation, rental contracts, nationwide listings, real translations (Kinyarwanda and French are shown as "Planned"), housing alerts (shown as a planned enhancement).
+Rent payment, rental contracts and nationwide listings. Viewings and applications never reserve a room, take payment or make a contract, and the app says so wherever they are offered. Push notifications (in-app and email only).
 
 ## Screens (match `reference/prototype.html`)
 **Public & auth:** 1 Landing · 2 Login · 3 Registration (role step, then form) · 4 Forgot / reset password. Login and the registration form also offer "Continue with Google" for students and landlords (not administrators); a new Google user chooses student or landlord, and landlords add a phone, before the account is created.
@@ -56,3 +56,15 @@ Listing review tabs (Pending, Changes requested, Approved, Rejected, Removed). D
 
 ## Seed data
 Use the same demonstration data as the prototype, with each listing placed in a real village in its neighbourhood (so some distances differ from the prototype): 3 demo landlords, 13 properties (11 approved, 2 pending), 11 users, 4 inquiries, 3 reports, notifications and activity. All people and phone numbers are fictional (`+250 700 000 1xx`). Demo logins: `student@demo.ur`, `landlord@demo.ur`, `admin@demo.ur`, password `demo1234`. The exact values are in the `PROPERTIES_SEED`, `USERS_SEED`, etc. constants inside `reference/prototype.html`.
+
+## Advanced features (added December 2026)
+- **Map:** Search has Grid, List and Map views. The map shows a price marker for each listing with a landlord pin (listings without one stay in the list beside it), a preview card and every search filter, including the new Furnished filter. Distance is from UR-CST.
+- **Viewings:** students book a 30-minute visit from the landlord's free times (or any half hour 08:00–17:30). Landlords confirm, decline, suggest another time and record whether the student came, in a list or a week calendar. Reminders the day before.
+- **Applications:** separate from viewings. Statuses Submitted, Under review, Information requested, Accepted, Rejected, Withdrawn, Moved in (both sides confirm). Accepting never marks the room occupied.
+- **Roommates:** a profile, matches with a compatibility score and its reasons (no sensitive attributes), requests, connections, messages only after both accept, report and pause.
+- **Notifications:** categories with in-app and email switches, the bell and page as before, search alerts from Recently viewed & search history.
+- **Identity checks:** landlords send ID documents; an admin approves, rejects, asks for more or suspends. Approved landlords show "Identity checked by admin", never "verified".
+- **Reports:** more reasons, evidence, My reports for the reporter, admin investigation with internal notes, hide/restore listing and suspend landlord.
+- **Reviews:** 1–5 stars plus categories from students with an accepted application ("Verified tenant") or a completed viewing ("Visited the property"). Edit and delete your own; report; admin moderation.
+- **Dashboards:** admin Analytics, Audit log, Applications & viewings, Identity checks and Reviews pages; landlord Performance page.
+

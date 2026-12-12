@@ -28,6 +28,9 @@ import { useReader } from '../reader/useReader';
 import { useCompare } from '../student/CompareProvider';
 import { useSaved } from '../student/SavedProvider';
 import { t, tNode } from '../i18n';
+import { LandlordCheckedNote } from './LandlordChecked';
+import { StudentPropertyActions } from './PropertyActions';
+import { ReviewsSection } from './ReviewsSection';
 
 const LONG_DESCRIPTION = 180;
 
@@ -38,6 +41,7 @@ const SECTIONS: OnThisPageItem[] = [
   { id: 'sec-about', label: 'About', icon: 'doc' },
   { id: 'sec-loc', label: 'Location', icon: 'pin' },
   { id: 'sec-landlord', label: 'Landlord', icon: 'user' },
+  { id: 'sec-reviews', label: 'Reviews', icon: 'star' },
 ];
 
 function Facility({
@@ -306,6 +310,7 @@ function PricePanel({
             <Icon name="message" />
             {occupied ? t('Ask about future availability') : t('Contact landlord')}
           </Link>
+          <StudentPropertyActions property={property} />
           <div className="row price-row">
             <button
               type="button"
@@ -350,6 +355,7 @@ function LandlordPanel({ property }: { property: PropertyDetail }) {
         <span className="avatar">{initials(landlord.name)}</span>
         <b>{tNode(landlord.name)}</b>
       </div>
+      {property.landlordChecked && <LandlordCheckedNote />}
       {reviewStatus === 'APPROVED' && (
         <div className="stack-sm landlord-methods">
           {methods
@@ -422,6 +428,7 @@ export function PropertyBody({ property, actions, badgeStatus }: PropertyBodyPro
           <Facilities property={property} />
           <About description={description} />
           <Location property={property} />
+          {property.reviewStatus === 'APPROVED' && <ReviewsSection propertyId={id} title={title} />}
         </div>
         <aside className="stack sticky" aria-label={t('Price and contact')}>
           <PricePanel
