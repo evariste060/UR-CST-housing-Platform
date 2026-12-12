@@ -41,21 +41,21 @@ describe('notification preferences', () => {
         link: '/b',
       });
       await notifyUsers(tx, [student.id], {
-        type: 'APPLICATION_DECISION',
-        text: 'Application',
+        type: 'SUPPORT_REPLIED',
+        text: 'Support',
         link: '/c',
       });
     });
 
     const { body } = await agent.get('/api/notifications');
     expect(body.items.map(({ text }: { text: string }) => text).sort()).toEqual([
-      'Application',
+      'Support',
       'Viewing',
     ]);
     expect(body.unreadCount).toBe(2);
 
     await sendPendingEmails(mailer);
-    expect(notificationEmails.map(({ text }) => text)).toEqual(['Application']);
+    expect(notificationEmails.map(({ text }) => text)).toEqual(['Support']);
   });
 
   it('refuses categories the role never gets', async () => {

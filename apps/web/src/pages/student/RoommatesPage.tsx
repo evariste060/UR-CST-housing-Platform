@@ -339,7 +339,7 @@ function ScoreParts({ match }: { match: RoommateMatch }) {
   const words = { good: 'Good match', partial: 'Partly matches', none: 'Different' } as const;
   const icons = { good: 'check', partial: 'dash', none: 'x' } as const;
   return (
-    <ul className="m-0 grid list-none gap-1 p-0 text-sm sm:grid-cols-2">
+    <ul className="m-0 grid list-none gap-1 p-0 text-sm phone:grid-cols-2">
       {match.compatibility.parts.map((part) => (
         <li key={part.key} className="flex items-center gap-1.5">
           <Icon name={icons[part.level]} />

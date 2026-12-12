@@ -273,11 +273,7 @@ function MyReviewControls({
       <Button icon="star" onClick={() => setEditing(true)}>
         {t('Write a review')}
       </Button>
-      <p className="t-support m-0">
-        {eligibility.basis === 'TENANT'
-          ? t('Your review will show "Verified tenant".')
-          : t('Your review will show "Visited the property".')}
-      </p>
+      <p className="t-support m-0">{t('Your review will show "Visited the property".')}</p>
       {editing && (
         <ReviewForm propertyId={propertyId} title={title} onClose={() => setEditing(false)} />
       )}
@@ -332,7 +328,7 @@ export function ReviewsSection({ propertyId, title }: { propertyId: string; titl
             {t('No reviews yet. Students who rented or visited this place can review it.')}
           </p>
         ) : (
-          <div className="grid gap-5 md:grid-cols-[minmax(0,14rem)_1fr]">
+          <div className="grid gap-5 tablet:grid-cols-[minmax(0,14rem)_1fr]">
             <div className="flex flex-col gap-1">
               <span className="num text-[2.25rem] leading-none font-semibold">
                 {summary.average?.toFixed(1)}
@@ -342,7 +338,7 @@ export function ReviewsSection({ propertyId, title }: { propertyId: string; titl
             </div>
             <Distribution distribution={summary.distribution} count={summary.count} />
             {categories.length > 0 && (
-              <dl className="m-0 grid gap-x-6 gap-y-1 sm:grid-cols-2 md:col-span-2">
+              <dl className="m-0 grid gap-x-6 gap-y-1 phone:grid-cols-2 tablet:col-span-2">
                 {categories.map(([key, value]) => (
                   <div key={key} className="flex justify-between gap-2 border-b border-line py-1.5">
                     <dt>{tNode(REVIEW_CATEGORY_LABELS[key])}</dt>
@@ -395,7 +391,7 @@ export function ReviewsSection({ propertyId, title }: { propertyId: string; titl
       </h2>
       <p className="t-support">
         {t(
-          'Reviews come from students with an accepted application ("Verified tenant") or a completed viewing ("Visited the property").',
+          'Reviews come from students who went to a viewing the landlord marked as completed ("Visited the property").',
         )}
       </p>
       <div className="flex flex-col gap-4">

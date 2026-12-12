@@ -284,7 +284,7 @@ function ReportDetails({ reportId, onClose }: { reportId: string; onClose: () =>
           </Badge>
         )}
       </div>
-      <dl className="m-0 mt-3 grid gap-3 sm:grid-cols-2">
+      <dl className="m-0 mt-3 grid gap-3 phone:grid-cols-2">
         <Fact label="Reason">{tNode(REPORT_REASON_LABELS[report.reason])}</Fact>
         <Fact label="Reported by">{tNode(report.reporter)}</Fact>
         <Fact label="Date">{tNode(formatDate(report.createdAt))}</Fact>

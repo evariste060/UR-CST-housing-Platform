@@ -116,9 +116,7 @@ export function MyReviewsPage() {
         <EmptyState
           icon="star"
           title={t('No reviews yet')}
-          text={t(
-            'After a completed viewing or an accepted application, you can review the place from its listing.',
-          )}
+          text={t('After a completed viewing, you can review the place from its listing.')}
           actions={
             <Link className={buttonClass()} to="/student/viewings?scope=past">
               {t('See past viewings')}

@@ -12,6 +12,8 @@ interface ReviewStepProps {
   values: ListingDraft;
   photos: WizardPhoto[];
   isEdit: boolean;
+  /** Already approved: the changes go live as soon as they are published. */
+  published?: boolean;
   onEdit: (step: number) => void;
 }
 
@@ -66,7 +68,7 @@ function Facts({ items }: { items: [string, ReactNode][] }) {
   );
 }
 
-export function ReviewStep({ values, photos, isEdit, onEdit }: ReviewStepProps) {
+export function ReviewStep({ values, photos, isEdit, published = false, onEdit }: ReviewStepProps) {
   const { data: path = [] } = useAreaPath(values.areaCode);
   const place = path.at(-1)?.level === 'VILLAGE' ? placeLine(path) : '-';
 
@@ -132,15 +134,26 @@ export function ReviewStep({ values, photos, isEdit, onEdit }: ReviewStepProps) 
           ))}
         </div>
       </Section>
-      <div className="notice">
-        <Icon name="info" />
-        <span>
-          {t(
-            'After you submit, an administrator checks the listing. Students can see it only after it is approved.',
-          )}
-          {isEdit && t(' Edited listings are checked again.')}
-        </span>
-      </div>
+      {published ? (
+        <div className="notice">
+          <Icon name="info" />
+          <span>
+            {t(
+              'This listing is already approved. When you publish, students see your changes straight away.',
+            )}
+          </span>
+        </div>
+      ) : (
+        <div className="notice">
+          <Icon name="info" />
+          <span>
+            {t(
+              'After you submit, an administrator checks the listing. Students can see it only after it is approved.',
+            )}
+            {isEdit && t(' Edited listings are checked again.')}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

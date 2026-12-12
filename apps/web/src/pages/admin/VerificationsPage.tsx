@@ -118,7 +118,7 @@ function VerificationRow({ item, open }: { item: AdminVerificationItem; open: bo
         </span>
         <VerificationStatusBadge status={item.status} />
       </div>
-      <dl className="m-0 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="m-0 grid gap-3 phone:grid-cols-2 desktop:grid-cols-4">
         <Fact label="Legal name">{item.legalName}</Fact>
         <Fact label={ID_TYPE_LABELS[item.idType]}>{item.idNumber}</Fact>
         <Fact label="Connection to property">{tNode(PROPERTY_ROLE_LABELS[item.propertyRole])}</Fact>

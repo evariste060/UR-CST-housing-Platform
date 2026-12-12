@@ -45,12 +45,11 @@ export interface HousingAnalytics {
   };
   listingsByStatus: CountRow[];
   listingsByArea: CountRow[];
-  applicationsByStatus: CountRow[];
   viewingsByStatus: CountRow[];
   reportsByReason: CountRow[];
   verificationsByStatus: CountRow[];
-  /** New accounts, applications and viewings in each of the last 6 months. */
-  monthly: { month: string; students: number; applications: number; viewings: number }[];
+  /** New accounts, messages to landlords and viewings in each of the last 6 months. */
+  monthly: { month: string; students: number; inquiries: number; viewings: number }[];
 }
 
 export interface LandlordPropertyStats {
@@ -60,7 +59,6 @@ export interface LandlordPropertyStats {
   saves: number;
   inquiries: number;
   viewings: number;
-  applications: number;
   averageRating: number | null;
   reviews: number;
 }
@@ -72,8 +70,6 @@ export interface LandlordAnalytics {
     inquiries: number;
     viewings: number;
     upcomingViewings: number;
-    applications: number;
-    openApplications: number;
     averageRating: number | null;
   };
   properties: LandlordPropertyStats[];

@@ -60,6 +60,19 @@ p {
 .ic {
   @apply text-(--blue) high-contrast:text-inherit;
 }
+/* Each icon's own colour (data-tone, set in Icon.tsx). Same weight as .ic, so the rule below wins. */
+.ic:where([data-tone='green']) {
+  @apply text-(--green-text) high-contrast:text-inherit;
+}
+.ic:where([data-tone='amber']) {
+  @apply text-(--amber-text) high-contrast:text-inherit;
+}
+.ic:where([data-tone='red']) {
+  @apply text-(--red-text) high-contrast:text-inherit;
+}
+.ic:where([data-tone='slate']) {
+  @apply text-(--muted) high-contrast:text-inherit;
+}
 :where(
     [class~='text-white'],
     [class~='text-white/90'],
@@ -95,12 +108,44 @@ p {
   @apply [fill:currentColor];
 }
 /*
- * The light blue fill inside two-tone icons. It blends with what is behind it, so it stays
- * visible on white and on light blue tiles, and only darkens solid blue or dark buttons a
- * little instead of filling white icons. Off in high contrast, where only the lines show.
+ * The soft fill inside two-tone icons: a light version of the icon's own colour, so a green icon
+ * has a green fill and a white icon on a solid button a faint white one. Off in high contrast,
+ * where only the lines show.
  */
 .ic .t {
-  @apply [fill:var(--icon-fill)] [stroke:none] [mix-blend-mode:multiply] dark:[mix-blend-mode:screen] high-contrast:[fill-opacity:0];
+  @apply [fill:currentColor] [fill-opacity:0.18] [stroke:none] high-contrast:[fill-opacity:0];
+}
+/*
+ * Icon tiles (a small square holding one icon) take the icon's colour as a soft background, like
+ * the dashboard stat cards. Blue icons keep the blue tile.
+ */
+:is(.bg-blue-50.place-items-center, .facility .fi, .state .state-ic):has(> .ic[data-tone='green']) {
+  @apply bg-(--green-50);
+}
+:is(.bg-blue-50.place-items-center, .facility .fi, .state .state-ic):has(> .ic[data-tone='amber']) {
+  @apply bg-(--amber-50);
+}
+:is(.bg-blue-50.place-items-center, .facility .fi, .state .state-ic):has(> .ic[data-tone='red']) {
+  @apply bg-(--red-50);
+}
+:is(.bg-blue-50.place-items-center, .facility .fi, .state .state-ic):has(> .ic[data-tone='slate']) {
+  @apply bg-(--slate-100);
+}
+:is(.bg-blue-50.place-items-center, .facility .fi, .state .state-ic)
+  > .ic:where([data-tone='green']) {
+  @apply text-(--green-text) high-contrast:text-inherit;
+}
+:is(.bg-blue-50.place-items-center, .facility .fi, .state .state-ic)
+  > .ic:where([data-tone='amber']) {
+  @apply text-(--amber-text) high-contrast:text-inherit;
+}
+:is(.bg-blue-50.place-items-center, .facility .fi, .state .state-ic)
+  > .ic:where([data-tone='red']) {
+  @apply text-(--red-text) high-contrast:text-inherit;
+}
+:is(.bg-blue-50.place-items-center, .facility .fi, .state .state-ic)
+  > .ic:where([data-tone='slate']) {
+  @apply text-(--ink) high-contrast:text-inherit;
 }
 
 /* Type scale */

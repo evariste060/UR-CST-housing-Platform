@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { formatNumber } from '../lib/format';
-import { SIDE_GRADIENT } from '../lib/sideNav';
 import { Icon, type IconName } from './Icon';
 import { tNode } from '../i18n';
 
@@ -48,37 +47,54 @@ export function DashCard({
     </section>
   );
 }
-/** A number that opens the matching list. It uses the sidebar's blue, so the dashboard reads as one. */
+export type StatTone = 'blue' | 'green' | 'amber' | 'red' | 'slate';
+
+/** The icon tile's colours. The icon takes the tile's colour, so each tile is one hue. */
+const TONES: Record<StatTone, string> = {
+  blue: 'bg-blue-50 text-blue-700',
+  green: 'bg-green-50 text-green-text',
+  amber: 'bg-amber-50 text-amber-text',
+  red: 'bg-red-50 text-red-text',
+  slate: 'bg-slate-100 text-ink',
+};
+
+/** A number that opens the matching list: a white card with a coloured icon that hints at its meaning. */
 export function StatCard({
   to,
   label,
   value,
   hint,
   icon,
+  tone = 'blue',
 }: {
   to: string;
   label: string;
   value: number;
   hint: string;
   icon: IconName;
+  tone?: StatTone;
 }) {
   return (
     <Link
-      className={`flex flex-col gap-3 rounded-lg border border-transparent p-5 text-white no-underline shadow-soft transition-[box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${SIDE_GRADIENT}`}
+      className="group flex flex-col gap-3 rounded-lg border border-line bg-card p-5 text-ink no-underline shadow-soft transition-[border-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:border-blue hover:shadow-raised motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       to={to}
     >
       <span className="flex items-start justify-between gap-3">
-        <span className="font-semibold">{tNode(label)}</span>
-        <span className="grid size-11 flex-none place-items-center rounded-md bg-white/15 [&>.ic]:size-[22px]">
+        <span className="font-semibold text-muted">{tNode(label)}</span>
+        <span
+          className={`grid size-11 flex-none place-items-center rounded-md ${TONES[tone]} [&_.ic]:size-[22px] [&_.ic]:text-inherit`}
+        >
           <Icon name={icon} />
         </span>
       </span>
       <span className="num text-[1.875rem] leading-none font-semibold tracking-tight">
         {formatNumber(value)}
       </span>
-      <span className="flex items-center justify-between gap-2 text-sm">
+      <span className="flex items-center justify-between gap-2 border-t border-line pt-3 text-sm text-muted">
         {tNode(hint)}
-        <Icon name="arrowR" />
+        <span className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none [&_.ic]:text-blue-700">
+          <Icon name="arrowR" />
+        </span>
       </span>
     </Link>
   );

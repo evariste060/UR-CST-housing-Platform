@@ -307,7 +307,7 @@ export function LandlordVerificationPage() {
             )}
           {current && (
             <>
-              <dl className="m-0 grid gap-2 sm:grid-cols-2">
+              <dl className="m-0 grid gap-2 phone:grid-cols-2">
                 <div>
                   <dt className="t-support">{t('Name')}</dt>
                   <dd className="m-0 font-semibold">{current.legalName}</dd>

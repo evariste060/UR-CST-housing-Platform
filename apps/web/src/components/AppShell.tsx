@@ -29,7 +29,7 @@ const ADMIN_ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: '/admin/reports', label: 'Reports', icon: 'flag' },
   { to: '/admin/verifications', label: 'Identity checks', icon: 'shieldcheck' },
   { to: '/admin/reviews', label: 'Reviews', icon: 'star' },
-  { to: '/admin/activity', label: 'Applications & viewings', icon: 'clock' },
+  { to: '/admin/activity', label: 'Viewings', icon: 'clock' },
   { to: '/admin/analytics', label: 'Analytics', icon: 'layers' },
   { to: '/admin/audit-log', label: 'Audit log', icon: 'doc' },
   { to: '/admin/support', label: 'Support', icon: 'help' },

@@ -129,8 +129,6 @@ model User {
   studentViewings         ViewingAppointment[]     @relation("StudentViewings")
   landlordViewings        ViewingAppointment[]     @relation("LandlordViewings")
   viewingEvents           ViewingEvent[]
-  applications            HousingApplication[]
-  applicationEvents       ApplicationEvent[]
   reviews                 PropertyReview[]
   reviewEvents            ReviewEvent[]
   roommateProfile         RoommateProfile?
@@ -229,7 +227,6 @@ model Property {
   inquiries    Inquiry[]
   reports      Report[]
   viewings     ViewingAppointment[]
-  applications HousingApplication[]
   reviews      PropertyReview[]
 
   @@index([reviewStatus, availability])
@@ -602,60 +599,9 @@ model ViewingEvent {
   @@index([appointmentId, createdAt])
 }
 
-// ----- Housing applications -----
-
-enum ApplicationStatus {
-  SUBMITTED
-  UNDER_REVIEW
-  INFO_REQUESTED
-  ACCEPTED
-  REJECTED
-  WITHDRAWN
-  MOVED_IN
-}
-
-/// A student's request to rent a room. Separate from viewings and inquiries. No contract or payment.
-model HousingApplication {
-  id                  String             @id @default(cuid())
-  propertyId          String
-  property            Property           @relation(fields: [propertyId], references: [id])
-  studentId           String
-  student             User               @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  status              ApplicationStatus  @default(SUBMITTED)
-  message             String
-  moveInDate          DateTime?          @db.Date
-  stayMonths          Int?
-  /// What the student allowed the landlord to see.
-  sharePhone          Boolean            @default(false)
-  shareEmail          Boolean            @default(false)
-  landlordNote        String?
-  studentConfirmedAt  DateTime?
-  landlordConfirmedAt DateTime?
-  /// "studentId:propertyId" while the application is open, so there is one at a time per room.
-  activeKey           String?            @unique
-  createdAt           DateTime           @default(now())
-  updatedAt           DateTime           @updatedAt
-  events              ApplicationEvent[]
-
-  @@index([studentId, updatedAt])
-  @@index([propertyId, status])
-}
-
-model ApplicationEvent {
-  id            String             @id @default(cuid())
-  applicationId String
-  application   HousingApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  actorId       String?
-  actor         User?              @relation(fields: [actorId], references: [id], onDelete: SetNull)
-  status        ApplicationStatus
-  note          String?
-  createdAt     DateTime           @default(now())
-
-  @@index([applicationId, createdAt])
-}
-
 // ----- Reviews and ratings -----
 
+/// TENANT came from housing applications, which were removed; it is kept so older reviews still show it.
 enum ReviewBasis {
   TENANT
   VISITOR

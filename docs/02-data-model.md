@@ -341,7 +341,7 @@ model PasswordReset {
 - Enums are written on several lines because Prisma rejects one-line enums. This is a formatting change only.
 - `Area` holds the City of Kigali's official places (NISR codes, 2012 census mapping, CC BY 4.0), loaded by the seed from `apps/api/prisma/data/kigali-areas.json`. A code's length gives its level: 1 province, 2 district, 4 sector, 6 cell, 8 village. Places are reference data: nobody edits or removes them in the app.
 - A submitted listing points at its village and, for the area filter, its sector (the first 4 digits of the village code). `latitude` and `longitude` are the landlord's pin, and `distanceKm` is worked out from it on submit (straight line to the CST gate, one decimal).
-- Wizard answers live in `Property.draft`. A new draft has an empty `type`, `villageCode` and `distanceKm`, so it can never appear to students. Submit validates the answers, copies them to the columns and sets PENDING, which is why editing an approved listing changes nothing until then.
+- Wizard answers live in `Property.draft`. A new draft has an empty `type`, `villageCode` and `distanceKm`, so it can never appear to students. Submit validates the answers and copies them to the columns, which is why editing an approved listing changes nothing until then. It sets PENDING, except on an approved listing, which stays APPROVED.
 - Photo changes wait for submit too. `pendingAdd` photos are hidden from students, `pendingRemove` photos are deleted on submit, and order and cover are kept in `draft.photos`.
 - "Deleted" by a landlord = `deletedAt` set (soft delete, so Undo works and reports keep their history).
 - The compare list is client-only state (max 4), not stored in the database.
@@ -350,8 +350,8 @@ model PasswordReset {
 - **Advanced features (migration `20261212090000_advanced_features`).** The full models are in `apps/api/prisma/schema.prisma`, which stays the source of truth; they are summarised here rather than copied.
   - `Property` gains `furnished Boolean?`, `hiddenAt` and `hiddenReason` (admin hide while a report is checked, separate from `reviewStatus` and `availability`).
   - `ViewingAppointment` + `ViewingEvent` (history) + `ViewingSlot` (landlord free times). `activeKey` (student + listing while PENDING, RESCHEDULE_REQUESTED or CONFIRMED) and `confirmedKey` (listing + start time while CONFIRMED) are nullable unique columns, so the database itself refuses duplicates and clashes.
-  - `HousingApplication` + `ApplicationEvent`. `activeKey` stops a second active application. `studentConfirmedAt` and `landlordConfirmedAt` lead to MOVED_IN.
-  - `PropertyReview` + `ReviewEvent` (rating, 7 optional category ratings, `basis` TENANT or VISITOR, status PUBLISHED, HIDDEN, REMOVED or DELETED), unique per student and listing. `ContentReport` covers reviews and roommate profiles.
+  - `HousingApplication` + `ApplicationEvent` were removed by migration `20261212150000_remove_housing_applications` (students contact the landlord directly). The migration also deletes application notifications and the APPLICATIONS notification setting.
+  - `PropertyReview` + `ReviewEvent` (rating, 7 optional category ratings, `basis` VISITOR, or TENANT on reviews written while applications existed, status PUBLISHED, HIDDEN, REMOVED or DELETED), unique per student and listing. `ContentReport` covers reviews and roommate profiles.
   - `RoommateProfile` (budget, move-in, sector, room sharing and lifestyle choices; no sensitive attributes), `RoommateRequest` (`pairKey` unique per pair while active) and `RoommateMessage`.
   - `NotificationPreference` (user + category, `inApp`, `email`). `Notification` gains `category` and `dedupeKey` (unique per user). `RecentSearch` gains `alert`.
   - `LandlordVerification` + `VerificationDocument` + `VerificationEvent`. The ID number is shown to the landlord masked (last 4 digits) and in full only to admins. Documents live in private storage (`apps/api/private`, git-ignored).

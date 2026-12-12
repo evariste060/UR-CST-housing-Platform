@@ -11,7 +11,6 @@ export * from './support';
 export * from './time';
 export * from './reports';
 export * from './viewings';
-export * from './applications';
 export * from './verification';
 export * from './reviews';
 export * from './roommates';

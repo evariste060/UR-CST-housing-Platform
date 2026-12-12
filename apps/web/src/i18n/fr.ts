@@ -1925,8 +1925,8 @@ export const fr: Dictionary = {
   'Back to account type': 'Retour au type de compte',
   'Your browser blocked the Google window. Allow pop-ups for this site and try again.':
     'Votre navigateur a bloqué la fenêtre Google. Autorisez les fenêtres pop-up pour ce site et réessayez.',
-  'This is how students see your listing. Changes you have not submitted are shown here too.':
-    'Voici comment les étudiants voient votre annonce. Les modifications non envoyées apparaissent aussi ici.',
+  'This is how students see your listing. Changes you have not published are shown here too.':
+    'Voici comment les étudiants voient votre annonce. Les modifications non publiées apparaissent aussi ici.',
   'An administrator is checking this listing. Students will see it once it is approved.':
     'Un administrateur vérifie cette annonce. Les étudiants la verront une fois approuvée.',
   'Students cannot see this listing until the requested changes are approved.':
@@ -2560,4 +2560,46 @@ export const fr: Dictionary = {
   'Review applications': 'Examiner les candidatures',
   Unfurnished: 'Non meublé',
   'Prefer not to say': 'Je préfère ne pas le dire',
+  Listing: 'Annonce',
+  'Listing report': "Signalement d'annonce",
+  'Review or profile report': "Signalement d'avis ou de profil",
+  'Support message': "Message d'assistance",
+  Application: 'Candidature',
+  Viewing: 'Visite',
+  'to book a viewing of this room.': 'pour réserver une visite de cette chambre.',
+  'Viewings open again when the landlord marks the room available.':
+    'Les visites rouvrent quand le propriétaire indique que la chambre est disponible.',
+  'Reviews come from students who went to a viewing the landlord marked as completed ("Visited the property").':
+    "Les avis viennent d'étudiants qui ont fait une visite que le propriétaire a marquée comme effectuée (« A visité le logement »).",
+  'Watch how viewings move. Landlords and students make the decisions.':
+    "Suivez l'évolution des visites. Les propriétaires et les étudiants prennent les décisions.",
+  'New students, messages to landlords and viewings each month':
+    'Nouveaux étudiants, messages aux propriétaires et visites chaque mois',
+  'After a completed viewing, you can review the place from its listing.':
+    "Après une visite effectuée, vous pouvez donner votre avis depuis l'annonce.",
+  'Hide history': "Masquer l'historique",
+  'Show history': "Afficher l'historique",
+  'Select a visit to open it in the list.': "Sélectionnez une visite pour l'ouvrir dans la liste.",
+  'Add times you are free': 'Ajoutez vos disponibilités',
+  'Pick a day': 'Choisissez un jour',
+  'Pick the times': 'Choisissez les heures',
+  'Pick a day first.': "Choisissez d'abord un jour.",
+  'Your free times': 'Vos disponibilités',
+  'Remove a time if you can no longer make it.':
+    "Retirez une heure si vous n'êtes plus disponible.",
+  'New requests and new times': 'Nouvelles demandes et nouvelles heures',
+  Upcoming: 'À venir',
+  'Visits coming up': 'Visites à venir',
+  Past: 'Passées',
+  'Finished, cancelled or declined': 'Terminées, annulées ou refusées',
+  'Free times set': 'Disponibilités définies',
+  'Times students can pick': 'Heures que les étudiants peuvent choisir',
+  'Publish your changes?': 'Publier vos modifications ?',
+  'Students will see the changes straight away. Your listing stays approved by admin.':
+    "Les étudiants verront les modifications tout de suite. Votre annonce reste approuvée par l'administrateur.",
+  'Publish changes': 'Publier les modifications',
+  'This listing is already approved. When you publish, students see your changes straight away.':
+    'Cette annonce est déjà approuvée. Quand vous publiez, les étudiants voient vos modifications tout de suite.',
+  'Your changes are published. Students can see them now.':
+    'Vos modifications sont publiées. Les étudiants peuvent les voir maintenant.',
 };

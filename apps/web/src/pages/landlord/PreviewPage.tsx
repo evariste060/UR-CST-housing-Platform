@@ -19,7 +19,7 @@ import { t, tNode } from '../../i18n';
 /** What the preview banner says, by the listing's real status. */
 const PREVIEW_NOTE: Partial<Record<ListingForm['reviewStatus'], string>> = {
   APPROVED:
-    'This is how students see your listing. Changes you have not submitted are shown here too.',
+    'This is how students see your listing. Changes you have not published are shown here too.',
   PENDING: 'An administrator is checking this listing. Students will see it once it is approved.',
   CHANGES_REQUESTED: 'Students cannot see this listing until the requested changes are approved.',
   REJECTED: 'Students cannot see this listing.',
@@ -131,7 +131,10 @@ export function PreviewPage() {
               id={id}
               values={form.values}
               photoCount={form.photos.length}
-              label={t('Submit for review')}
+              label={
+                form.reviewStatus === 'APPROVED' ? t('Publish changes') : t('Submit for review')
+              }
+              published={form.reviewStatus === 'APPROVED'}
             />
           </>
         }

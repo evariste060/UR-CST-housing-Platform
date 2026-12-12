@@ -31,9 +31,6 @@ export type NotificationType =
   | 'VIEWING_CANCELLED'
   | 'VIEWING_REMINDER'
   | 'VIEWING_UPDATED'
-  | 'APPLICATION_RECEIVED'
-  | 'APPLICATION_UPDATED'
-  | 'APPLICATION_DECISION'
   | 'ROOMMATE_REQUEST'
   | 'ROOMMATE_ACCEPTED'
   | 'ROOMMATE_MESSAGE'
@@ -45,7 +42,6 @@ export type NotificationType =
 export const NOTIFICATION_CATEGORIES = [
   'MESSAGES',
   'VIEWINGS',
-  'APPLICATIONS',
   'ROOMMATES',
   'SAVED',
   'LISTINGS',
@@ -84,9 +80,6 @@ export const NOTIFICATION_CATEGORY_OF: Record<NotificationType, NotificationCate
   VIEWING_CANCELLED: 'VIEWINGS',
   VIEWING_REMINDER: 'VIEWINGS',
   VIEWING_UPDATED: 'VIEWINGS',
-  APPLICATION_RECEIVED: 'APPLICATIONS',
-  APPLICATION_UPDATED: 'APPLICATIONS',
-  APPLICATION_DECISION: 'APPLICATIONS',
   ROOMMATE_REQUEST: 'ROOMMATES',
   ROOMMATE_ACCEPTED: 'ROOMMATES',
   ROOMMATE_MESSAGE: 'ROOMMATES',
@@ -102,7 +95,6 @@ export function categoryOf(type: string): NotificationCategory {
 export const NOTIFICATION_CATEGORY_LABELS: Record<NotificationCategory, string> = {
   MESSAGES: 'Messages about listings',
   VIEWINGS: 'House viewings',
-  APPLICATIONS: 'Housing applications',
   ROOMMATES: 'Roommate requests and messages',
   SAVED: 'Saved properties and search alerts',
   LISTINGS: 'Listing review decisions',
@@ -118,16 +110,8 @@ export const ROLE_NOTIFICATION_CATEGORIES: Record<
   'STUDENT' | 'LANDLORD' | 'ADMIN',
   NotificationCategory[]
 > = {
-  STUDENT: ['VIEWINGS', 'APPLICATIONS', 'ROOMMATES', 'SAVED', 'MESSAGES', 'REPORTS', 'SUPPORT'],
-  LANDLORD: [
-    'VIEWINGS',
-    'APPLICATIONS',
-    'MESSAGES',
-    'LISTINGS',
-    'VERIFICATION',
-    'REVIEWS',
-    'SUPPORT',
-  ],
+  STUDENT: ['VIEWINGS', 'ROOMMATES', 'SAVED', 'MESSAGES', 'REPORTS', 'SUPPORT'],
+  LANDLORD: ['VIEWINGS', 'MESSAGES', 'LISTINGS', 'VERIFICATION', 'REVIEWS', 'SUPPORT'],
   ADMIN: ['LISTINGS', 'VERIFICATION', 'REPORTS', 'SUPPORT'],
 };
 

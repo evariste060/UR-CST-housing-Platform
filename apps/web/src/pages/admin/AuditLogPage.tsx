@@ -10,6 +10,21 @@ import { formatSlot, ListSkeleton, PageHeader } from '../../components/Workflow'
 import { api } from '../../lib/api';
 import { t, tNode } from '../../i18n';
 
+/** Plain names for the database's record types. */
+const TARGET_LABELS: Record<string, string> = {
+  Property: 'Listing',
+  Report: 'Listing report',
+  ContentReport: 'Review or profile report',
+  SupportMessage: 'Support message',
+  User: 'Account',
+  LandlordVerification: 'Identity check',
+  HousingApplication: 'Application',
+  PropertyReview: 'Review',
+  RoommateProfile: 'Roommate profile',
+  ViewingAppointment: 'Viewing',
+};
+const targetLabel = (value: string) => TARGET_LABELS[value] ?? value;
+
 export function AdminAuditLogPage() {
   const [target, setTarget] = useState('all');
   const [typed, setTyped] = useState('');
@@ -53,7 +68,7 @@ export function AdminAuditLogPage() {
             compact
             options={[
               { value: 'all', label: 'All' },
-              ...data.targets.map((value) => ({ value, label: value })),
+              ...data.targets.map((value) => ({ value, label: targetLabel(value) })),
             ]}
             onChange={(value) => {
               setTarget(value);
@@ -96,7 +111,7 @@ export function AdminAuditLogPage() {
                     <td className="p-3">
                       <code className="text-sm">{item.action}</code>
                       <br />
-                      <span className="t-support">{item.targetType}</span>
+                      <span className="t-support">{tNode(targetLabel(item.targetType))}</span>
                     </td>
                     <td className="p-3">{tNode(item.text)}</td>
                   </tr>

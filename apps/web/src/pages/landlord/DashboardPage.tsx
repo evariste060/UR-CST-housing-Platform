@@ -287,6 +287,7 @@ export function DashboardPage() {
             value={data.total}
             hint={t('Including drafts')}
             icon="building"
+            tone="blue"
           />
           <StatCard
             to="/landlord/properties?availability=available"
@@ -294,6 +295,7 @@ export function DashboardPage() {
             value={data.available}
             hint={t('Ready for students')}
             icon="bed"
+            tone="green"
           />
           <StatCard
             to="/landlord/properties?availability=occupied"
@@ -301,6 +303,7 @@ export function DashboardPage() {
             value={data.occupied}
             hint={t('Currently taken')}
             icon="door"
+            tone="slate"
           />
           <StatCard
             to="/landlord/inquiries?status=new"
@@ -308,6 +311,7 @@ export function DashboardPage() {
             value={data.newInquiries}
             hint={t('Waiting for your reply')}
             icon="mail"
+            tone="amber"
           />
         </div>
         <div className="grid grid-cols-1 items-start gap-6 min-[1280px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -347,9 +351,6 @@ export function DashboardPage() {
                 </QuickLink>
                 <QuickLink to="/landlord/viewings?scope=requests" icon="clock">
                   {t('Answer viewing requests')}
-                </QuickLink>
-                <QuickLink to="/landlord/applications?scope=action" icon="doc">
-                  {t('Review applications')}
                 </QuickLink>
                 <QuickLink to="/landlord/verification" icon="shield">
                   {t('Identity check')}

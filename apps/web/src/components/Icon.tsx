@@ -493,9 +493,62 @@ export type IconName =
   | 'wifi'
   | 'x';
 
-export function Icon({ name }: { name: IconName }) {
+export type IconTone = 'blue' | 'green' | 'amber' | 'red' | 'slate';
+
+/**
+ * Each icon's colour comes from what it means, so the app is not one shade of blue: warnings,
+ * reports, saving and deleting are red; done, safe and contact are green; time, ratings, power and
+ * alerts are amber; pure controls (close, arrows, play) are grey; everything else is blue.
+ * Buttons, badges, notices, menus and selected states still set their own colour (base.css).
+ */
+const ICON_TONES: Partial<Record<IconName, IconTone>> = {
+  alert: 'red',
+  flag: 'red',
+  heart: 'red',
+  pin: 'red',
+  stop: 'red',
+  trash: 'red',
+  check: 'green',
+  coins: 'green',
+  lock: 'green',
+  phone: 'green',
+  shield: 'green',
+  shieldcheck: 'green',
+  whatsapp: 'green',
+  bell: 'amber',
+  bolt: 'amber',
+  clock: 'amber',
+  hand: 'amber',
+  star: 'amber',
+  sun: 'amber',
+  chevD: 'slate',
+  chevL: 'slate',
+  chevR: 'slate',
+  copy: 'slate',
+  dash: 'slate',
+  expand: 'slate',
+  eye: 'slate',
+  eyeoff: 'slate',
+  logout: 'slate',
+  menu: 'slate',
+  pause: 'slate',
+  play: 'slate',
+  refresh: 'slate',
+  skipB: 'slate',
+  skipF: 'slate',
+  undo: 'slate',
+  x: 'slate',
+};
+
+export function Icon({ name, tone }: { name: IconName; tone?: IconTone }) {
   return (
-    <svg className="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <svg
+      className="ic"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      data-tone={tone ?? ICON_TONES[name] ?? 'blue'}
+    >
       {tNode(ICONS[name])}
     </svg>
   );

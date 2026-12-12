@@ -16,12 +16,10 @@ import { AdminAuditLogPage } from './pages/admin/AuditLogPage';
 import { AdminReviewsPage } from './pages/admin/ReviewsPage';
 import { AdminVerificationsPage } from './pages/admin/VerificationsPage';
 import { LandlordAnalyticsPage } from './pages/landlord/AnalyticsPage';
-import { LandlordApplicationsPage } from './pages/landlord/ApplicationsPage';
 import { LandlordReviewsPage } from './pages/landlord/ReviewsPage';
 import { LandlordVerificationPage } from './pages/landlord/VerificationPage';
 import { LandlordViewingsPage } from './pages/landlord/ViewingsPage';
 import { MyReportsPage } from './pages/MyReportsPage';
-import { StudentApplicationsPage } from './pages/student/ApplicationsPage';
 import { MyReviewsPage } from './pages/student/MyReviewsPage';
 import { RoommatesPage } from './pages/student/RoommatesPage';
 import { StudentViewingsPage } from './pages/student/ViewingsPage';
@@ -100,7 +98,6 @@ export function App() {
           <Route path="/student" element={<StudentDashboardPage />} />
           <Route path="/student/inquiries" element={<StudentInquiriesPage />} />
           <Route path="/student/viewings" element={<StudentViewingsPage />} />
-          <Route path="/student/applications" element={<StudentApplicationsPage />} />
           <Route path="/student/roommates" element={<RoommatesPage />} />
           <Route path="/student/reviews" element={<MyReviewsPage />} />
           <Route path="/account" element={<AccountPage />} />
@@ -114,7 +111,6 @@ export function App() {
           <Route path="/landlord/properties/:id/submitted" element={<SubmittedPage />} />
           <Route path="/landlord/inquiries" element={<InquiriesPage />} />
           <Route path="/landlord/viewings" element={<LandlordViewingsPage />} />
-          <Route path="/landlord/applications" element={<LandlordApplicationsPage />} />
           <Route path="/landlord/verification" element={<LandlordVerificationPage />} />
           <Route path="/landlord/reviews" element={<LandlordReviewsPage />} />
           <Route path="/landlord/analytics" element={<LandlordAnalyticsPage />} />

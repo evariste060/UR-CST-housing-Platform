@@ -1,4 +1,5 @@
 import { useId, useRef, type MouseEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useFocusTrap } from '../lib/useFocusTrap';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
@@ -40,7 +41,9 @@ export function Modal({
 
   const iconTone = { primary: '', danger: 'danger', success: 'ok' }[tone];
 
-  return (
+  // Rendered at the end of the page, so a dialog opened from inside a sticky panel or a map is
+  // never covered by the page's sticky bars or map controls.
+  return createPortal(
     // The backdrop is a mouse shortcut. Keyboard users have Esc and the Close button.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div className="overlay" onClick={closeOnBackdrop}>
@@ -68,7 +71,8 @@ export function Modal({
         <div className="mb">{children}</div>
         <div className="mf">{tNode(footer)}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -29,9 +29,9 @@ function Bars({ title, rows }: { title: string; rows: CountRow[] }) {
           {rows.map((row) => (
             <li
               key={row.key}
-              className="grid grid-cols-[minmax(0,10rem)_1fr_3rem] items-center gap-2"
+              className="grid grid-cols-[minmax(0,13rem)_1fr_3rem] items-center gap-2"
             >
-              <span className="truncate">{tNode(row.label)}</span>
+              <span className="break-words">{tNode(row.label)}</span>
               <span className="h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                 <span
                   className="block h-full rounded-full bg-blue"
@@ -73,7 +73,7 @@ export function AdminAnalyticsPage() {
       });
     return (
       <div className="flex flex-col gap-5">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 phone:grid-cols-2 desktop:grid-cols-4">
           <Tile label="Approved listings" value={formatNumber(totals.approvedListings)} />
           <Tile label="Available now" value={formatNumber(totals.availableListings)} />
           <Tile label="Students" value={formatNumber(totals.students)} />
@@ -95,11 +95,11 @@ export function AdminAnalyticsPage() {
           <h2 className="t-card">{t('Last six months')}</h2>
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">
-              {t('New students, applications and viewings each month')}
+              {t('New students, messages to landlords and viewings each month')}
             </caption>
             <thead>
               <tr className="border-b border-line">
-                {['Month', 'New students', 'Applications', 'Viewings'].map((heading) => (
+                {['Month', 'New students', 'Messages to landlords', 'Viewings'].map((heading) => (
                   <th key={heading} scope="col" className="p-2 text-sm font-semibold text-muted">
                     {tNode(heading)}
                   </th>
@@ -113,17 +113,16 @@ export function AdminAnalyticsPage() {
                     {monthName(row.month)}
                   </th>
                   <td className="num p-2">{formatNumber(row.students)}</td>
-                  <td className="num p-2">{formatNumber(row.applications)}</td>
+                  <td className="num p-2">{formatNumber(row.inquiries)}</td>
                   <td className="num p-2">{formatNumber(row.viewings)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </section>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-4 desktop:grid-cols-2">
           <Bars title="Listings by review status" rows={data.listingsByStatus} />
           <Bars title="Approved listings by area" rows={data.listingsByArea} />
-          <Bars title="Applications by status" rows={data.applicationsByStatus} />
           <Bars title="Viewings by status" rows={data.viewingsByStatus} />
           <Bars title="Reports by reason" rows={data.reportsByReason} />
           <Bars title="Landlord identity checks" rows={data.verificationsByStatus} />

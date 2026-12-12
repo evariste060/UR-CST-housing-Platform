@@ -90,6 +90,9 @@ export default function ListingsMapbox({
       const marker = new mapboxgl.Marker({ element })
         .setLngLat([listing.coords.lng, listing.coords.lat])
         .addTo(map);
+      // Mapbox marks markers as images and names them "Map marker": keep them real, named buttons.
+      element.removeAttribute('role');
+      element.setAttribute('aria-label', markerLabel(listing));
       markers.current.set(listing.id, { marker, element });
     }
     if (listings.some(({ coords }) => coords))

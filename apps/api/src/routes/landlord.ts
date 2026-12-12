@@ -484,6 +484,8 @@ export function landlordRouter(storage: Storage) {
     const coords = values.coords!;
 
     const removed = row.photos.filter(({ pendingRemove }) => pendingRemove);
+    // Edits to an approved listing go live straight away; anything else waits for an admin.
+    const published = row.reviewStatus === 'APPROVED';
 
     const updated = await prisma.$transaction(async (tx) => {
       await tx.propertyPhoto.deleteMany({ where: { propertyId: row.id, pendingRemove: true } });
@@ -496,22 +498,26 @@ export function landlordRouter(storage: Storage) {
       await tx.activityLog.create({
         data: {
           actorId: req.user!.id,
-          action: 'LISTING_SUBMITTED',
+          action: published ? 'LISTING_UPDATED' : 'LISTING_SUBMITTED',
           targetType: 'Property',
           targetId: row.id,
-          text: `${req.user!.fullName} submitted ${values.title.trim()}`,
+          text: published
+            ? `${req.user!.fullName} published changes to ${values.title.trim()}`
+            : `${req.user!.fullName} submitted ${values.title.trim()}`,
         },
       });
-      await notifyUsers(tx, [req.user!.id], {
-        type: 'LISTING_SUBMITTED',
-        text: `Listing submitted for review: ${values.title.trim()}.`,
-        link: '/landlord/properties',
-      });
-      await notifyAdmins(tx, {
-        type: 'LISTING_TO_REVIEW',
-        text: `New listing to review: ${values.title.trim()} (${req.user!.fullName}).`,
-        link: '/admin/review',
-      });
+      if (!published) {
+        await notifyUsers(tx, [req.user!.id], {
+          type: 'LISTING_SUBMITTED',
+          text: `Listing submitted for review: ${values.title.trim()}.`,
+          link: '/landlord/properties',
+        });
+        await notifyAdmins(tx, {
+          type: 'LISTING_TO_REVIEW',
+          text: `New listing to review: ${values.title.trim()} (${req.user!.fullName}).`,
+          link: '/admin/review',
+        });
+      }
       return tx.property.update({
         where: { id: row.id },
         data: {
@@ -534,9 +540,11 @@ export function landlordRouter(storage: Storage) {
           bathroom: values.bathroom,
           selfContained: values.selfContained,
           furnished: values.furnished,
-          reviewStatus: 'PENDING',
-          reviewNote: null,
-          submittedAt: new Date(),
+          ...(!published && {
+            reviewStatus: 'PENDING',
+            reviewNote: null,
+            submittedAt: new Date(),
+          }),
           draft: Prisma.DbNull,
         },
         include: PROPERTY_INCLUDE,

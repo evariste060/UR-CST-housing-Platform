@@ -1,5 +1,6 @@
 import {
   addDays,
+  KIGALI_TIME_ZONE,
   kigaliMoment,
   kigaliToday,
   proposeViewingSchema,
@@ -14,7 +15,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
-import { t, tNode } from '../i18n';
+import { locale, t, tNode } from '../i18n';
 import { Button } from './Button';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Field } from './Field';
@@ -114,6 +115,41 @@ export function TimePickerDialog({
 
 type Dialog = 'cancel' | 'reschedule' | 'reject' | 'propose' | 'landlord-cancel' | 'outcome' | null;
 
+/** Statuses that are over, shown with a grey date block. */
+const PAST_STATUSES = new Set<ViewingItem['status']>([
+  'REJECTED',
+  'CANCELLED',
+  'COMPLETED',
+  'NO_SHOW',
+]);
+
+/** Weekday, day, month and time of a viewing, in Kigali time, for the date block. */
+function dateParts(iso: string) {
+  const date = new Date(iso);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    date.toLocaleString(locale(), { ...options, timeZone: KIGALI_TIME_ZONE });
+  return {
+    weekday: part({ weekday: 'short' }),
+    day: part({ day: 'numeric' }),
+    month: part({ month: 'short' }),
+    time: part({ hour: '2-digit', minute: '2-digit', hour12: false }),
+  };
+}
+
+function initials(name: string) {
+  const words = name
+    .replace(/\(.*?\)/g, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  return (
+    words
+      .slice(0, 2)
+      .map((word) => word[0]?.toUpperCase())
+      .join('') || '?'
+  );
+}
+
 export function ViewingCard({
   viewing,
   side,
@@ -127,6 +163,7 @@ export function ViewingCard({
   listKey: unknown[];
 }) {
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [showHistory, setShowHistory] = useState(open);
   const { busy, run } = useAction();
   const card = useRef<HTMLLIElement>(null);
   const actions = viewingActions(viewing, side);
@@ -141,188 +178,214 @@ export function ViewingCard({
     setDialog(null);
   }
 
+  const when = dateParts(viewing.startsAt);
+  const past = PAST_STATUSES.has(viewing.status);
+  const other =
+    side === 'STUDENT'
+      ? { role: t('Landlord'), name: viewing.landlord.name, phone: viewing.landlord.phone }
+      : { role: t('Student'), name: viewing.student.name, phone: null };
+
   return (
     <li
       ref={card}
-      className={`list-item flex flex-col gap-3 rounded-lg border bg-card p-4 ${open ? 'border-blue' : 'border-line'}`}
+      className={`list-item flex flex-col items-stretch gap-0 overflow-hidden rounded-lg border bg-card p-0 shadow-soft ${open ? 'border-blue ring-2 ring-blue-100' : 'border-line'}`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 gap-3">
-          <span className="grid h-14 w-16 flex-none place-items-center overflow-hidden rounded-md border border-line bg-surface text-muted">
-            {property.coverUrl ? (
-              <img className="size-full object-cover" src={property.coverUrl} alt="" />
-            ) : (
-              <Icon name="image" />
-            )}
+      <div className="flex gap-4 p-4 max-phone:flex-col">
+        <div
+          className={`flex w-24 flex-none flex-col items-center rounded-md border py-2 text-center max-phone:w-full max-phone:flex-row max-phone:justify-center max-phone:gap-3 ${past ? 'border-line bg-surface text-muted' : 'border-blue-100 bg-blue-50 text-blue-700'}`}
+        >
+          <span className="text-sm font-semibold uppercase">{when.weekday}</span>
+          <span className="num text-[1.75rem] leading-tight font-semibold text-ink">
+            {when.day}
           </span>
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <Link className="font-semibold" to={`/properties/${property.id}`}>
-              {property.title}
-            </Link>
-            <span className="t-support">
-              {property.area}
-              {property.landmark && property.landmark !== '-' ? ` · ${property.landmark}` : ''}
-            </span>
-            <span className="num inline-flex items-center gap-1 font-semibold">
-              <Icon name="clock" /> {tNode(formatSlot(viewing.startsAt))}
-            </span>
+          <span className="text-sm font-semibold">{when.month}</span>
+          <span className="num mt-1.5 w-full border-t border-current/20 pt-1.5 font-semibold text-ink max-phone:mt-0 max-phone:w-auto max-phone:border-t-0 max-phone:pt-0">
+            {when.time}
           </span>
         </div>
-        <ViewingStatusBadge status={viewing.status} />
+
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <Link className="text-lg font-semibold" to={`/properties/${property.id}`}>
+                {property.title}
+              </Link>
+              <span className="t-support inline-flex items-center gap-1">
+                <Icon name="pin" />
+                {property.area}
+                {property.landmark && property.landmark !== '-' ? ` · ${property.landmark}` : ''}
+              </span>
+            </div>
+            <ViewingStatusBadge status={viewing.status} />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className="grid size-11 flex-none place-items-center rounded-full bg-slate-100 font-semibold text-ink"
+              aria-hidden="true"
+            >
+              {initials(other.name)}
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="t-support">{other.role}</span>
+              <span className="font-semibold">{other.name}</span>
+            </span>
+            {other.phone && (
+              <a
+                className="ml-auto inline-flex min-h-11 items-center gap-1.5 font-semibold"
+                href={`tel:${other.phone.replace(/\s/g, '')}`}
+              >
+                <Icon name="phone" />
+                {other.phone}
+              </a>
+            )}
+          </div>
+
+          {viewing.status === 'RESCHEDULE_REQUESTED' && viewing.proposedStartsAt && (
+            <div className="notice warn m-0">
+              <Icon name="refresh" />
+              <span>
+                {viewing.proposedBy === (side === 'STUDENT' ? 'LANDLORD' : 'STUDENT')
+                  ? side === 'STUDENT'
+                    ? t('The landlord suggested a new time: {when}.', {
+                        when: formatSlot(viewing.proposedStartsAt),
+                      })
+                    : t('The student asked for a new time: {when}.', {
+                        when: formatSlot(viewing.proposedStartsAt),
+                      })
+                  : t('You suggested a new time: {when}. Waiting for an answer.', {
+                      when: formatSlot(viewing.proposedStartsAt),
+                    })}
+              </span>
+            </div>
+          )}
+
+          {(viewing.message || viewing.landlordNote) && (
+            <dl className="m-0 grid gap-2 tablet:grid-cols-2">
+              {viewing.message && (
+                <div className="rounded-md border-l-4 border-blue bg-surface px-3 py-2">
+                  <dt className="t-support inline-flex items-center gap-1.5">
+                    <Icon name="message" />
+                    {t('Student message')}
+                  </dt>
+                  <dd className="m-0 mt-1">{viewing.message}</dd>
+                </div>
+              )}
+              {viewing.landlordNote && (
+                <div className="rounded-md border-l-4 border-line-strong bg-surface px-3 py-2">
+                  <dt className="t-support inline-flex items-center gap-1.5">
+                    <Icon name="edit" />
+                    {t('Landlord note')}
+                  </dt>
+                  <dd className="m-0 mt-1">{viewing.landlordNote}</dd>
+                </div>
+              )}
+            </dl>
+          )}
+        </div>
       </div>
 
-      {viewing.status === 'RESCHEDULE_REQUESTED' && viewing.proposedStartsAt && (
-        <div className="notice warn">
-          <Icon name="refresh" />
-          <span>
-            {viewing.proposedBy === (side === 'STUDENT' ? 'LANDLORD' : 'STUDENT')
-              ? side === 'STUDENT'
-                ? t('The landlord suggested a new time: {when}.', {
-                    when: formatSlot(viewing.proposedStartsAt),
-                  })
-                : t('The student asked for a new time: {when}.', {
-                    when: formatSlot(viewing.proposedStartsAt),
-                  })
-              : t('You suggested a new time: {when}. Waiting for an answer.', {
-                  when: formatSlot(viewing.proposedStartsAt),
-                })}
+      <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface px-4 py-3">
+        {actions.includes('confirm') && (
+          <Button
+            size="sm"
+            variant="success"
+            icon="check"
+            disabled={busy}
+            onClick={() =>
+              void run(
+                () => api.confirmViewing(viewing.id),
+                'Viewing confirmed. The student was told.',
+                { keys },
+              )
+            }
+          >
+            {viewing.status === 'RESCHEDULE_REQUESTED' ? t('Accept new time') : t('Confirm')}
+          </Button>
+        )}
+        {actions.includes('accept-proposal') && (
+          <Button
+            size="sm"
+            variant="success"
+            icon="check"
+            disabled={busy}
+            onClick={() =>
+              void run(
+                () => api.acceptViewingProposal(viewing.id),
+                'New time accepted. Your viewing is confirmed.',
+                {
+                  keys,
+                },
+              )
+            }
+          >
+            {t('Accept new time')}
+          </Button>
+        )}
+        {actions.includes('propose') && (
+          <Button size="sm" variant="secondary" icon="refresh" onClick={() => setDialog('propose')}>
+            {t('Suggest another time')}
+          </Button>
+        )}
+        {actions.includes('reschedule') && (
+          <Button
+            size="sm"
+            variant="secondary"
+            icon="refresh"
+            onClick={() => setDialog('reschedule')}
+          >
+            {t('Ask for another time')}
+          </Button>
+        )}
+        {actions.includes('outcome') && (
+          <Button size="sm" variant="secondary" icon="check" onClick={() => setDialog('outcome')}>
+            {t('Record what happened')}
+          </Button>
+        )}
+        {actions.includes('reject') && (
+          <Button size="sm" variant="danger-outline" icon="x" onClick={() => setDialog('reject')}>
+            {t('Decline')}
+          </Button>
+        )}
+        {(actions.includes('cancel') || actions.includes('landlord-cancel')) && (
+          <Button
+            size="sm"
+            variant="danger-outline"
+            icon="x"
+            onClick={() => setDialog(side === 'STUDENT' ? 'cancel' : 'landlord-cancel')}
+          >
+            {t('Cancel viewing')}
+          </Button>
+        )}
+        <button
+          type="button"
+          className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-2 font-semibold text-blue-700 hover:bg-blue-50"
+          aria-expanded={showHistory}
+          aria-controls={`history-${viewing.id}`}
+          onClick={() => setShowHistory(!showHistory)}
+        >
+          {showHistory ? t('Hide history') : t('Show history')}
+          <span className={`transition-transform ${showHistory ? 'rotate-180' : ''}`}>
+            <Icon name="chevD" />
           </span>
+        </button>
+      </div>
+
+      {showHistory && (
+        <div className="border-t border-line px-4 py-3" id={`history-${viewing.id}`}>
+          <Timeline
+            title="What happened"
+            items={viewing.history.map((item) => ({
+              label: VIEWING_STATUS_LABELS[item.status],
+              note: item.startsAt
+                ? `${t('Time:')} ${formatSlot(item.startsAt)}${item.note ? `\n${item.note}` : ''}`
+                : item.note,
+              by: item.by,
+              at: item.createdAt,
+            }))}
+          />
         </div>
       )}
-
-      <dl className="m-0 grid gap-2 sm:grid-cols-2">
-        {side === 'STUDENT' ? (
-          <div>
-            <dt className="t-support">{t('Landlord')}</dt>
-            <dd className="m-0 font-semibold">
-              {viewing.landlord.name}
-              {viewing.landlord.phone && (
-                <>
-                  {' · '}
-                  <a href={`tel:${viewing.landlord.phone.replace(/\s/g, '')}`}>
-                    {viewing.landlord.phone}
-                  </a>
-                </>
-              )}
-            </dd>
-          </div>
-        ) : (
-          <div>
-            <dt className="t-support">{t('Student')}</dt>
-            <dd className="m-0 font-semibold">{viewing.student.name}</dd>
-          </div>
-        )}
-        {viewing.message && (
-          <div>
-            <dt className="t-support">{t('Student message')}</dt>
-            <dd className="m-0">{viewing.message}</dd>
-          </div>
-        )}
-        {viewing.landlordNote && (
-          <div>
-            <dt className="t-support">{t('Landlord note')}</dt>
-            <dd className="m-0">{viewing.landlordNote}</dd>
-          </div>
-        )}
-      </dl>
-
-      {actions.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {actions.includes('confirm') && (
-            <Button
-              size="sm"
-              variant="success"
-              icon="check"
-              disabled={busy}
-              onClick={() =>
-                void run(
-                  () => api.confirmViewing(viewing.id),
-                  'Viewing confirmed. The student was told.',
-                  { keys },
-                )
-              }
-            >
-              {viewing.status === 'RESCHEDULE_REQUESTED' ? t('Accept new time') : t('Confirm')}
-            </Button>
-          )}
-          {actions.includes('accept-proposal') && (
-            <Button
-              size="sm"
-              variant="success"
-              icon="check"
-              disabled={busy}
-              onClick={() =>
-                void run(
-                  () => api.acceptViewingProposal(viewing.id),
-                  'New time accepted. Your viewing is confirmed.',
-                  {
-                    keys,
-                  },
-                )
-              }
-            >
-              {t('Accept new time')}
-            </Button>
-          )}
-          {actions.includes('propose') && (
-            <Button
-              size="sm"
-              variant="secondary"
-              icon="refresh"
-              onClick={() => setDialog('propose')}
-            >
-              {t('Suggest another time')}
-            </Button>
-          )}
-          {actions.includes('reschedule') && (
-            <Button
-              size="sm"
-              variant="secondary"
-              icon="refresh"
-              onClick={() => setDialog('reschedule')}
-            >
-              {t('Ask for another time')}
-            </Button>
-          )}
-          {actions.includes('outcome') && (
-            <Button size="sm" variant="secondary" icon="check" onClick={() => setDialog('outcome')}>
-              {t('Record what happened')}
-            </Button>
-          )}
-          {actions.includes('reject') && (
-            <Button size="sm" variant="danger-outline" icon="x" onClick={() => setDialog('reject')}>
-              {t('Decline')}
-            </Button>
-          )}
-          {(actions.includes('cancel') || actions.includes('landlord-cancel')) && (
-            <Button
-              size="sm"
-              variant="danger-outline"
-              icon="x"
-              onClick={() => setDialog(side === 'STUDENT' ? 'cancel' : 'landlord-cancel')}
-            >
-              {t('Cancel viewing')}
-            </Button>
-          )}
-        </div>
-      )}
-
-      <details open={open}>
-        <summary className="min-h-11 cursor-pointer content-center font-semibold text-blue-700">
-          {t('History')}
-        </summary>
-        <Timeline
-          title="What happened"
-          items={viewing.history.map((item) => ({
-            label: VIEWING_STATUS_LABELS[item.status],
-            note: item.startsAt
-              ? `${t('Time:')} ${formatSlot(item.startsAt)}${item.note ? `\n${item.note}` : ''}`
-              : item.note,
-            by: item.by,
-            at: item.createdAt,
-          }))}
-        />
-      </details>
 
       {(dialog === 'propose' || dialog === 'reschedule') && (
         <TimePickerDialog

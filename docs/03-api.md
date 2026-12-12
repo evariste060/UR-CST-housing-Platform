@@ -61,7 +61,7 @@ Legend: 🌐 anyone · 🎓 student · 🏠 landlord (own resources only) · �
 | PATCH | /landlord/properties/:id/photos | `{ order: [photoId…], coverId }`. Takes effect on submit. |
 | DELETE | /landlord/properties/:id/photos/:photoId | Takes effect on submit. |
 | POST | /landlord/properties/:id/photos/:photoId/restore | Undo for removing a photo. |
-| POST | /landlord/properties/:id/submit | Validates all steps; sets PENDING; notifies admins. |
+| POST | /landlord/properties/:id/submit | Validates all steps. Sets PENDING and notifies admins, except on an APPROVED listing: the changes go live, it stays APPROVED and the audit log records LISTING_UPDATED. |
 | PATCH | /landlord/properties/:id/availability | `{ availability }`; returns previous value for Undo; notifies students who saved it. |
 | DELETE | /landlord/properties/:id | Soft delete. `POST /landlord/properties/:id/restore` for Undo. |
 | GET | /landlord/inquiries | `?status=all\|new\|handled` and `q` (student name or property title). `lastMessage` includes `createdAt`. |
@@ -133,23 +133,13 @@ Every list is paginated (`?page=&pageSize=`, default 20, max 50). Every body is 
 Statuses: PENDING, CONFIRMED, REJECTED, RESCHEDULE_REQUESTED, CANCELLED, COMPLETED, NO_SHOW. A reminder notification goes to both sides the day before a confirmed viewing (deduplicated).
 
 ### Applications
-| Method | Path | Who | Notes |
-|---|---|---|---|
-| POST | /properties/:id/applications | Student | `{ message (20–1000), moveInDate?, stayMonths?, sharePhone, shareEmail }`. One active application per student and listing (409). Not on occupied listings. |
-| GET | /me/applications[/:id] | Student | `?scope=open\|action\|closed\|all`, with `counts`. |
-| POST | /me/applications/:id/withdraw · /reply · /confirm-move-in | Student | `reply { message }` answers a request for information. |
-| GET | /landlord/applications[/:id] | Landlord | Contact details only when the student chose to share them. |
-| POST | /landlord/applications/:id/decision | Landlord | `{ decision: UNDER_REVIEW\|INFO_REQUESTED\|ACCEPTED\|REJECTED, note }` (note needed for information requests). Only the allowed changes (409 otherwise). Accepting never changes the listing's availability. |
-| POST | /landlord/applications/:id/confirm-move-in | Landlord | MOVED_IN when both sides have confirmed. |
-| GET | /admin/applications | Admin | Read only. |
-
-Statuses: SUBMITTED, UNDER_REVIEW, INFO_REQUESTED, ACCEPTED, REJECTED, WITHDRAWN, MOVED_IN.
+Removed on 2026-12-12. Students contact the landlord directly (see Inquiries) and can book a viewing.
 
 ### Reviews
 | Method | Path | Who | Notes |
 |---|---|---|---|
 | GET | /properties/:id/reviews | 🌐 | `?sort=newest\|highest\|lowest&page=`, with a `summary` (`average`, `count`, `distribution`, `categories`). Only published reviews; authors are shown by first name. |
-| GET | /properties/:id/reviews/eligibility | Student | `{ canReview, basis: TENANT\|VISITOR\|null, reason, mine }`. TENANT = an accepted or moved-in application ("Verified tenant"); VISITOR = a completed viewing ("Visited the property"). |
+| GET | /properties/:id/reviews/eligibility | Student | `{ canReview, basis: VISITOR\|null, reason, mine }`. VISITOR = a completed viewing ("Visited the property"). Older reviews may still show TENANT ("Verified tenant"). |
 | POST | /properties/:id/reviews | Student | `{ rating 1–5, body, condition?, cleanliness?, communication?, accuracy?, water?, electricity?, living? }`. One per student and listing. |
 | PUT · DELETE | /me/reviews/:id | Student | Own reviews only. `GET /me/reviews` lists them. |
 | POST | /reviews/:id/report | Signed in | `{ reason, details? }`; one report per person and review. |
@@ -165,7 +155,7 @@ Statuses: SUBMITTED, UNDER_REVIEW, INFO_REQUESTED, ACCEPTED, REJECTED, WITHDRAWN
 | GET | /notifications/preferences | `{ emailNotifications, items: [{ category, inApp, email }] }`. |
 | PATCH | /notifications/preferences | `{ category, inApp, email }`. Turned-off categories are hidden from the bell and the list, and are not emailed. Account messages (password resets) always go out. |
 
-Each notification has a `category` (MESSAGES, VIEWINGS, APPLICATIONS, ROOMMATES, SAVED, LISTINGS, VERIFICATION, REPORTS, REVIEWS, SUPPORT, GENERAL) and an optional `dedupeKey`, unique per user, so a repeated event never sends two. Search alerts: `GET /me/alerts`, `POST /me/searches/:id/alert { alert }` (up to 10). A newly approved listing that matches an alert sends one notification.
+Each notification has a `category` (MESSAGES, VIEWINGS, ROOMMATES, SAVED, LISTINGS, VERIFICATION, REPORTS, REVIEWS, SUPPORT, GENERAL) and an optional `dedupeKey`, unique per user, so a repeated event never sends two. Search alerts: `GET /me/alerts`, `POST /me/searches/:id/alert { alert }` (up to 10). A newly approved listing that matches an alert sends one notification.
 
 ### Landlord identity checks
 | Method | Path | Who | Notes |
@@ -195,6 +185,6 @@ Report statuses: SUBMITTED, UNDER_INVESTIGATION, INFO_REQUIRED, RESOLVED, DISMIS
 ### Analytics and audit
 | Method | Path | Who | Notes |
 |---|---|---|---|
-| GET | /admin/analytics | Admin | Totals, counts by status for listings, viewings, applications, reports and identity checks, and six months of new students, applications and viewings. |
+| GET | /admin/analytics | Admin | Totals, counts by status for listings, viewings, reports and identity checks, and six months of new students, messages to landlords and viewings. |
 | GET | /admin/audit-log | Admin | `?target=&q=&page=`, newest first. Read only. |
-| GET | /landlord/analytics | Landlord | Per listing: views, saves, inquiries, viewings, applications, average rating. |
+| GET | /landlord/analytics | Landlord | Per listing: views, saves, inquiries, viewings, average rating. |

@@ -37,7 +37,7 @@ export function LandlordAnalyticsPage() {
     const { totals, properties } = data;
     return (
       <div className="flex flex-col gap-5">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 phone:grid-cols-2 desktop:grid-cols-4">
           <Tile label="Listing views" value={formatNumber(totals.views)} />
           <Tile label="Saved by students" value={formatNumber(totals.saves)} />
           <Tile label="Inquiries" value={formatNumber(totals.inquiries)} />
@@ -45,11 +45,6 @@ export function LandlordAnalyticsPage() {
             label="Viewings"
             value={formatNumber(totals.viewings)}
             hint={t('{count} upcoming', { count: totals.upcomingViewings })}
-          />
-          <Tile
-            label="Applications"
-            value={formatNumber(totals.applications)}
-            hint={t('{count} open', { count: totals.openApplications })}
           />
           <Tile
             label="Average rating"
@@ -68,19 +63,17 @@ export function LandlordAnalyticsPage() {
               <caption className="sr-only">{t('Numbers for each listing')}</caption>
               <thead>
                 <tr className="border-b border-line">
-                  {[
-                    'Listing',
-                    'Views',
-                    'Saved',
-                    'Inquiries',
-                    'Viewings',
-                    'Applications',
-                    'Rating',
-                  ].map((heading) => (
-                    <th key={heading} scope="col" className="p-3 text-sm font-semibold text-muted">
-                      {tNode(heading)}
-                    </th>
-                  ))}
+                  {['Listing', 'Views', 'Saved', 'Inquiries', 'Viewings', 'Rating'].map(
+                    (heading) => (
+                      <th
+                        key={heading}
+                        scope="col"
+                        className="p-3 text-sm font-semibold text-muted"
+                      >
+                        {tNode(heading)}
+                      </th>
+                    ),
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -93,7 +86,6 @@ export function LandlordAnalyticsPage() {
                     <td className="num p-3">{formatNumber(row.saves)}</td>
                     <td className="num p-3">{formatNumber(row.inquiries)}</td>
                     <td className="num p-3">{formatNumber(row.viewings)}</td>
-                    <td className="num p-3">{formatNumber(row.applications)}</td>
                     <td className="num p-3">
                       {row.averageRating === null
                         ? t('No reviews')

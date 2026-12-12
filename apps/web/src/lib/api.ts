@@ -18,12 +18,6 @@ import type {
   AdminVerificationFilter,
   AdminVerificationItem,
   AdminVerificationList,
-  ApplicationDecisionInput,
-  ApplicationItem,
-  ApplicationList,
-  ApplicationScope,
-  ApplicationStatus,
-  ApplyInput,
   AuditLogList,
   BookViewingInput,
   ContentReportDecisionInput,
@@ -434,27 +428,6 @@ export const api = {
   adminViewings: (status: ViewingStatus | 'all', page: number, pageSize: number) =>
     request<PageList<ViewingItem> & { counts: Record<string, number> }>(
       `/admin/viewings?${qs({ status, page, pageSize })}`,
-    ),
-
-  apply: (propertyId: string, input: ApplyInput) =>
-    request<ApplicationItem>(`/properties/${id(propertyId)}/applications`, 'POST', input),
-  myApplications: (scope: ApplicationScope, page: number, pageSize: number) =>
-    request<ApplicationList>(`/me/applications?${qs({ scope, page, pageSize })}`),
-  withdrawApplication: (applicationId: string) =>
-    request<ApplicationItem>(`/me/applications/${id(applicationId)}/withdraw`, 'POST'),
-  replyToApplication: (applicationId: string, message: string) =>
-    request<ApplicationItem>(`/me/applications/${id(applicationId)}/reply`, 'POST', { message }),
-  confirmMoveIn: (applicationId: string) =>
-    request<ApplicationItem>(`/me/applications/${id(applicationId)}/confirm-move-in`, 'POST'),
-  landlordApplications: (scope: ApplicationScope, page: number, pageSize: number) =>
-    request<ApplicationList>(`/landlord/applications?${qs({ scope, page, pageSize })}`),
-  decideApplication: (applicationId: string, input: ApplicationDecisionInput) =>
-    request<ApplicationItem>(`/landlord/applications/${id(applicationId)}/decision`, 'POST', input),
-  landlordConfirmMoveIn: (applicationId: string) =>
-    request<ApplicationItem>(`/landlord/applications/${id(applicationId)}/confirm-move-in`, 'POST'),
-  adminApplications: (status: ApplicationStatus | 'all', page: number, pageSize: number) =>
-    request<PageList<ApplicationItem> & { counts: Record<string, number> }>(
-      `/admin/applications?${qs({ status, page, pageSize })}`,
     ),
 
   propertyReviews: (propertyId: string, sort: string, page: number, pageSize: number) =>

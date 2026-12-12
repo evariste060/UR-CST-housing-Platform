@@ -1933,8 +1933,8 @@ export const rw: Dictionary = {
   'Back to account type': 'Subira ku bwoko bwa konti',
   'Your browser blocked the Google window. Allow pop-ups for this site and try again.':
     'Mushakisha yabujije idirishya rya Google. Emerera pop-up kuri uru rubuga hanyuma wongere ugerageze.',
-  'This is how students see your listing. Changes you have not submitted are shown here too.':
-    'Uku ni ko abanyeshuri babona itangazo ryawe. Impinduka utarohereza nazo zigaragara hano.',
+  'This is how students see your listing. Changes you have not published are shown here too.':
+    'Uku ni ko abanyeshuri babona itangazo ryawe. Impinduka utarashyira ahagaragara nazo zigaragara hano.',
   'An administrator is checking this listing. Students will see it once it is approved.':
     'Umuyobozi ari kugenzura iri tangazo. Abanyeshuri bazaribona nirimara kwemezwa.',
   'Students cannot see this listing until the requested changes are approved.':
@@ -2556,4 +2556,45 @@ export const rw: Dictionary = {
   'Review applications': 'Suzuma ubusabe',
   Unfurnished: 'Nta bikoresho',
   'Prefer not to say': 'Sinshaka kubivuga',
+  Listing: 'Itangazo',
+  'Listing report': 'Raporo ku itangazo',
+  'Review or profile report': 'Raporo ku isuzuma cyangwa umwirondoro',
+  'Support message': "Ubutumwa bw'ubufasha",
+  Application: 'Ubusabe',
+  Viewing: 'Gusura',
+  'to book a viewing of this room.': 'kugira ngo usabe gusura iki cyumba.',
+  'Viewings open again when the landlord marks the room available.':
+    "Gusura birongera gufungurwa nyir'inzu yerekanye ko icyumba kiboneka.",
+  'Reviews come from students who went to a viewing the landlord marked as completed ("Visited the property").':
+    'Ibisuzumwa bitangwa n\'abanyeshuri basuye inzu, nyir\'inzu akemeza ko gusura byabaye ("Yasuye inzu").',
+  'Watch how viewings move. Landlords and students make the decisions.':
+    "Kurikirana uko gusura bigenda. Ba nyir'inzu n'abanyeshuri ni bo bafata ibyemezo.",
+  'New students, messages to landlords and viewings each month':
+    "Abanyeshuri bashya, ubutumwa kuri ba nyir'inzu no gusura buri kwezi",
+  'After a completed viewing, you can review the place from its listing.':
+    'Nyuma yo gusura inzu bikemezwa, ushobora kuyitangaho isuzuma uhereye ku itangazo ryayo.',
+  'Hide history': 'Hisha amateka',
+  'Show history': 'Erekana amateka',
+  'Select a visit to open it in the list.': 'Hitamo uruzinduko kugira ngo urufungure ku rutonde.',
+  'Add times you are free': 'Ongeraho igihe uboneka',
+  'Pick a day': 'Hitamo umunsi',
+  'Pick the times': 'Hitamo amasaha',
+  'Pick a day first.': 'Banza uhitemo umunsi.',
+  'Your free times': 'Igihe uboneka',
+  'Remove a time if you can no longer make it.': 'Kuraho isaha niba utakiboneka icyo gihe.',
+  'New requests and new times': "Ubusabe bushya n'amasaha mashya",
+  Upcoming: 'Biri imbere',
+  'Visits coming up': 'Gusura biri imbere',
+  Past: 'Byarangiye',
+  'Finished, cancelled or declined': 'Byarangiye, byahagaritswe cyangwa byanzwe',
+  'Free times set': 'Igihe uboneka cyashyizweho',
+  'Times students can pick': 'Amasaha abanyeshuri bashobora guhitamo',
+  'Publish your changes?': 'Ushyire ahagaragara impinduka zawe?',
+  'Students will see the changes straight away. Your listing stays approved by admin.':
+    "Abanyeshuri bazahita babona impinduka. Itangazo ryawe rikomeza kwemezwa n'umuyobozi.",
+  'Publish changes': 'Shyira ahagaragara impinduka',
+  'This listing is already approved. When you publish, students see your changes straight away.':
+    'Iri tangazo ryaramaze kwemezwa. Nushyira ahagaragara, abanyeshuri bahita babona impinduka zawe.',
+  'Your changes are published. Students can see them now.':
+    'Impinduka zawe zashyizwe ahagaragara. Abanyeshuri barazibona ubu.',
 };

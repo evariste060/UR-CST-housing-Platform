@@ -10,6 +10,7 @@ import { t, tNode } from '../../i18n';
 
 const ACTIVITY_ICONS: Record<string, IconName> = {
   LISTING_SUBMITTED: 'doc',
+  LISTING_UPDATED: 'edit',
   LISTING_APPROVED: 'shieldcheck',
   LISTING_CHANGES_REQUESTED: 'edit',
   LISTING_REJECTED: 'x',
@@ -97,6 +98,7 @@ export function AdminDashboardPage() {
               value={data.counts.pending}
               hint={t('Waiting for a decision')}
               icon="clock"
+              tone="amber"
             />
             <StatCard
               to="/admin/reports"
@@ -104,6 +106,7 @@ export function AdminDashboardPage() {
               value={data.counts.openReports}
               hint={t('From students')}
               icon="flag"
+              tone="red"
             />
             <StatCard
               to="/admin/review"
@@ -111,6 +114,7 @@ export function AdminDashboardPage() {
               value={data.counts.listings}
               hint={t('Submitted at least once')}
               icon="home"
+              tone="blue"
             />
             <StatCard
               to="/admin/users"
@@ -118,6 +122,7 @@ export function AdminDashboardPage() {
               value={data.counts.students}
               hint={t('Registered students')}
               icon="user"
+              tone="green"
             />
             <StatCard
               to="/admin/users"
@@ -125,6 +130,7 @@ export function AdminDashboardPage() {
               value={data.counts.landlords}
               hint={t('Registered landlords')}
               icon="building"
+              tone="slate"
             />
           </div>
           <div className="grid grid-cols-1 items-start gap-6 min-[1280px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

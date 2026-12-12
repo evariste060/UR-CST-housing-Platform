@@ -148,10 +148,6 @@ export function StudentDashboardPage() {
     queryKey: ['viewings', 'mine', 'upcoming', 'count'],
     queryFn: () => api.myViewings('upcoming', 1, 1),
   });
-  const applications = useQuery({
-    queryKey: ['applications', 'mine', 'open', 'count'],
-    queryFn: () => api.myApplications('open', 1, 1),
-  });
   const replies = inquiries?.filter(({ replied }) => replied).length ?? 0;
 
   return (
@@ -169,13 +165,14 @@ export function StudentDashboardPage() {
         </Link>
       </div>
       <div className="flex flex-col gap-6">
-        <div className="grid grid-cols-4 gap-4 max-[1279px]:grid-cols-2 max-phone:grid-cols-1">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-4">
           <StatCard
             to="/saved"
             label={t('Saved')}
             value={saved.ids.length}
             hint={t('Properties on your list')}
             icon="heart"
+            tone="red"
           />
           <StatCard
             to="/student/inquiries"
@@ -183,6 +180,7 @@ export function StudentDashboardPage() {
             value={inquiries?.length ?? 0}
             hint={t('Messages to landlords')}
             icon="message"
+            tone="blue"
           />
           <StatCard
             to="/student/inquiries"
@@ -190,6 +188,7 @@ export function StudentDashboardPage() {
             value={replies}
             hint={t('Landlords who answered')}
             icon="check"
+            tone="green"
           />
           <StatCard
             to="/student/inquiries"
@@ -197,6 +196,7 @@ export function StudentDashboardPage() {
             value={waiting}
             hint={t('Still waiting to hear back')}
             icon="clock"
+            tone="amber"
           />
           <StatCard
             to="/student/viewings"
@@ -204,20 +204,7 @@ export function StudentDashboardPage() {
             value={viewings.data?.counts.upcoming ?? 0}
             hint={t('Visits coming up or waiting')}
             icon="clock"
-          />
-          <StatCard
-            to="/student/applications"
-            label={t('Applications')}
-            value={applications.data?.counts.open ?? 0}
-            hint={t('Still being decided')}
-            icon="doc"
-          />
-          <StatCard
-            to="/student/applications?scope=action"
-            label={t('Needs your answer')}
-            value={applications.data?.counts.action ?? 0}
-            hint={t('Landlords asked you something')}
-            icon="info"
+            tone="blue"
           />
         </div>
         {isError ? (

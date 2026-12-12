@@ -260,20 +260,38 @@ describe('submitting', () => {
     expect(photo).toMatchObject({ pendingAdd: false, isCover: true });
   });
 
-  it('sends an edited approved listing back to Pending and hides it from students', async () => {
+  it('publishes edits to an approved listing straight away, without a new review', async () => {
     const { app, agent, owner } = await setUp();
-    const listing = await createListing(owner.id, { reviewNote: 'An old note' });
+    const listing = await createListing(owner.id);
     const path = `/api/landlord/properties/${listing.id}`;
 
     await agent.patch(path).send({ title: 'A better title' });
     const { body } = await agent.post(`${path}/submit`);
 
-    expect(body).toMatchObject({
-      title: 'A better title',
-      reviewStatus: 'PENDING',
-      reviewNote: null,
+    expect(body).toMatchObject({ title: 'A better title', reviewStatus: 'APPROVED' });
+    const shown = await request(app).get(`/api/properties/${listing.id}`);
+    expect(shown.status).toBe(200);
+    expect(shown.body.title).toBe('A better title');
+    expect(await prisma.notification.count({ where: { type: 'LISTING_TO_REVIEW' } })).toBe(0);
+    expect(
+      await prisma.activityLog.count({
+        where: { targetId: listing.id, action: 'LISTING_UPDATED' },
+      }),
+    ).toBe(1);
+  });
+
+  it('still sends a listing with requested changes back to Pending', async () => {
+    const { agent, owner } = await setUp();
+    const listing = await createListing(owner.id, {
+      reviewStatus: 'CHANGES_REQUESTED',
+      reviewNote: 'Add a photo of the bathroom',
     });
-    expect((await request(app).get(`/api/properties/${listing.id}`)).status).toBe(404);
+    const path = `/api/landlord/properties/${listing.id}`;
+
+    await agent.patch(path).send({ title: 'A better title' });
+    const { body } = await agent.post(`${path}/submit`);
+
+    expect(body).toMatchObject({ reviewStatus: 'PENDING', reviewNote: null });
   });
 
   it('deletes removed photos, but leaves the demo files alone', async () => {

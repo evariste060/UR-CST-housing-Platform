@@ -8,12 +8,6 @@ import { localPrivateStorage, type PrivateStorage } from './lib/privateStorage';
 import { localStorage, type Storage } from './lib/storage';
 import { adminReportsRouter } from './routes/adminReports';
 import { adminAnalyticsRouter, landlordAnalyticsRouter } from './routes/analytics';
-import {
-  adminApplicationsRouter,
-  landlordApplicationsRouter,
-  propertyApplicationsRouter,
-  studentApplicationsRouter,
-} from './routes/applications';
 import { myReportsRouter } from './routes/myReports';
 import {
   adminReviewsRouter,
@@ -74,18 +68,15 @@ export function createApp({
   // These come before studentRouter, which answers 403 to anyone who is not a student.
   app.use('/api/me/reports', myReportsRouter(privateStorage));
   app.use('/api/me/viewings', studentViewingsRouter());
-  app.use('/api/me/applications', studentApplicationsRouter());
   app.use('/api/me/reviews', myReviewsRouter());
   app.use('/api/me', studentRouter);
   app.use('/api/properties', propertyViewingsRouter());
-  app.use('/api/properties', propertyApplicationsRouter());
   app.use('/api/properties', propertyReviewsRouter());
   app.use('/api/properties', propertiesRouter());
   app.use('/api/reviews', reviewReportsRouter());
   app.use('/api/roommates', roommatesRouter(storage));
   app.use('/api/landlord/verification', landlordVerificationRouter(privateStorage));
   app.use('/api/landlord/viewings', landlordViewingsRouter());
-  app.use('/api/landlord/applications', landlordApplicationsRouter());
   app.use('/api/landlord/reviews', landlordReviewsRouter());
   app.use('/api/landlord/analytics', landlordAnalyticsRouter());
   app.use('/api/landlord', landlordRouter(storage));
@@ -98,7 +89,6 @@ export function createApp({
   app.use('/api/admin', adminReportsRouter(privateStorage));
   app.use('/api/admin', adminVerificationRouter(privateStorage));
   app.use('/api/admin', adminViewingsRouter());
-  app.use('/api/admin', adminApplicationsRouter());
   app.use('/api/admin', adminReviewsRouter());
   app.use('/api/admin', adminAnalyticsRouter());
   app.use('/api/settings', settingsRouter);

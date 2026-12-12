@@ -1,12 +1,10 @@
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import {
-  APPLICATION_STATUS_LABELS,
   KIGALI_TIME_ZONE,
   REPORT_STATUS_LABELS,
   REVIEW_STATUS_LABELS,
   VERIFICATION_STATUS_LABELS,
   VIEWING_STATUS_LABELS,
-  type ApplicationStatus,
   type PropertyReviewStatus,
   type ReportStatus,
   type VerificationStatus,
@@ -54,16 +52,6 @@ const VIEWING_LOOKS: Record<ViewingStatus, Look> = {
   NO_SHOW: { tone: 'neutral', icon: 'alert' },
 };
 
-const APPLICATION_LOOKS: Record<ApplicationStatus, Look> = {
-  SUBMITTED: { tone: 'new', icon: 'send' },
-  UNDER_REVIEW: { tone: 'pending', icon: 'eye' },
-  INFO_REQUESTED: { tone: 'changes', icon: 'help' },
-  ACCEPTED: { tone: 'available', icon: 'check' },
-  REJECTED: { tone: 'rejected', icon: 'x' },
-  WITHDRAWN: { tone: 'occupied', icon: 'undo' },
-  MOVED_IN: { tone: 'approved', icon: 'home' },
-};
-
 const REPORT_LOOKS: Record<ReportStatus, Look> = {
   SUBMITTED: { tone: 'new', icon: 'flag' },
   UNDER_INVESTIGATION: { tone: 'pending', icon: 'search' },
@@ -100,8 +88,6 @@ function look<T extends string>(looks: Record<T, Look>, labels: Record<T, string
 
 export const ViewingStatusBadge = ({ status }: { status: ViewingStatus }) =>
   look(VIEWING_LOOKS, VIEWING_STATUS_LABELS, status);
-export const ApplicationStatusBadge = ({ status }: { status: ApplicationStatus }) =>
-  look(APPLICATION_LOOKS, APPLICATION_STATUS_LABELS, status);
 export const ReportStatusBadge = ({ status }: { status: ReportStatus }) =>
   look(REPORT_LOOKS, REPORT_STATUS_LABELS, status);
 export const VerificationStatusBadge = ({ status }: { status: VerificationStatus }) =>

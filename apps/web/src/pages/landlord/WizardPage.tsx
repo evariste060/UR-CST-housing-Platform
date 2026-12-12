@@ -263,6 +263,7 @@ function Wizard({ form }: { form: ListingForm | null }) {
                 values={values}
                 photos={photos}
                 isEdit={form?.reviewStatus !== 'DRAFT'}
+                published={form?.reviewStatus === 'APPROVED'}
                 onEdit={goTo}
               />
             )}
@@ -287,7 +288,10 @@ function Wizard({ form }: { form: ListingForm | null }) {
                     id={draft.getId() ?? ''}
                     values={values}
                     photoCount={photos.length}
-                    label={t('Submit Listing')}
+                    label={
+                      form?.reviewStatus === 'APPROVED' ? t('Publish changes') : t('Submit Listing')
+                    }
+                    published={form?.reviewStatus === 'APPROVED'}
                     size="lg"
                     beforeSubmit={draft.flush}
                   />

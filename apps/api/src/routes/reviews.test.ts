@@ -21,20 +21,20 @@ async function setUp() {
   const stranger = await createUser({ email: 'stranger@example.com' });
   const admin = await createUser({ email: 'admin@example.com', role: 'ADMIN' });
   const listing = await createListing(owner.id, { title: 'Sunny Room' });
-  await prisma.housingApplication.create({
-    data: { propertyId: listing.id, studentId: tenant.id, message: 'Hello', status: 'MOVED_IN' },
-  });
   const start = new Date(Date.now() - 86_400_000);
-  await prisma.viewingAppointment.create({
-    data: {
-      propertyId: listing.id,
-      studentId: visitor.id,
-      landlordId: owner.id,
-      startsAt: start,
-      endsAt: start,
-      status: 'COMPLETED',
-    },
-  });
+  // Both went to a viewing the landlord marked completed, which is what lets a student review.
+  for (const student of [tenant, visitor]) {
+    await prisma.viewingAppointment.create({
+      data: {
+        propertyId: listing.id,
+        studentId: student.id,
+        landlordId: owner.id,
+        startsAt: start,
+        endsAt: start,
+        status: 'COMPLETED',
+      },
+    });
+  }
   return {
     app,
     owner,
@@ -49,7 +49,7 @@ async function setUp() {
 }
 
 describe('who can review', () => {
-  it('lets a tenant review as a verified tenant, and tells the landlord', async () => {
+  it('lets a student who visited review, and tells the landlord', async () => {
     const { tenantAgent, listing, owner } = await setUp();
 
     const res = await tenantAgent.post(`/api/properties/${listing.id}/reviews`).send(REVIEW);
@@ -57,7 +57,7 @@ describe('who can review', () => {
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
       rating: 4,
-      basis: 'TENANT',
+      basis: 'VISITOR',
       categories: { water: 5, electricity: 3 },
     });
     expect(
@@ -74,7 +74,7 @@ describe('who can review', () => {
     ).toBe('VISITOR');
   });
 
-  it('refuses students with no rental or completed viewing, and landlords', async () => {
+  it('refuses students with no completed viewing, and landlords', async () => {
     const { strangerAgent, landlordAgent, listing } = await setUp();
     const res = await strangerAgent.post(`/api/properties/${listing.id}/reviews`).send(REVIEW);
     expect(res.status).toBe(403);

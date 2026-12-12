@@ -6,6 +6,7 @@ import { Button } from '../components/Button';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/Toast';
 import { ApiError, api } from '../lib/api';
+import { propertyKey } from '../student/queries';
 import { LANDLORD_KEY, listingKey } from './queries';
 import { forgetDraftId } from './useDraft';
 import { t, tNode } from '../i18n';
@@ -18,6 +19,8 @@ interface SubmitButtonProps {
   size?: 'lg';
   /** Saves anything still being typed. */
   beforeSubmit?: () => Promise<boolean>;
+  /** The listing is already approved, so the changes go live without a new review. */
+  published?: boolean;
 }
 
 export function SubmitButton({
@@ -27,6 +30,7 @@ export function SubmitButton({
   label,
   size,
   beforeSubmit,
+  published = false,
 }: SubmitButtonProps) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -56,12 +60,18 @@ export function SubmitButton({
     setConfirming(false);
     setBusy(true);
     try {
-      await api.submitListing(id);
+      const result = await api.submitListing(id);
       forgetDraftId();
       queryClient.removeQueries({ queryKey: listingKey(id) });
       await queryClient.invalidateQueries({ queryKey: LANDLORD_KEY });
-      toast('Your listing has been submitted for review.');
-      navigate(`/landlord/properties/${id}/submitted`);
+      await queryClient.invalidateQueries({ queryKey: propertyKey(id) });
+      if (result.reviewStatus === 'APPROVED') {
+        toast('Your changes are published. Students can see them now.');
+        navigate('/landlord/properties');
+      } else {
+        toast('Your listing has been submitted for review.');
+        navigate(`/landlord/properties/${id}/submitted`);
+      }
     } catch (error) {
       toast(error instanceof ApiError ? error.message : 'Please try again.', { type: 'error' });
       setBusy(false);
@@ -70,10 +80,27 @@ export function SubmitButton({
 
   return (
     <>
-      <Button size={size} icon="send" disabled={busy} onClick={() => void ask()}>
+      <Button
+        size={size}
+        icon={published ? 'check' : 'send'}
+        disabled={busy}
+        onClick={() => void ask()}
+      >
         {tNode(label)}
       </Button>
-      {confirming && (
+      {confirming && published && (
+        <ConfirmDialog
+          title={t('Publish your changes?')}
+          body={t(
+            'Students will see the changes straight away. Your listing stays approved by admin.',
+          )}
+          confirm={t('Publish changes')}
+          icon="check"
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => void submit()}
+        />
+      )}
+      {confirming && !published && (
         <ConfirmDialog
           title={t('Submit this listing for review?')}
           body={t(

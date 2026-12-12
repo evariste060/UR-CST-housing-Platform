@@ -70,7 +70,7 @@ export function ListingsMap({ listings }: { listings: PropertySummary[] }) {
   const priceLabel = useCallback((listing: PropertySummary) => shortPrice(listing.rentRwf), []);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid gap-4 desktop:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex flex-col gap-2">
         <div className="map-box relative h-[28rem] overflow-hidden rounded-lg border border-line bg-surface max-phone:h-80">
           {hasMapbox() ? (
@@ -118,11 +118,14 @@ export function ListingsMap({ listings }: { listings: PropertySummary[] }) {
             <li key={listing.id}>
               <button
                 type="button"
-                className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-line bg-card px-3 py-2 text-left hover:bg-surface aria-pressed:border-blue aria-pressed:bg-blue-50"
+                className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-line bg-card px-3 py-2 text-left hover:bg-surface aria-pressed:border-blue aria-pressed:bg-blue aria-pressed:text-white"
                 aria-pressed={listing.id === selectedId}
                 onClick={() => setSelectedId(listing.id)}
               >
-                <span className="truncate font-semibold">{listing.title}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  {listing.id === selectedId && <Icon name="check" />}
+                  <span className="truncate font-semibold">{listing.title}</span>
+                </span>
                 <span className="num flex-none text-sm">{formatRwf(listing.rentRwf)}</span>
               </button>
             </li>

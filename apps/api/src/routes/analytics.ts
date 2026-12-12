@@ -1,8 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import {
-  APPLICATION_STATUS_LABELS,
   auditLogQuerySchema,
-  OPEN_APPLICATION_STATUSES,
   REPORT_REASON_LABELS,
   VERIFICATION_STATUS_LABELS,
   VIEWING_STATUS_LABELS,
@@ -62,12 +60,11 @@ export function adminAnalyticsRouter() {
       rating,
       byStatus,
       bySector,
-      applications,
       viewings,
       reports,
       verifications,
       newStudents,
-      newApplications,
+      newInquiries,
       newViewings,
     ] = await Promise.all([
       prisma.property.count({ where: PUBLIC_LISTING }),
@@ -91,7 +88,6 @@ export function adminAnalyticsRouter() {
         where: PUBLIC_LISTING,
         _count: { _all: true },
       }),
-      prisma.housingApplication.groupBy({ by: ['status'], _count: { _all: true } }),
       prisma.viewingAppointment.groupBy({ by: ['status'], _count: { _all: true } }),
       prisma.report.groupBy({ by: ['reason'], _count: { _all: true } }),
       prisma.landlordProfile.groupBy({ by: ['verificationStatus'], _count: { _all: true } }),
@@ -99,7 +95,7 @@ export function adminAnalyticsRouter() {
         where: { role: 'STUDENT', createdAt: { gte: since } },
         select: { createdAt: true },
       }),
-      prisma.housingApplication.findMany({
+      prisma.inquiry.findMany({
         where: { createdAt: { gte: since } },
         select: { createdAt: true },
       }),
@@ -124,9 +120,9 @@ export function adminAnalyticsRouter() {
       }
       return counts;
     };
-    const [studentMonths, applicationMonths, viewingMonths] = [
+    const [studentMonths, inquiryMonths, viewingMonths] = [
       tally(newStudents),
-      tally(newApplications),
+      tally(newInquiries),
       tally(newViewings),
     ];
 
@@ -149,10 +145,6 @@ export function adminAnalyticsRouter() {
         bySector.map((group) => ({ key: group.sectorCode ?? '-', count: group._count._all })),
         sectorNames,
       ),
-      applicationsByStatus: rows(
-        applications.map((group) => ({ key: group.status, count: group._count._all })),
-        APPLICATION_STATUS_LABELS,
-      ),
       viewingsByStatus: rows(
         viewings.map((group) => ({ key: group.status, count: group._count._all })),
         VIEWING_STATUS_LABELS,
@@ -168,7 +160,7 @@ export function adminAnalyticsRouter() {
       monthly: months.map((month) => ({
         month: monthKey(month),
         students: studentMonths.get(monthKey(month)) ?? 0,
-        applications: applicationMonths.get(monthKey(month)) ?? 0,
+        inquiries: inquiryMonths.get(monthKey(month)) ?? 0,
         viewings: viewingMonths.get(monthKey(month)) ?? 0,
       })),
     };
@@ -235,14 +227,14 @@ export function landlordAnalyticsRouter() {
         id: true,
         title: true,
         _count: {
-          select: { views: true, saves: true, inquiries: true, viewings: true, applications: true },
+          select: { views: true, saves: true, inquiries: true, viewings: true },
         },
       },
       orderBy: { updatedAt: 'desc' },
       take: 50,
     });
     const ids = properties.map(({ id }) => id);
-    const [ratings, upcoming, open] = await Promise.all([
+    const [ratings, upcoming] = await Promise.all([
       prisma.propertyReview.groupBy({
         by: ['propertyId'],
         where: { propertyId: { in: ids }, status: 'PUBLISHED' },
@@ -251,9 +243,6 @@ export function landlordAnalyticsRouter() {
       }),
       prisma.viewingAppointment.count({
         where: { landlordId, status: 'CONFIRMED', startsAt: { gte: now } },
-      }),
-      prisma.housingApplication.count({
-        where: { property: { landlordId }, status: { in: OPEN_APPLICATION_STATUSES } },
       }),
     ]);
     const byProperty = new Map(ratings.map((row) => [row.propertyId, row]));
@@ -264,11 +253,10 @@ export function landlordAnalyticsRouter() {
       saves: _count.saves,
       inquiries: _count.inquiries,
       viewings: _count.viewings,
-      applications: _count.applications,
       averageRating: round1(byProperty.get(id)?._avg.rating),
       reviews: byProperty.get(id)?._count._all ?? 0,
     }));
-    const sum = (key: 'views' | 'saves' | 'inquiries' | 'viewings' | 'applications') =>
+    const sum = (key: 'views' | 'saves' | 'inquiries' | 'viewings') =>
       stats.reduce((total, row) => total + row[key], 0);
     const reviewCount = stats.reduce((total, row) => total + row.reviews, 0);
     const weighted = stats.reduce(
@@ -282,8 +270,6 @@ export function landlordAnalyticsRouter() {
         inquiries: sum('inquiries'),
         viewings: sum('viewings'),
         upcomingViewings: upcoming,
-        applications: sum('applications'),
-        openApplications: open,
         averageRating: reviewCount ? round1(weighted / reviewCount) : null,
       },
       properties: stats,

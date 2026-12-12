@@ -1,12 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   addDays,
-  applySchema,
   bookViewingSchema,
   kigaliMoment,
   kigaliParts,
   kigaliToday,
-  STAY_MONTHS,
   toFieldErrors,
   VIEWING_TIMES,
   viewingTimeProblem,
@@ -23,7 +21,7 @@ import { Icon } from './Icon';
 import { Modal } from './Modal';
 import { PickGroup } from './PickGroup';
 import { Skeleton } from './StateBlocks';
-import { formatCalendarDay, serverFields, Switch, useAction } from './Workflow';
+import { formatCalendarDay, useAction } from './Workflow';
 
 const DAYS_SHOWN = 14;
 
@@ -203,167 +201,14 @@ export function BookViewingDialog({
   );
 }
 
-export function ApplyDialog({
-  property,
-  onClose,
-}: {
-  property: Pick<PropertyDetail, 'id' | 'title'>;
-  onClose: () => void;
-}) {
-  const { user } = useAuth();
-  const [message, setMessage] = useState('');
-  const [moveInDate, setMoveInDate] = useState('');
-  const [stay, setStay] = useState<string>('none');
-  const [sharePhone, setSharePhone] = useState(false);
-  const [shareEmail, setShareEmail] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [done, setDone] = useState(false);
-  const { busy, run } = useAction();
-
-  async function send() {
-    const parsed = applySchema.safeParse({
-      message,
-      moveInDate: moveInDate || undefined,
-      stayMonths: stay === 'none' ? undefined : Number(stay),
-      sharePhone,
-      shareEmail,
-    });
-    if (!parsed.success) {
-      setErrors(toFieldErrors(parsed.error));
-      return;
-    }
-    setErrors({});
-    let failure: unknown;
-    const result = await run(
-      () =>
-        api.apply(property.id, parsed.data).catch((error: unknown) => {
-          failure = error;
-          throw error;
-        }),
-      'Application sent. The landlord will review it.',
-      { keys: [['applications']] },
-    );
-    if (result) setDone(true);
-    else setErrors(serverFields(failure));
-  }
-
-  if (done) {
-    return (
-      <Modal
-        title={t('Application sent')}
-        icon="check"
-        tone="success"
-        onClose={onClose}
-        footer={
-          <>
-            <Button variant="secondary" onClick={onClose}>
-              {t('Close')}
-            </Button>
-            <Link className={buttonClass()} to="/student/applications">
-              {t('Go to my applications')}
-            </Link>
-          </>
-        }
-      >
-        <p>{t('You will get a notification when the landlord replies.')}</p>
-      </Modal>
-    );
-  }
-
-  return (
-    <Modal
-      wide
-      title={t('Apply for {title}', { title: property.title })}
-      icon="doc"
-      onClose={onClose}
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            {t('Cancel')}
-          </Button>
-          <Button icon="send" disabled={busy} onClick={() => void send()}>
-            {t('Send application')}
-          </Button>
-        </>
-      }
-    >
-      <div className="notice info">
-        <Icon name="info" />
-        <span>
-          {t(
-            'Applying tells the landlord you want to rent this room. It does not reserve the room, take any payment or make a contract. You agree terms directly with the landlord.',
-          )}
-        </span>
-      </div>
-      <Field
-        id="apply-message"
-        label={t('About you')}
-        required
-        rows={4}
-        maxLength={1000}
-        value={message}
-        placeholder={t(
-          'e.g. I am a second-year student at CST. I am quiet, tidy and can pay at the start of each month.',
-        )}
-        error={errors.message}
-        onChange={setMessage}
-      />
-      <Field
-        id="apply-move-in"
-        label={t('When would you like to move in? (optional)')}
-        type="date"
-        value={moveInDate}
-        error={errors.moveInDate}
-        onChange={setMoveInDate}
-      />
-      <PickGroup
-        label={t('How long do you plan to stay?')}
-        value={stay}
-        compact
-        error={errors.stayMonths}
-        options={[
-          { value: 'none', label: 'Not sure yet' },
-          ...STAY_MONTHS.map((months) => ({
-            value: String(months),
-            label: t('{months} months', { months }),
-          })),
-        ]}
-        onChange={setStay}
-      />
-      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className="t-label mb-1">{t('What the landlord can see')}</legend>
-        <p className="t-support m-0">
-          {t('Your name and message are always shared. Contact details only if you choose.')}
-        </p>
-        <Switch
-          label={t('Share my phone number')}
-          hint={user?.phone ? user.phone : t('Add a phone number in your account first.')}
-          checked={sharePhone}
-          disabled={!user?.phone}
-          onChange={setSharePhone}
-        />
-        <Switch
-          label={t('Share my email address')}
-          hint={user?.email ?? ''}
-          checked={shareEmail}
-          onChange={setShareEmail}
-        />
-        {errors.sharePhone && (
-          <p className="err-msg">
-            <Icon name="alert" />
-            {tNode(errors.sharePhone)}
-          </p>
-        )}
-      </fieldset>
-    </Modal>
-  );
-}
-
-/** Book a viewing and Apply, on an approved listing. Guests are asked to log in first. */
+/**
+ * Book a viewing, on an approved listing. To rent the room, students contact the landlord
+ * directly (Contact landlord). Guests are asked to log in first.
+ */
 export function StudentPropertyActions({ property }: { property: PropertyDetail }) {
   const { user } = useAuth();
   const location = useLocation();
-  const [open, setOpen] = useState<'view' | 'apply' | null>(null);
+  const [open, setOpen] = useState(false);
   if (property.reviewStatus !== 'APPROVED') return null;
   if (user && user.role !== 'STUDENT') return null;
   const occupied = property.availability !== 'AVAILABLE';
@@ -374,29 +219,23 @@ export function StudentPropertyActions({ property }: { property: PropertyDetail 
         <Link to="/login" state={{ from: location.pathname }}>
           {t('Log in as a student')}
         </Link>{' '}
-        {t('to book a viewing or apply for this room.')}
+        {t('to book a viewing of this room.')}
       </p>
     );
   }
   if (occupied) {
     return (
       <p className="t-support m-0">
-        {t('Viewings and applications open again when the landlord marks the room available.')}
+        {t('Viewings open again when the landlord marks the room available.')}
       </p>
     );
   }
   return (
     <>
-      <div className="row price-row">
-        <Button variant="outline" icon="clock" onClick={() => setOpen('view')}>
-          {t('Book a viewing')}
-        </Button>
-        <Button variant="outline" icon="doc" onClick={() => setOpen('apply')}>
-          {t('Apply')}
-        </Button>
-      </div>
-      {open === 'view' && <BookViewingDialog property={property} onClose={() => setOpen(null)} />}
-      {open === 'apply' && <ApplyDialog property={property} onClose={() => setOpen(null)} />}
+      <Button variant="outline" icon="clock" block onClick={() => setOpen(true)}>
+        {t('Book a viewing')}
+      </Button>
+      {open && <BookViewingDialog property={property} onClose={() => setOpen(false)} />}
     </>
   );
 }

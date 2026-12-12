@@ -105,24 +105,17 @@ export async function reviewSummary(propertyId: string): Promise<ReviewSummary> 
   };
 }
 
-/** Tenants were accepted for the room; visitors went to a viewing the landlord marked completed. */
+/** Students can review a place once they went to a viewing the landlord marked completed. */
 async function basisFor(studentId: string, propertyId: string): Promise<ReviewBasis | null> {
-  const [tenancy, visit] = await Promise.all([
-    prisma.housingApplication.findFirst({
-      where: { studentId, propertyId, status: { in: ['ACCEPTED', 'MOVED_IN'] } },
-      select: { id: true },
-    }),
-    prisma.viewingAppointment.findFirst({
-      where: { studentId, propertyId, status: 'COMPLETED' },
-      select: { id: true },
-    }),
-  ]);
-  if (tenancy) return 'TENANT';
+  const visit = await prisma.viewingAppointment.findFirst({
+    where: { studentId, propertyId, status: 'COMPLETED' },
+    select: { id: true },
+  });
   return visit ? 'VISITOR' : null;
 }
 
 const NOT_ELIGIBLE =
-  'Only students who rented this room, or went to a viewing the landlord marked as completed, can review it.';
+  'Only students who went to a viewing the landlord marked as completed can review this place.';
 
 const listingNotFound = () =>
   new AppError(404, 'LISTING_NOT_FOUND', 'This listing is not available.');
