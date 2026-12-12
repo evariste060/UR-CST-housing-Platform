@@ -63,6 +63,7 @@ const STATIC_TRAILS: Record<string, Crumb[]> = {
   '/admin/audit-log': [ADMIN, { label: 'Audit log' }],
   '/admin/support': [ADMIN, { label: 'Support' }],
   '/admin/settings': [ADMIN, { label: 'Settings' }],
+  '/admin/account': [ADMIN, { label: 'My account' }],
 };
 
 /** The path to a page, used to name it when it opens. `title` names the listing on property pages. */
@@ -230,6 +231,7 @@ export const QUICK_FIND_PAGES: QuickFindPage[] = [
   page('Housing analytics', '/admin/analytics', 'layers', ['ADMIN'], 'statistics numbers'),
   page('Audit log', '/admin/audit-log', 'doc', ['ADMIN'], 'history actions'),
   page('Support messages', '/admin/support', 'help', ['ADMIN'], 'help contact inbox reply'),
+  page('My account', '/admin/account', 'user', ['ADMIN'], 'profile name email password change'),
   page(
     'Platform settings',
     '/admin/settings',

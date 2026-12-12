@@ -130,6 +130,7 @@ export function App() {
           <Route path="/admin/audit-log" element={<AdminAuditLogPage />} />
           <Route path="/admin/support/:id" element={<AdminSupportDetailPage />} />
           <Route path="/admin/settings" element={<AdminSettingsPage />} />
+          <Route path="/admin/account" element={<AccountPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

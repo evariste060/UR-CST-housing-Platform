@@ -384,6 +384,7 @@ export function AccountPage() {
   const logOut = useLogout();
   const { hash } = useLocation();
   const isLandlord = user?.role === 'LANDLORD';
+  const isAdmin = user?.role === 'ADMIN';
   const name = user?.fullName ?? 'Your account';
 
   useEffect(() => {
@@ -394,7 +395,7 @@ export function AccountPage() {
     <main className="page" id="main">
       <div className="page-head">
         <div>
-          <h1 className="t-page">{t('Account & preferences')}</h1>
+          <h1 className="t-page">{isAdmin ? t('My account') : t('Account & preferences')}</h1>
           <p className="muted m-0">
             {t('Manage your details, password, accessibility and display.')}
           </p>
@@ -410,7 +411,7 @@ export function AccountPage() {
               <b className="truncate">{tNode(name)}</b>
               <span className="truncate text-sm text-muted">{user?.email}</span>
               <span className="mt-2 inline-flex self-start rounded-full bg-blue-50 px-3 py-0.5 text-sm font-semibold text-blue-700 desktop:self-center">
-                {isLandlord ? t('Landlord') : t('Student')}
+                {isAdmin ? t('Administrator') : isLandlord ? t('Landlord') : t('Student')}
               </span>
             </span>
           </div>

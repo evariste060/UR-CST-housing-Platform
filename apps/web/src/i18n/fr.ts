@@ -2602,4 +2602,5 @@ export const fr: Dictionary = {
     'Cette annonce est déjà approuvée. Quand vous publiez, les étudiants voient vos modifications tout de suite.',
   'Your changes are published. Students can see them now.':
     'Vos modifications sont publiées. Les étudiants peuvent les voir maintenant.',
+  Administrator: 'Administrateur',
 };

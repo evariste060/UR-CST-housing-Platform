@@ -2597,4 +2597,5 @@ export const rw: Dictionary = {
     'Iri tangazo ryaramaze kwemezwa. Nushyira ahagaragara, abanyeshuri bahita babona impinduka zawe.',
   'Your changes are published. Students can see them now.':
     'Impinduka zawe zashyizwe ahagaragara. Abanyeshuri barazibona ubu.',
+  Administrator: 'Umuyobozi',
 };

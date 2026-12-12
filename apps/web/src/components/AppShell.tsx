@@ -35,6 +35,7 @@ const ADMIN_ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: '/admin/support', label: 'Support', icon: 'help' },
   { to: '/admin/settings', label: 'Settings', icon: 'palette' },
   { to: '/notifications', label: 'Notifications', icon: 'bell' },
+  { to: '/admin/account', label: 'My account', icon: 'user' },
 ];
 
 function QuickFindButton() {
@@ -157,7 +158,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="header-actions">
               <QuickFindButton />
               <NotificationBell buttonClass="icon-btn" open={bellOpen} onOpenChange={setBellOpen} />
-              <span className="t-support hide-m">{user?.fullName}</span>
+              <Link
+                className="t-support hide-m inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-ink no-underline hover:bg-blue-50"
+                to="/admin/account"
+                title={t('My account')}
+              >
+                <Icon name="user" />
+                {user?.fullName}
+              </Link>
               <button
                 type="button"
                 className={buttonClass({ variant: 'secondary', size: 'sm' })}
