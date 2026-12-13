@@ -2641,4 +2641,45 @@ export const rw: Dictionary = {
   'This sector is not one of the UR-CST neighbourhoods. Choose a village in another sector.':
     'Uyu murenge si umwe mu duce twa UR-CST. Hitamo umudugudu wo mu wundi murenge.',
   'Choose a sector from the list.': 'Hitamo umurenge uri ku rutonde.',
+  'Privacy policy': "Politiki y'ibanga",
+  'Last updated: 13 December 2026': 'Byavuguruwe bwa nyuma: 13 Ukuboza 2026',
+  'UR-CST Housing helps University of Rwanda, College of Science and Technology students find accommodation near campus. This page explains what information we keep, why, and what you can do about it.':
+    "UR-CST Housing ifasha abanyeshuri ba Kaminuza y'u Rwanda, Ishuri Rikuru ry'Ubumenyi n'Ikoranabuhanga, kubona aho gutura hafi y'ishuri. Uru rupapuro rusobanura amakuru tubika, impamvu tuyabika, n'icyo wabikoraho.",
+  'What we collect': 'Ibyo tubika',
+  'We only keep what the platform needs to work:':
+    'Tubika gusa ibyo urubuga rukeneye kugira ngo rukore:',
+  'Your account: full name, email address, phone number (if you give one), your role and a scrambled copy of your password. We never store your password itself.':
+    "Konti yawe: amazina yombi, aderesi ya imeyili, nimero ya telefoni (niba wayitanze), uruhare rwawe n'ijambo ry'ibanga ryahishwe. Ntitubika ijambo ry'ibanga ryawe nyirizina.",
+  'Listings: the details, location pin and photos a landlord publishes.':
+    "Amatangazo: ibisobanuro, aho inzu iri ku ikarita n'amafoto nyir'inzu ashyiraho.",
+  'Activity: properties you save, searches, viewing requests, messages to landlords, reviews, reports and messages to support.':
+    "Ibikorwa: inzu ubika, ibyo ushakisha, ubusabe bwo gusura, ubutumwa ku ba nyir'inzu, ibitekerezo, raporo n'ubutumwa ku bufasha.",
+  'Display settings and your saved list on this device are kept in your browser, not on our server.':
+    "Igenamiterere ryo kugaragaza n'urutonde rwawe kuri iki gikoresho bibikwa muri mushakisha yawe, ntibibikwa kuri seriveri yacu.",
+  'Signing in with Google': 'Kwinjira ukoresheje Google',
+  'If you choose Continue with Google, Google shares your name, email address and Google account ID with us. We use them only to create your account and sign you in. We do not see your Google password, and we do not read your Gmail, contacts, Drive or any other Google data.':
+    "Niba uhisemo Komeza na Google, Google iduha izina ryawe, aderesi ya imeyili n'inomero iranga konti yawe ya Google. Tubikoresha gusa mu gufungura konti yawe no kukwinjiza. Ntitubona ijambo ry'ibanga rya Google, kandi ntidusoma Gmail yawe, abo muvugana, Drive cyangwa andi makuru ya Google.",
+  'Our use of information received from Google follows the Google API Services User Data Policy, including its Limited Use requirements.':
+    "Uko dukoresha amakuru duhabwa na Google bikurikiza Politiki ya Google API Services ku makuru y'abakoresha, harimo ibisabwa byo gukoresha mu rugero ruto (Limited Use).",
+  'How we use it': 'Uko tubikoresha',
+  'To run your account, show listings, pass your messages to the landlord you contact, send notifications you asked for (for example a password reset link or a reply to your inquiry), and let administrators review listings and handle reports.':
+    "Mu gukoresha konti yawe, kwerekana amatangazo, kugeza ubutumwa bwawe kuri nyir'inzu uvugana na we, kohereza imenyesha wasabye (urugero umurongo wo guhindura ijambo ry'ibanga cyangwa igisubizo ku kibazo cyawe), no gufasha abayobozi gusuzuma amatangazo no gukemura raporo.",
+  'We do not sell your information, show advertising, or share it with anyone for marketing.':
+    'Ntitugurisha amakuru yawe, ntitwerekana kwamamaza, kandi ntituyaha undi muntu wese ngo ayakoreshe mu bucuruzi.',
+  'Who can see it': 'Ubishobora kubibona',
+  "Landlords' phone numbers are shown only on their listings.":
+    "Nimero za telefoni z'aba nyir'inzu zigaragara gusa ku matangazo yabo.",
+  'Your messages are visible only to the landlord you contact and to administrators handling a report.':
+    "Ubutumwa bwawe bubonwa gusa na nyir'inzu uvugana na we n'abayobozi bakemura raporo.",
+  'Administrators can see account details to keep the platform safe.':
+    'Abayobozi bashobora kubona amakuru ya konti kugira ngo urubuga rugire umutekano.',
+  'The platform is hosted by service providers (Vercel, Render, Neon and Cloudflare) that store the data for us and may not use it for anything else.':
+    "Urubuga rubikwa n'abatanga serivisi (Vercel, Render, Neon na Cloudflare) batubikira amakuru kandi batemerewe kuyakoresha ikindi.",
+  Cookies: 'Kuki (cookies)',
+  'We use one cookie to keep you signed in. There are no advertising or tracking cookies.':
+    'Dukoresha kuki imwe ituma ukomeza kuba winjiye. Nta kuki zo kwamamaza cyangwa gukurikirana zihari.',
+  'Keeping or deleting your data': 'Kubika cyangwa gusiba amakuru yawe',
+  'You can change your name, phone number and password on My account. To delete your account and the information linked to it, contact support from the email address on your account. We delete it within 30 days.':
+    "Ushobora guhindura izina, nimero ya telefoni n'ijambo ry'ibanga kuri Konti yanjye. Kugira ngo usibe konti yawe n'amakuru ayifitanye isano, andikira ubufasha ukoresheje imeyili iri kuri konti yawe. Tuyisiba mu minsi 30.",
+  'Questions about your information? Write to': 'Ufite ikibazo ku makuru yawe? Andikira',
 };

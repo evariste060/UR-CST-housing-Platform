@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom';
 import { GuestOnly, RequireLogin, RequireRole } from './auth/RequireRole';
 import { AppLayout } from './components/AppLayout';
+import { PrivacyPage } from './pages/PrivacyPage';
 import { Icon } from './components/Icon';
 import { AdminDashboardPage } from './pages/admin/DashboardPage';
 import { AdminListingDetailPage } from './pages/admin/ListingDetailPage';
@@ -83,6 +84,7 @@ export function App() {
         <Route path="/design-system" element={<DesignSystemPage />} />
         <Route path="/states" element={<StatesPage />} />
         <Route path="/help" element={<HelpPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route element={<RequireLogin />}>
           <Route path="/my-reports" element={<MyReportsPage />} />

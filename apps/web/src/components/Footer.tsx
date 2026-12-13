@@ -38,9 +38,7 @@ export function Footer() {
         </div>
         <div>
           <h2 className="footer-h">{t('Legal')}</h2>
-          <button type="button" onClick={() => setTopic('privacy')}>
-            {t('Privacy')}
-          </button>
+          <Link to="/privacy">{t('Privacy')}</Link>
           <button type="button" onClick={() => setTopic('terms')}>
             {t('Terms')}
           </button>

@@ -2646,4 +2646,45 @@ export const fr: Dictionary = {
   'This sector is not one of the UR-CST neighbourhoods. Choose a village in another sector.':
     "Ce secteur ne fait pas partie des quartiers de l'UR-CST. Choisissez un village dans un autre secteur.",
   'Choose a sector from the list.': 'Choisissez un secteur dans la liste.',
+  'Privacy policy': 'Politique de confidentialité',
+  'Last updated: 13 December 2026': 'Dernière mise à jour : 13 décembre 2026',
+  'UR-CST Housing helps University of Rwanda, College of Science and Technology students find accommodation near campus. This page explains what information we keep, why, and what you can do about it.':
+    "UR-CST Housing aide les étudiants de l'Université du Rwanda, Collège des sciences et technologies, à trouver un logement près du campus. Cette page explique quelles informations nous conservons, pourquoi, et ce que vous pouvez faire.",
+  'What we collect': 'Ce que nous collectons',
+  'We only keep what the platform needs to work:':
+    'Nous ne conservons que ce dont la plateforme a besoin pour fonctionner :',
+  'Your account: full name, email address, phone number (if you give one), your role and a scrambled copy of your password. We never store your password itself.':
+    'Votre compte : nom complet, adresse e-mail, numéro de téléphone (si vous en donnez un), votre rôle et une version chiffrée de votre mot de passe. Nous ne conservons jamais le mot de passe lui-même.',
+  'Listings: the details, location pin and photos a landlord publishes.':
+    "Annonces : les détails, l'emplacement sur la carte et les photos publiés par un propriétaire.",
+  'Activity: properties you save, searches, viewing requests, messages to landlords, reviews, reports and messages to support.':
+    "Activité : logements enregistrés, recherches, demandes de visite, messages aux propriétaires, avis, signalements et messages à l'assistance.",
+  'Display settings and your saved list on this device are kept in your browser, not on our server.':
+    "Les réglages d'affichage et votre liste sur cet appareil sont conservés dans votre navigateur, pas sur notre serveur.",
+  'Signing in with Google': 'Connexion avec Google',
+  'If you choose Continue with Google, Google shares your name, email address and Google account ID with us. We use them only to create your account and sign you in. We do not see your Google password, and we do not read your Gmail, contacts, Drive or any other Google data.':
+    "Si vous choisissez Continuer avec Google, Google nous transmet votre nom, votre adresse e-mail et l'identifiant de votre compte Google. Nous les utilisons uniquement pour créer votre compte et vous connecter. Nous ne voyons pas votre mot de passe Google et ne lisons ni votre Gmail, ni vos contacts, ni votre Drive, ni aucune autre donnée Google.",
+  'Our use of information received from Google follows the Google API Services User Data Policy, including its Limited Use requirements.':
+    "L'utilisation des informations reçues de Google respecte la Politique relative aux données utilisateur des services API Google, y compris ses exigences d'utilisation limitée.",
+  'How we use it': 'Comment nous les utilisons',
+  'To run your account, show listings, pass your messages to the landlord you contact, send notifications you asked for (for example a password reset link or a reply to your inquiry), and let administrators review listings and handle reports.':
+    "Pour gérer votre compte, afficher les annonces, transmettre vos messages au propriétaire contacté, envoyer les notifications demandées (par exemple un lien de réinitialisation du mot de passe ou une réponse à votre demande), et permettre aux administrateurs d'examiner les annonces et de traiter les signalements.",
+  'We do not sell your information, show advertising, or share it with anyone for marketing.':
+    "Nous ne vendons pas vos informations, n'affichons pas de publicité et ne les partageons avec personne à des fins marketing.",
+  'Who can see it': 'Qui peut les voir',
+  "Landlords' phone numbers are shown only on their listings.":
+    "Les numéros de téléphone des propriétaires n'apparaissent que sur leurs annonces.",
+  'Your messages are visible only to the landlord you contact and to administrators handling a report.':
+    'Vos messages ne sont visibles que par le propriétaire contacté et par les administrateurs qui traitent un signalement.',
+  'Administrators can see account details to keep the platform safe.':
+    'Les administrateurs peuvent voir les informations des comptes pour assurer la sécurité de la plateforme.',
+  'The platform is hosted by service providers (Vercel, Render, Neon and Cloudflare) that store the data for us and may not use it for anything else.':
+    "La plateforme est hébergée par des prestataires (Vercel, Render, Neon et Cloudflare) qui stockent les données pour nous et ne peuvent pas les utiliser à d'autres fins.",
+  Cookies: 'Cookies',
+  'We use one cookie to keep you signed in. There are no advertising or tracking cookies.':
+    "Nous utilisons un seul cookie pour vous garder connecté. Il n'y a aucun cookie publicitaire ou de suivi.",
+  'Keeping or deleting your data': 'Conserver ou supprimer vos données',
+  'You can change your name, phone number and password on My account. To delete your account and the information linked to it, contact support from the email address on your account. We delete it within 30 days.':
+    "Vous pouvez modifier votre nom, votre numéro de téléphone et votre mot de passe dans Mon compte. Pour supprimer votre compte et les informations associées, contactez l'assistance depuis l'adresse e-mail de votre compte. Nous le supprimons sous 30 jours.",
+  'Questions about your information? Write to': 'Des questions sur vos informations ? Écrivez à',
 };
