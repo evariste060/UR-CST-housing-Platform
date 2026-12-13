@@ -8,6 +8,7 @@ import type {
   PublicSettings,
   SupportStatus,
   AdminListing,
+  AdminNeighbourhood,
   AdminListingDetail,
   AdminListingList,
   AdminReport,
@@ -376,6 +377,11 @@ export const api = {
   setSupportStatus: (id: string, status: SupportStatus) =>
     request<AdminSupportDetail>(`/admin/support/${encodeURIComponent(id)}`, 'PATCH', { status }),
   adminSettings: () => request<AdminSettings>('/admin/settings'),
+  adminNeighbourhoods: () => request<Items<AdminNeighbourhood>>('/admin/neighbourhoods'),
+  addNeighbourhood: (sectorCode: string) =>
+    request<AdminNeighbourhood>('/admin/neighbourhoods', 'POST', { sectorCode }),
+  removeNeighbourhood: (sectorCode: string) =>
+    request<AdminNeighbourhood>(`/admin/neighbourhoods/${id(sectorCode)}`, 'DELETE'),
   saveSettings: (input: PlatformSettingsInput) =>
     request<AdminSettings>('/admin/settings', 'PUT', input),
   settings: () => request<PublicSettings>('/settings'),

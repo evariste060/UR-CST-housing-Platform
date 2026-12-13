@@ -66,6 +66,10 @@ export function useAdminSupportMessage(id: string) {
   });
 }
 
+export function useAdminNeighbourhoods() {
+  return useQuery({ queryKey: [...ADMIN_KEY, 'neighbourhoods'], queryFn: api.adminNeighbourhoods });
+}
+
 export function useAdminSettings() {
   return useQuery({ queryKey: [...ADMIN_KEY, 'settings'], queryFn: api.adminSettings });
 }

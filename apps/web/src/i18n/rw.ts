@@ -2598,4 +2598,47 @@ export const rw: Dictionary = {
   'Your changes are published. Students can see them now.':
     'Impinduka zawe zashyizwe ahagaragara. Abanyeshuri barazibona ubu.',
   Administrator: 'Umuyobozi',
+  '{district} district · {km} km from campus': 'Akarere ka {district} · km {km} uvuye ku kigo',
+  '{name} ({km} km)': '{name} (km {km})',
+  '{name} is a neighbourhood again.': "{name} yongeye kuba agace k'abanyeshuri.",
+  '{name} was added. Landlords can now list houses there.':
+    "{name} yongeweho. Ba nyir'amazu bashobora kuhashyira amazu ubu.",
+  '{name} was removed from the neighbourhoods.': '{name} yakuwe mu duce.',
+  '1 listing': 'Itangazo 1',
+  'Add a neighbourhood': 'Ongeraho agace',
+  'Add at least one sector below, so landlords can list houses.':
+    "Ongeraho nibura umurenge umwe hepfo, kugira ngo ba nyir'amazu bashobore gushyiraho amazu.",
+  'Add neighbourhood': 'Ongeraho agace',
+  'Choose a sector to add.': 'Hitamo umurenge wo kongeraho.',
+  'Current neighbourhoods': 'Uduce duhari',
+  'Every sector in the City of Kigali is already added.':
+    "Imirenge yose y'Umujyi wa Kigali yamaze kongerwaho.",
+  'In use: remove or move its listings before removing it.':
+    'Birakoreshwa: banza ukureho cyangwa wimure amatangazo yaho mbere yo kuwukuraho.',
+  'Landlords can only list houses in these sectors. Nearest to campus first.':
+    "Ba nyir'amazu bashobora gushyira amazu muri iyi mirenge gusa. Iyegereye ikigo ni yo ibanza.",
+  'Loading the neighbourhoods': 'Turimo kuzana uduce',
+  'No listings': 'Nta matangazo',
+  'No neighbourhoods yet': 'Nta duce turashyirwaho',
+  'Remove neighbourhood': 'Kuraho agace',
+  'The neighbourhoods could not be loaded.': 'Uduce ntitwabashije kuboneka.',
+  'Landlords will no longer be able to choose {name} for a listing. You can add it again at any time.':
+    "Ba nyir'amazu ntibazongera guhitamo {name} ku itangazo. Ushobora kongera kuwongeraho igihe icyo ari cyo cyose.",
+  'Pick an official sector of the City of Kigali. Names come from the official list and cannot be changed.':
+    "Hitamo umurenge wemewe w'Umujyi wa Kigali. Amazina ava ku rutonde rwemewe kandi ntashobora guhindurwa.",
+  'Choose which official sectors are UR-CST neighbourhoods. Landlords can only list houses in these, and the list changes straight away.':
+    "Hitamo imirenge yemewe izaba uduce twa UR-CST. Ba nyir'amazu bashobora gushyira amazu muri utwo duce gusa, kandi urutonde ruhinduka ako kanya.",
+  '{fullName} added the neighbourhood {name}': '{fullName} yongeyeho agace {name}',
+  '{fullName} removed the neighbourhood {name}': '{fullName} yakuyeho agace {name}',
+  '{name} is already a neighbourhood.': '{name} isanzwe ari agace.',
+  '{name} is not on the neighbourhood list.': "{name} ntiri ku rutonde rw'uduce.",
+  '{name} cannot be removed because 1 listing is there. Remove or move that listing first.':
+    '{name} ntishobora gukurwaho kuko hari itangazo 1. Banza ukureho cyangwa wimure iryo tangazo.',
+  '{name} cannot be removed because {count} listings are there. Remove or move those listings first.':
+    '{name} ntishobora gukurwaho kuko hari amatangazo {count}. Banza ukureho cyangwa wimure ayo matangazo.',
+  'This sector is not in the official list. Choose it again.':
+    'Uyu murenge ntuli ku rutonde rwemewe. Ongera uwuhitemo.',
+  'This sector is not one of the UR-CST neighbourhoods. Choose a village in another sector.':
+    'Uyu murenge si umwe mu duce twa UR-CST. Hitamo umudugudu wo mu wundi murenge.',
+  'Choose a sector from the list.': 'Hitamo umurenge uri ku rutonde.',
 };

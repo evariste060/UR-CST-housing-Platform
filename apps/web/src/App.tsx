@@ -7,6 +7,7 @@ import { AdminListingDetailPage } from './pages/admin/ListingDetailPage';
 import { AdminReportsPage } from './pages/admin/ReportsPage';
 import { AdminReviewPage } from './pages/admin/ReviewPage';
 import { AdminSettingsPage } from './pages/admin/SettingsPage';
+import { NeighbourhoodsPage } from './pages/admin/NeighbourhoodsPage';
 import { AdminSupportDetailPage } from './pages/admin/SupportDetailPage';
 import { AdminSupportPage } from './pages/admin/SupportPage';
 import { AdminUsersPage } from './pages/admin/UsersPage';
@@ -129,6 +130,7 @@ export function App() {
           <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
           <Route path="/admin/audit-log" element={<AdminAuditLogPage />} />
           <Route path="/admin/support/:id" element={<AdminSupportDetailPage />} />
+          <Route path="/admin/neighbourhoods" element={<NeighbourhoodsPage />} />
           <Route path="/admin/settings" element={<AdminSettingsPage />} />
           <Route path="/admin/account" element={<AccountPage />} />
         </Route>

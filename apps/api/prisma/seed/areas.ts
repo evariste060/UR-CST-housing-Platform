@@ -52,3 +52,24 @@ export async function loadAreas(prisma: PrismaClient) {
   }
   return prisma.area.count();
 }
+
+/** The starting UR-CST neighbourhoods: sectors within 5 km of campus. */
+export const STARTING_NEIGHBOURHOOD_KM = 5;
+
+/**
+ * Adds the starting neighbourhoods, and every sector that already has a listing, so no listing is
+ * outside the list. Safe to run again: sectors already on the list are kept.
+ */
+export async function loadNeighbourhoods(prisma: PrismaClient) {
+  const sectors = await prisma.area.findMany({
+    where: {
+      level: 'SECTOR',
+      OR: [{ distanceKm: { lte: STARTING_NEIGHBOURHOOD_KM } }, { sectorProperties: { some: {} } }],
+    },
+    select: { code: true },
+  });
+  await prisma.neighbourhood.createMany({
+    data: sectors.map(({ code }) => ({ sectorCode: code })),
+    skipDuplicates: true,
+  });
+}

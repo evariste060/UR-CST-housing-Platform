@@ -143,3 +143,26 @@ export interface AdminUserDetail extends AdminUser {
   /** Listings for a landlord, inquiries sent for a student. */
   count: number;
 }
+
+// ----- Neighbourhoods -----
+
+/** An official sector, and whether an administrator has added it as a UR-CST neighbourhood. */
+export interface AdminNeighbourhood {
+  /** The sector's official code. */
+  code: string;
+  name: string;
+  districtName: string;
+  /** From the middle of the sector to campus. */
+  distanceKm: number;
+  added: boolean;
+  addedAt: string | null;
+  /** Listings in this sector that are not deleted, drafts included. */
+  listingCount: number;
+}
+
+export const neighbourhoodInputSchema = z.object({
+  sectorCode: z
+    .string({ error: 'Choose a sector from the list.' })
+    .regex(/^\d{4}$/, 'Choose a sector from the list.'),
+});
+export type NeighbourhoodInput = z.infer<typeof neighbourhoodInputSchema>;

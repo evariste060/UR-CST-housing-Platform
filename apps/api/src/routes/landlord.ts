@@ -481,6 +481,17 @@ export function landlordRouter(storage: Storage) {
         areaCode: 'Please choose the village, down from the district.',
       });
     }
+    // A listing already in a sector keeps it; a new place must be in a UR-CST neighbourhood.
+    const sectorCode = sectorCodeOf(village.code);
+    if (row.sectorCode !== sectorCode) {
+      const neighbourhood = await prisma.neighbourhood.findUnique({ where: { sectorCode } });
+      if (!neighbourhood) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'Please check the highlighted fields.', {
+          areaCode:
+            'This sector is not one of the UR-CST neighbourhoods. Choose a village in another sector.',
+        });
+      }
+    }
     const coords = values.coords!;
 
     const removed = row.photos.filter(({ pendingRemove }) => pendingRemove);
@@ -526,7 +537,7 @@ export function landlordRouter(storage: Storage) {
           rooms: values.rooms,
           description: values.description.trim(),
           villageCode: village.code,
-          sectorCode: sectorCodeOf(village.code),
+          sectorCode,
           latitude: coords.lat,
           longitude: coords.lng,
           distanceKm: distanceKm(coords),

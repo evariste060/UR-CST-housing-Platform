@@ -88,6 +88,9 @@ Legend: 🌐 anyone · 🎓 student · 🏠 landlord (own resources only) · �
 | POST | /admin/support/:id/replies | `{ message (1–2000) }`. Saves the reply, emails it to the sender through the `mailer`, sends a SUPPORT_REPLIED notification if they have an account, moves NEW to IN_PROGRESS and is logged. |
 | PATCH | /admin/support/:id | `{ status }`. Logged when it changes. The web offers Undo. |
 | GET | /admin/settings | The platform settings, with who changed them last and when. |
+| GET | /admin/neighbourhoods | All 35 official sectors, nearest to campus first: `{ items: [{ code, name, districtName, distanceKm, added, addedAt, listingCount }] }`. `listingCount` counts listings that are not deleted, drafts included. |
+| POST | /admin/neighbourhoods | `{ sectorCode }` (4 digits, an official sector). Adds it as a UR-CST neighbourhood; 409 ALREADY_ADDED if it is already one. Logged as NEIGHBOURHOOD_ADDED. |
+| DELETE | /admin/neighbourhoods/:code | Removes it from the list; 409 NEIGHBOURHOOD_IN_USE while any listing is there, 404 if it is not on the list. Logged as NEIGHBOURHOOD_REMOVED. The web offers Undo. |
 | PUT | /admin/settings | `{ supportEmail, supportPhone ('' or 9+ digits), announcementOn, announcementText (≤ 300, required when on), announcementTone: INFO\|WARNING }`. Logged as SETTINGS_CHANGED. |
 
 ## Notifications

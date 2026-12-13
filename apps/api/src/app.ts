@@ -25,6 +25,7 @@ import {
   studentViewingsRouter,
 } from './routes/viewings';
 import { adminRouter } from './routes/admin';
+import { adminNeighbourhoodsRouter } from './routes/adminNeighbourhoods';
 import { adminSupportRouter } from './routes/adminSupport';
 import { areasRouter } from './routes/areas';
 import { authRouter } from './routes/auth';
@@ -85,6 +86,7 @@ export function createApp({
   app.use('/api/search', searchRouter);
   app.use('/api/notifications', notificationsRouter);
   app.use('/api/admin', adminSupportRouter(mailer));
+  app.use('/api/admin', adminNeighbourhoodsRouter());
   app.use('/api/admin', adminRouter());
   app.use('/api/admin', adminReportsRouter(privateStorage));
   app.use('/api/admin', adminVerificationRouter(privateStorage));

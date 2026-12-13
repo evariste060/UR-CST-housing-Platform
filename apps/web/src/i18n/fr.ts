@@ -2603,4 +2603,47 @@ export const fr: Dictionary = {
   'Your changes are published. Students can see them now.':
     'Vos modifications sont publiées. Les étudiants peuvent les voir maintenant.',
   Administrator: 'Administrateur',
+  '{district} district · {km} km from campus': 'District de {district} · {km} km du campus',
+  '{name} ({km} km)': '{name} ({km} km)',
+  '{name} is a neighbourhood again.': '{name} est de nouveau un quartier.',
+  '{name} was added. Landlords can now list houses there.':
+    '{name} a été ajouté. Les propriétaires peuvent maintenant y publier des logements.',
+  '{name} was removed from the neighbourhoods.': '{name} a été retiré des quartiers.',
+  '1 listing': '1 annonce',
+  'Add a neighbourhood': 'Ajouter un quartier',
+  'Add at least one sector below, so landlords can list houses.':
+    'Ajoutez au moins un secteur ci-dessous pour que les propriétaires puissent publier des logements.',
+  'Add neighbourhood': 'Ajouter le quartier',
+  'Choose a sector to add.': 'Choisissez un secteur à ajouter.',
+  'Current neighbourhoods': 'Quartiers actuels',
+  'Every sector in the City of Kigali is already added.':
+    'Tous les secteurs de la Ville de Kigali sont déjà ajoutés.',
+  'In use: remove or move its listings before removing it.':
+    'Utilisé : retirez ou déplacez ses annonces avant de le retirer.',
+  'Landlords can only list houses in these sectors. Nearest to campus first.':
+    'Les propriétaires ne peuvent publier des logements que dans ces secteurs. Les plus proches du campus en premier.',
+  'Loading the neighbourhoods': 'Chargement des quartiers',
+  'No listings': 'Aucune annonce',
+  'No neighbourhoods yet': "Aucun quartier pour l'instant",
+  'Remove neighbourhood': 'Retirer le quartier',
+  'The neighbourhoods could not be loaded.': "Les quartiers n'ont pas pu être chargés.",
+  'Landlords will no longer be able to choose {name} for a listing. You can add it again at any time.':
+    "Les propriétaires ne pourront plus choisir {name} pour une annonce. Vous pouvez l'ajouter à nouveau à tout moment.",
+  'Pick an official sector of the City of Kigali. Names come from the official list and cannot be changed.':
+    'Choisissez un secteur officiel de la Ville de Kigali. Les noms viennent de la liste officielle et ne peuvent pas être modifiés.',
+  'Choose which official sectors are UR-CST neighbourhoods. Landlords can only list houses in these, and the list changes straight away.':
+    "Choisissez les secteurs officiels qui sont des quartiers de l'UR-CST. Les propriétaires ne peuvent publier des logements que dans ceux-ci, et la liste change immédiatement.",
+  '{fullName} added the neighbourhood {name}': '{fullName} a ajouté le quartier {name}',
+  '{fullName} removed the neighbourhood {name}': '{fullName} a retiré le quartier {name}',
+  '{name} is already a neighbourhood.': '{name} est déjà un quartier.',
+  '{name} is not on the neighbourhood list.': "{name} n'est pas dans la liste des quartiers.",
+  '{name} cannot be removed because 1 listing is there. Remove or move that listing first.':
+    "{name} ne peut pas être retiré car 1 annonce s'y trouve. Retirez ou déplacez d'abord cette annonce.",
+  '{name} cannot be removed because {count} listings are there. Remove or move those listings first.':
+    "{name} ne peut pas être retiré car {count} annonces s'y trouvent. Retirez ou déplacez d'abord ces annonces.",
+  'This sector is not in the official list. Choose it again.':
+    "Ce secteur n'est pas dans la liste officielle. Choisissez-le à nouveau.",
+  'This sector is not one of the UR-CST neighbourhoods. Choose a village in another sector.':
+    "Ce secteur ne fait pas partie des quartiers de l'UR-CST. Choisissez un village dans un autre secteur.",
+  'Choose a sector from the list.': 'Choisissez un secteur dans la liste.',
 };

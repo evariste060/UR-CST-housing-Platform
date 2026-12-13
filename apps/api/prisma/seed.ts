@@ -19,7 +19,7 @@ import {
   supportMessages,
   users,
 } from './seed/data';
-import { loadAreas } from './seed/areas';
+import { loadAreas, loadNeighbourhoods } from './seed/areas';
 import { photo } from './seed/photos';
 
 const BCRYPT_ROUNDS = 10;
@@ -66,6 +66,8 @@ async function main(prisma: PrismaClient) {
     },
     { timeout: 30_000 },
   );
+  // After the listings, so every sector with a demo listing is on the list.
+  await loadNeighbourhoods(prisma);
 
   console.log(
     `Seeded ${areaCount} places, ${users.length} users, ${properties.length} properties and ${photos.length} photos.`,

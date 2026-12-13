@@ -11,6 +11,8 @@ import { t, tNode } from '../../i18n';
 const ACTIVITY_ICONS: Record<string, IconName> = {
   LISTING_SUBMITTED: 'doc',
   LISTING_UPDATED: 'edit',
+  NEIGHBOURHOOD_ADDED: 'pin',
+  NEIGHBOURHOOD_REMOVED: 'pin',
   LISTING_APPROVED: 'shieldcheck',
   LISTING_CHANGES_REQUESTED: 'edit',
   LISTING_REJECTED: 'x',

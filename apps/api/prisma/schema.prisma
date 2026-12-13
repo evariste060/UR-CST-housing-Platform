@@ -177,8 +177,17 @@ model Area {
   sectorProperties  Property[]        @relation("PropertySector")
   villageProperties Property[]        @relation("PropertyVillage")
   roommateProfiles  RoommateProfile[]
+  neighbourhood     Neighbourhood?
 
   @@index([parentCode])
+}
+
+/// The official sectors an administrator has added as UR-CST neighbourhoods. Landlords can only
+/// list houses in these. The places themselves stay fixed reference data; this is only a choice.
+model Neighbourhood {
+  sectorCode String   @id
+  sector     Area     @relation(fields: [sectorCode], references: [code])
+  addedAt    DateTime @default(now())
 }
 
 model Property {

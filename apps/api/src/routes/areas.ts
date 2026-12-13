@@ -31,10 +31,19 @@ const areaNotFound = () =>
 
 export const areasRouter = Router();
 
-/** The places inside one place, A to Z. Without a parent, the provinces. */
+/** The places inside one place, A to Z. Without a parent, the provinces. Sectors: neighbourhoods only. */
 areasRouter.get('/', async (req, res) => {
   const { parent, page, pageSize } = parseQuery(areaChildrenQuerySchema, req.query);
-  const where: Prisma.AreaWhereInput = parent ? { parentCode: parent } : { parentCode: null };
+  // Landlords can only list houses in the UR-CST neighbourhoods an administrator has added, so
+  // only those sectors, and the districts that hold them, are offered.
+  const where: Prisma.AreaWhereInput = {
+    ...(parent ? { parentCode: parent } : { parentCode: null }),
+    OR: [
+      { level: { notIn: ['DISTRICT', 'SECTOR'] } },
+      { level: 'SECTOR', neighbourhood: { isNot: null } },
+      { level: 'DISTRICT', children: { some: { neighbourhood: { isNot: null } } } },
+    ],
+  };
 
   const [rows, total] = await prisma.$transaction([
     prisma.area.findMany({

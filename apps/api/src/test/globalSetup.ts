@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process';
 import { PrismaClient } from '@prisma/client';
-import { loadAreas } from '../../prisma/seed/areas';
+import { loadAreas, loadNeighbourhoods } from '../../prisma/seed/areas';
 import { assertTestDatabase, TEST_DATABASE_URL } from './testDatabase';
 
 export default async function setup() {
@@ -20,6 +20,7 @@ export default async function setup() {
   const prisma = new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
   try {
     await loadAreas(prisma);
+    await loadNeighbourhoods(prisma);
   } finally {
     await prisma.$disconnect();
   }

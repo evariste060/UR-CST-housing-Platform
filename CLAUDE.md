@@ -46,7 +46,7 @@ This is a Human-Centered Design (HCD) university project by NKURUNZIZA Evariste.
 - No rent payment, booking confirmation or contracts in the MVP.
 - Compare: 2 to 4 properties. At 5, show "You can compare up to four properties at a time."
 - Editing an approved listing keeps it APPROVED: the landlord publishes the changes and students see them straight away (logged as LISTING_UPDATED). New listings, and listings with requested changes or a rejection, still go to PENDING for an admin.
-- Every listing has an official village (province → district → sector → cell → village) and a map pin placed by the landlord. Distance to campus comes from the pin. Places are fixed reference data, not edited in the app.
+- Every listing has an official village (province → district → sector → cell → village) and a map pin placed by the landlord. Distance to campus comes from the pin. Places are fixed reference data, not edited in the app. An administrator chooses which official sectors are UR-CST neighbourhoods (Admin → Neighbourhoods), and landlords can only list houses in those; a neighbourhood with listings cannot be removed.
 - Every important action gives feedback (toast or inline message). Destructive or moderation actions ask for confirmation. Availability changes and deletions offer Undo.
 
 ## Accessibility and HCD requirements (apply on every screen)

@@ -62,6 +62,7 @@ const STATIC_TRAILS: Record<string, Crumb[]> = {
   '/admin/analytics': [ADMIN, { label: 'Analytics' }],
   '/admin/audit-log': [ADMIN, { label: 'Audit log' }],
   '/admin/support': [ADMIN, { label: 'Support' }],
+  '/admin/neighbourhoods': [ADMIN, { label: 'Neighbourhoods' }],
   '/admin/settings': [ADMIN, { label: 'Settings' }],
   '/admin/account': [ADMIN, { label: 'My account' }],
 };
@@ -230,6 +231,13 @@ export const QUICK_FIND_PAGES: QuickFindPage[] = [
   page('House viewings', '/admin/activity', 'clock', ['ADMIN'], 'bookings visits'),
   page('Housing analytics', '/admin/analytics', 'layers', ['ADMIN'], 'statistics numbers'),
   page('Audit log', '/admin/audit-log', 'doc', ['ADMIN'], 'history actions'),
+  page(
+    'Neighbourhoods',
+    '/admin/neighbourhoods',
+    'pin',
+    ['ADMIN'],
+    'sectors areas places locations add remove',
+  ),
   page('Support messages', '/admin/support', 'help', ['ADMIN'], 'help contact inbox reply'),
   page('My account', '/admin/account', 'user', ['ADMIN'], 'profile name email password change'),
   page(
