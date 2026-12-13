@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "build": "prisma generate",
+    "start": "prisma migrate deploy && tsx src/server.ts",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset --force",
@@ -15,6 +17,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
     "@prisma/client": "~6.19.0",
     "@urcst/shared": "*",
     "bcrypt": "^6.0.0",

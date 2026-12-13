@@ -18,6 +18,17 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().optional(),
+  // How many proxies sit in front of the API (Vercel and Render in production), so rate limits
+  // see each visitor's own address. 0 when the API is reached directly.
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  // Optional. Cloudflare R2 for photos and private documents. Without them, files are kept in
+  // apps/api/uploads and apps/api/private.
+  R2_ACCOUNT_ID: z.string().optional(),
+  R2_ACCESS_KEY_ID: z.string().optional(),
+  R2_SECRET_ACCESS_KEY: z.string().optional(),
+  R2_PUBLIC_BUCKET: z.string().optional(),
+  R2_PUBLIC_URL: z.url().or(z.literal('')).optional(),
+  R2_PRIVATE_BUCKET: z.string().optional(),
 });
 
 const result = envSchema.safeParse(process.env);

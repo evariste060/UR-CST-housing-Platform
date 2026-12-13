@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import express from 'express';
+import { env } from './env';
 import { AppError, errorHandler } from './lib/errors';
 import { googleVerifier, type GoogleVerifier } from './lib/google';
 import { createMailer, type Mailer } from './lib/mailer';
@@ -60,6 +61,7 @@ export function createApp({
   const app = express();
 
   app.disable('x-powered-by');
+  if (env.TRUST_PROXY > 0) app.set('trust proxy', env.TRUST_PROXY);
   app.use(express.json());
   app.use(cookieParser());
 
