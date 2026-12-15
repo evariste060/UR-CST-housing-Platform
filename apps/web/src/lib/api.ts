@@ -1,5 +1,12 @@
 import type {
   GoogleAuthInput,
+  LandlordRecord,
+  LandlordRegister,
+  RegisterQuery,
+  StudentRecord,
+  StudentRegister,
+  SystemReport,
+  SystemReportQuery,
   GoogleAuthResponse,
   AdminSettings,
   AdminSupportDetail,
@@ -506,6 +513,23 @@ export const api = {
     `/api/admin/verifications/${id(requestId)}/documents/${id(documentId)}`,
 
   adminAnalytics: () => request<HousingAnalytics>('/admin/analytics'),
+  systemReport: (query: SystemReportQuery) =>
+    request<SystemReport>(`/admin/system-report?${new URLSearchParams(query)}`),
+  /** A link that downloads the report as a PDF or an Excel file. */
+  systemReportExport: (query: SystemReportQuery, kind: 'pdf' | 'xlsx') =>
+    `/api/admin/system-report/export.${kind}?${new URLSearchParams(query)}`,
+  studentRegister: ({ q, status, page, pageSize }: RegisterQuery) =>
+    request<StudentRegister>(
+      `/admin/system-report/students?${new URLSearchParams({ q, status, page: String(page), pageSize: String(pageSize) })}`,
+    ),
+  landlordRegister: ({ q, status, page, pageSize }: RegisterQuery) =>
+    request<LandlordRegister>(
+      `/admin/system-report/landlords?${new URLSearchParams({ q, status, page: String(page), pageSize: String(pageSize) })}`,
+    ),
+  studentRecord: (studentId: string) =>
+    request<StudentRecord>(`/admin/system-report/students/${id(studentId)}`),
+  landlordRecord: (landlordId: string) =>
+    request<LandlordRecord>(`/admin/system-report/landlords/${id(landlordId)}`),
   auditLog: (target: string, q: string, page: number, pageSize: number) =>
     request<AuditLogList>(`/admin/audit-log?${qs({ target, q, page, pageSize })}`),
   landlordAnalytics: () => request<LandlordAnalytics>('/landlord/analytics'),

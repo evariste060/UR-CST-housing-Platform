@@ -14,6 +14,7 @@ import { AdminSupportPage } from './pages/admin/SupportPage';
 import { AdminUsersPage } from './pages/admin/UsersPage';
 import { AdminActivityPage } from './pages/admin/ActivityPage';
 import { AdminAnalyticsPage } from './pages/admin/AnalyticsPage';
+import { AdminPlatformReportPage } from './pages/admin/PlatformReportPage';
 import { AdminAuditLogPage } from './pages/admin/AuditLogPage';
 import { AdminReviewsPage } from './pages/admin/ReviewsPage';
 import { AdminVerificationsPage } from './pages/admin/VerificationsPage';
@@ -130,6 +131,7 @@ export function App() {
           <Route path="/admin/reviews" element={<AdminReviewsPage />} />
           <Route path="/admin/activity" element={<AdminActivityPage />} />
           <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
+          <Route path="/admin/platform-report" element={<AdminPlatformReportPage />} />
           <Route path="/admin/audit-log" element={<AdminAuditLogPage />} />
           <Route path="/admin/support/:id" element={<AdminSupportDetailPage />} />
           <Route path="/admin/neighbourhoods" element={<NeighbourhoodsPage />} />

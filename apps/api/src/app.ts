@@ -9,6 +9,7 @@ import { localPrivateStorage, type PrivateStorage } from './lib/privateStorage';
 import { localStorage, type Storage } from './lib/storage';
 import { adminReportsRouter } from './routes/adminReports';
 import { adminAnalyticsRouter, landlordAnalyticsRouter } from './routes/analytics';
+import { systemReportRouter } from './routes/systemReport';
 import { myReportsRouter } from './routes/myReports';
 import {
   adminReviewsRouter,
@@ -87,6 +88,7 @@ export function createApp({
   app.use('/api/areas', areasRouter);
   app.use('/api/search', searchRouter);
   app.use('/api/notifications', notificationsRouter);
+  app.use('/api/admin/system-report', systemReportRouter());
   app.use('/api/admin', adminSupportRouter(mailer));
   app.use('/api/admin', adminNeighbourhoodsRouter());
   app.use('/api/admin', adminRouter());

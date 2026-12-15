@@ -32,6 +32,7 @@ const ADMIN_ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: '/admin/neighbourhoods', label: 'Neighbourhoods', icon: 'pin' },
   { to: '/admin/activity', label: 'Viewings', icon: 'clock' },
   { to: '/admin/analytics', label: 'Analytics', icon: 'layers' },
+  { to: '/admin/platform-report', label: 'Platform report', icon: 'doc' },
   { to: '/admin/audit-log', label: 'Audit log', icon: 'doc' },
   { to: '/admin/support', label: 'Support', icon: 'help' },
   { to: '/admin/settings', label: 'Settings', icon: 'palette' },
