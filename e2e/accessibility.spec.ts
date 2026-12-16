@@ -308,7 +308,7 @@ test.describe('accessibility scan', () => {
 
     await page.goto('/admin/reports');
     await page
-      .getByRole('button', { name: /^Resolve the report/ })
+      .getByRole('button', { name: /^Resolve the claim/ })
       .first()
       .click();
     await expect(page.getByRole('alertdialog')).toBeVisible();

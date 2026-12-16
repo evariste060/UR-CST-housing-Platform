@@ -48,34 +48,34 @@ const DECISION_COPY: Record<
 > = {
   UNDER_INVESTIGATION: {
     button: 'Start investigating',
-    title: 'Start investigating this report?',
-    body: 'The reporter will see that the report is under investigation.',
+    title: 'Start investigating this claim?',
+    body: 'The person who made the claim will see that it is under investigation.',
     confirm: 'Start investigating',
-    success: 'Marked as under investigation. The reporter was told.',
+    success: 'Marked as under investigation. The person who made the claim was told.',
   },
   INFO_REQUIRED: {
-    button: 'Ask the reporter',
-    title: 'Ask the reporter for more information',
-    body: 'The reporter will see your question and can answer from My reports.',
+    button: 'Ask the person who made the claim',
+    title: 'Ask the person who made the claim for more information',
+    body: 'The person who made the claim will see your question and can answer from My claims.',
     confirm: 'Send question',
     note: 'Your question',
-    success: 'Question sent to the reporter.',
+    success: 'Question sent to the person who made the claim.',
   },
   RESOLVED: {
     button: 'Resolve',
-    title: 'Resolve this report?',
-    body: 'Use this when you have dealt with the problem. Your note stays internal. The reporter only sees that it was resolved.',
-    confirm: 'Resolve report',
+    title: 'Resolve this claim?',
+    body: 'Use this when you have dealt with the problem. Your note stays internal. The person who made the claim only sees that it was resolved.',
+    confirm: 'Resolve claim',
     note: 'Internal note',
-    success: 'Report resolved. The reporter was told.',
+    success: 'Claim resolved. The person who made the claim was told.',
   },
   DISMISSED: {
     button: 'Dismiss',
-    title: 'Dismiss this report?',
+    title: 'Dismiss this claim?',
     body: 'Use this when the listing is correct. Your note stays internal.',
-    confirm: 'Dismiss report',
+    confirm: 'Dismiss claim',
     note: 'Internal note',
-    success: 'Report dismissed. The reporter was told.',
+    success: 'Claim dismissed. The person who made the claim was told.',
   },
 };
 
@@ -102,13 +102,13 @@ function ReportDetails({ reportId, onClose }: { reportId: string; onClose: () =>
   if (isError) {
     return (
       <Modal
-        title={t('Report')}
+        title={t('Claim')}
         icon="flag"
         onClose={onClose}
         footer={<Button onClick={onClose}>{t('Close')}</Button>}
       >
         <ErrorState
-          title={t('This report could not be loaded.')}
+          title={t('This claim could not be loaded.')}
           text={t('Check your connection, then try again.')}
           actions={<Button onClick={() => void refetch()}>{t('Try again')}</Button>}
         />
@@ -118,7 +118,7 @@ function ReportDetails({ reportId, onClose }: { reportId: string; onClose: () =>
   if (!report) {
     return (
       <Modal
-        title={t('Report')}
+        title={t('Claim')}
         icon="flag"
         onClose={onClose}
         footer={<Button onClick={onClose}>{t('Close')}</Button>}
@@ -253,7 +253,7 @@ function ReportDetails({ reportId, onClose }: { reportId: string; onClose: () =>
   return (
     <Modal
       wide
-      title={t('Report: {title}', { title: property.title })}
+      title={t('Claim: {title}', { title: property.title })}
       icon="flag"
       onClose={onClose}
       footer={
@@ -286,7 +286,7 @@ function ReportDetails({ reportId, onClose }: { reportId: string; onClose: () =>
       </div>
       <dl className="m-0 mt-3 grid gap-3 phone:grid-cols-2">
         <Fact label="Reason">{tNode(REPORT_REASON_LABELS[report.reason])}</Fact>
-        <Fact label="Reported by">{tNode(report.reporter)}</Fact>
+        <Fact label="Claim made by">{tNode(report.reporter)}</Fact>
         <Fact label="Date">{tNode(formatDate(report.createdAt))}</Fact>
         <Fact label="Landlord">{landlord.name}</Fact>
         <Fact label="Listed details">
@@ -324,7 +324,7 @@ function ReportDetails({ reportId, onClose }: { reportId: string; onClose: () =>
           label: item.status
             ? REPORT_STATUS_LABELS[item.status]
             : item.by === 'REPORTER'
-              ? 'Reporter replied'
+              ? 'The person who made the claim replied'
               : 'Note',
           note: item.note,
           by: item.by,
@@ -418,7 +418,7 @@ function ListingReports() {
   const page = Math.max(1, Number(params.get('page')) || 1);
   const openId = params.get('open');
   const { data, isError, refetch } = useQuery({
-    queryKey: ['admin', 'reports', status, reason, page],
+    queryKey: ['admin', 'claims', status, reason, page],
     queryFn: () => api.adminReports(status, reason, page, ADMIN_PAGE_SIZE),
     placeholderData: keepPreviousData,
   });
@@ -437,7 +437,7 @@ function ListingReports() {
       return (
         <ErrorState
           icon="wifi"
-          title={t('Unable to load reports.')}
+          title={t('Unable to load claims.')}
           text={t('Check your internet connection, then try again.')}
           actions={
             <Button icon="refresh" onClick={() => void refetch()}>
@@ -447,19 +447,19 @@ function ListingReports() {
         />
       );
     }
-    if (!data) return <ListSkeleton label={t('Loading reports')} />;
+    if (!data) return <ListSkeleton label={t('Loading claims')} />;
     if (data.items.length === 0) {
       return status === 'open' ? (
         <EmptyState
           icon="flag"
-          title={t('No open reports')}
-          text={t('Every report has been handled.')}
+          title={t('No open claims')}
+          text={t('Every claim has been handled.')}
         />
       ) : (
         <EmptyState
           icon="flag"
           title={t('Nothing here yet')}
-          text={t('Closed reports appear here.')}
+          text={t('Closed claims appear here.')}
         />
       );
     }
@@ -492,10 +492,10 @@ function ListingReports() {
               <Button
                 size="sm"
                 variant="secondary"
-                aria-label={t('Open report on {title}', { title: report.property.title })}
+                aria-label={t('Open claim about {title}', { title: report.property.title })}
                 onClick={() => update({ open: report.id })}
               >
-                {t('Open report')}
+                {t('Open claim')}
               </Button>
             </li>
           ))}
@@ -505,8 +505,8 @@ function ListingReports() {
             page={page}
             pageSize={ADMIN_PAGE_SIZE}
             total={data.total}
-            noun={t('reports')}
-            label={t('Report pages')}
+            noun={t('claims')}
+            label={t('Claim pages')}
             onChange={(next) => update({ page: String(next) })}
           />
         )}
@@ -518,7 +518,7 @@ function ListingReports() {
     <>
       <div className="mb-4 flex flex-col gap-3">
         <CountTabs
-          label={t('Report status')}
+          label={t('Claim status')}
           value={status}
           options={STATUS_TABS}
           counts={data?.counts}
@@ -557,7 +557,7 @@ function ContentDecisionDialog({
   return (
     <Modal
       alert
-      title={decision === 'RESOLVED' ? t('Act on this report?') : t('Dismiss this report?')}
+      title={decision === 'RESOLVED' ? t('Act on this claim?') : t('Dismiss this claim?')}
       icon="flag"
       tone={decision === 'RESOLVED' ? 'success' : 'primary'}
       onClose={onClose}
@@ -576,7 +576,7 @@ function ContentDecisionDialog({
               onSave(note.trim(), canHide && hide);
             }}
           >
-            {decision === 'RESOLVED' ? t('Save decision') : t('Dismiss report')}
+            {decision === 'RESOLVED' ? t('Save decision') : t('Dismiss claim')}
           </Button>
         </>
       }
@@ -638,11 +638,11 @@ function ContentReportRow({ report }: { report: AdminContentReport }) {
           {target.text}
         </blockquote>
       ) : (
-        <p className="t-support m-0">{t('The reported content no longer exists.')}</p>
+        <p className="t-support m-0">{t('The content this claim is about no longer exists.')}</p>
       )}
       {report.details && (
         <p className="m-0">
-          <b>{t('Reporter says:')}</b> {report.details}
+          <b>{t('The person who made the claim says:')}</b> {report.details}
         </p>
       )}
       {report.adminNote && (
@@ -678,7 +678,7 @@ function ContentReportRow({ report }: { report: AdminContentReport }) {
             setDeciding(null);
             act(
               () => api.decideContentReport(report.id, { decision, note, hide }),
-              decision === 'RESOLVED' ? 'Decision saved.' : 'Report dismissed.',
+              decision === 'RESOLVED' ? 'Decision saved.' : 'Claim dismissed.',
             );
           }}
         />
@@ -701,7 +701,7 @@ function ContentReports() {
     <>
       <div className="mb-4 flex flex-col gap-3">
         <CountTabs
-          label={t('Report status')}
+          label={t('Claim status')}
           value={status}
           options={[
             { value: 'OPEN', label: 'Open' },
@@ -730,17 +730,17 @@ function ContentReports() {
       </div>
       {isError ? (
         <ErrorState
-          title={t('Unable to load reports.')}
+          title={t('Unable to load claims.')}
           text={t('Check your internet connection, then try again.')}
           actions={<Button onClick={() => void refetch()}>{t('Try again')}</Button>}
         />
       ) : !data ? (
-        <ListSkeleton label={t('Loading reports')} />
+        <ListSkeleton label={t('Loading claims')} />
       ) : data.items.length === 0 ? (
         <EmptyState
           icon="flag"
           title={t('Nothing to show')}
-          text={t('Reports about reviews and roommate profiles appear here.')}
+          text={t('Claims about reviews and roommate profiles appear here.')}
         />
       ) : (
         <div className="flex flex-col gap-4">
@@ -754,8 +754,8 @@ function ContentReports() {
               page={page}
               pageSize={ADMIN_PAGE_SIZE}
               total={data.total}
-              noun={t('reports')}
-              label={t('Report pages')}
+              noun={t('claims')}
+              label={t('Claim pages')}
               onChange={setPage}
             />
           )}
@@ -773,15 +773,15 @@ export function AdminReportsPage() {
     <main className="page" id="main">
       <div className="page-head">
         <div>
-          <h1 className="t-page">{t('Reports')}</h1>
+          <h1 className="t-page">{t('Claims')}</h1>
           <p className="muted m-0">
-            {t('Investigate reports about listings, reviews and roommate profiles.')}
+            {t('Investigate claims about listings, reviews and roommate profiles.')}
           </p>
         </div>
       </div>
       <div className="mb-4">
         <CountTabs
-          label={t('What was reported')}
+          label={t('What the claim is about')}
           value={tab}
           options={[
             { value: 'listings', label: 'Listings' },

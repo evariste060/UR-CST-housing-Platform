@@ -36,7 +36,7 @@ const ACTIVITY_ICONS: Record<string, IconName> = {
 const QUICK: { to: string; label: string; icon: IconName }[] = [
   { to: '/admin/review', label: 'Review listings', icon: 'shieldcheck' },
   { to: '/admin/users', label: 'Manage users', icon: 'users' },
-  { to: '/admin/reports', label: 'Reported properties', icon: 'flag' },
+  { to: '/admin/reports', label: 'Properties with claims', icon: 'flag' },
   { to: '/admin/support', label: 'Support messages', icon: 'help' },
   { to: '/admin/settings', label: 'Platform settings', icon: 'palette' },
 ];
@@ -104,7 +104,7 @@ export function AdminDashboardPage() {
             />
             <StatCard
               to="/admin/reports"
-              label={t('Open reports')}
+              label={t('Open claims')}
               value={data.counts.openReports}
               hint={t('From students')}
               icon="flag"
@@ -140,7 +140,7 @@ export function AdminDashboardPage() {
               title={t('Needs your attention')}
               count={data.counts.pending + data.counts.openReports + data.counts.newSupport}
               intro={t(
-                'Listings waiting for review, open reports and new support messages, oldest first.',
+                'Listings waiting for review, open claims and new support messages, oldest first.',
               )}
             >
               {data.pending.length === 0 &&
@@ -148,7 +148,7 @@ export function AdminDashboardPage() {
               data.support.length === 0 ? (
                 <p className="muted m-0 flex items-center gap-2">
                   <Icon name="check" />
-                  {t('Nothing waiting. All listings, reports and messages are handled.')}
+                  {t('Nothing waiting. All listings, claims and messages are handled.')}
                 </p>
               ) : (
                 <ul className="m-0 flex list-none flex-col p-0">
@@ -184,7 +184,7 @@ export function AdminDashboardPage() {
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col">
                         <b className="truncate">
-                          {t('Report:')} {tNode(title)}
+                          {t('Claim:')} {tNode(title)}
                         </b>
                         <span className="text-sm text-muted">
                           {tNode(reason)} · {tNode(formatDate(createdAt))}
@@ -193,7 +193,7 @@ export function AdminDashboardPage() {
                       <Link
                         className={buttonClass({ variant: 'secondary', size: 'sm' })}
                         to="/admin/reports"
-                        aria-label={t('Open the report on {title}', { title })}
+                        aria-label={t('Open the claim about {title}', { title })}
                       >
                         {t('Open')}
                       </Link>

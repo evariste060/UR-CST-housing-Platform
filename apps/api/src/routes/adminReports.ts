@@ -114,10 +114,11 @@ const STATUS_WHERE: Record<ReportStatusFilter, Prisma.ReportWhereInput> = {
 
 /** What the reporter is told. Investigation details and internal notes stay private. */
 const REPORTER_MESSAGES: Partial<Record<ReportDecisionInput['decision'], string>> = {
-  UNDER_INVESTIGATION: 'An administrator is now looking into your report on {title}.',
-  INFO_REQUIRED: 'An administrator needs more information about your report on {title}.',
-  RESOLVED: 'Your report on {title} has been resolved. Thank you for helping keep listings honest.',
-  DISMISSED: 'Your report on {title} was reviewed. No change was needed to the listing.',
+  UNDER_INVESTIGATION: 'An administrator is now looking into your claim about {title}.',
+  INFO_REQUIRED: 'An administrator needs more information about your claim about {title}.',
+  RESOLVED:
+    'Your claim about {title} has been resolved. Thank you for helping keep listings honest.',
+  DISMISSED: 'Your claim about {title} was reviewed. No change was needed to the listing.',
 };
 
 const idOf = (req: Request) => req.params.id as string;
@@ -172,7 +173,7 @@ export function adminReportsRouter(privateStorage: PrivateStorage) {
     const report = await findReport(idOf(req));
     if (!REPORT_DECISIONS[report.status].includes(input.decision)) {
       throw wrongState(
-        `This report is ${REPORT_STATUS_LABELS[report.status].toLowerCase()}, so it cannot be changed that way.`,
+        `This claim is ${REPORT_STATUS_LABELS[report.status].toLowerCase()}, so it cannot be changed that way.`,
       );
     }
     const note = 'note' in input ? input.note : undefined;
@@ -188,7 +189,7 @@ export function adminReportsRouter(privateStorage: PrivateStorage) {
           ...(closing && { resolutionNote: note, resolvedAt: new Date(), resolvedById: admin.id }),
         },
       });
-      if (count === 0) throw wrongState('Someone else changed this report. Refresh and try again.');
+      if (count === 0) throw wrongState('Someone else changed this claim. Refresh and try again.');
 
       // The question to the reporter is shared with them; closing notes stay internal.
       await tx.reportEvent.create({
@@ -214,7 +215,7 @@ export function adminReportsRouter(privateStorage: PrivateStorage) {
         `REPORT_${input.decision}`,
         'Report',
         report.id,
-        `marked a report on ${report.property.title} as ${REPORT_STATUS_LABELS[input.decision].toLowerCase()}`,
+        `marked a claim about ${report.property.title} as ${REPORT_STATUS_LABELS[input.decision].toLowerCase()}`,
       );
       return tx.report.findUniqueOrThrow({ where: { id: report.id }, include: REPORT_INCLUDE });
     });
@@ -234,7 +235,7 @@ export function adminReportsRouter(privateStorage: PrivateStorage) {
         'REPORT_NOTE_ADDED',
         'Report',
         report.id,
-        `added an internal note to a report on ${report.property.title}`,
+        `added an internal note to a claim about ${report.property.title}`,
       );
       return tx.report.findUniqueOrThrow({ where: { id: report.id }, include: REPORT_INCLUDE });
     });
@@ -276,7 +277,7 @@ export function adminReportsRouter(privateStorage: PrivateStorage) {
       }
       await notifyUsers(tx, [listing.landlordId], {
         type: 'LISTING_HIDDEN',
-        text: `Listing hidden while an administrator checks a report: ${listing.title}. Reason: ${note}`,
+        text: `Listing hidden while an administrator checks a claim: ${listing.title}. Reason: ${note}`,
         link: '/landlord/properties',
       });
       await logAction(
@@ -401,7 +402,7 @@ export function adminReportsRouter(privateStorage: PrivateStorage) {
         include: CONTENT_INCLUDE,
       });
       if (!report) throw notFound('report');
-      if (report.status !== 'OPEN') throw wrongState('This report has already been handled.');
+      if (report.status !== 'OPEN') throw wrongState('This claim has already been handled.');
       const admin = req.user!;
 
       const updated = await prisma.$transaction(async (tx) => {
@@ -442,7 +443,7 @@ export function adminReportsRouter(privateStorage: PrivateStorage) {
           `CONTENT_REPORT_${decision}`,
           'ContentReport',
           report.id,
-          `${decision === 'RESOLVED' ? 'resolved' : 'dismissed'} a report on a ${report.reviewId ? 'review' : 'roommate profile'}`,
+          `${decision === 'RESOLVED' ? 'resolved' : 'dismissed'} a claim about a ${report.reviewId ? 'review' : 'roommate profile'}`,
         );
         return tx.contentReport.update({
           where: { id: report.id },

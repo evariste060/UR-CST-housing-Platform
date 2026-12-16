@@ -99,7 +99,7 @@ export const NOTIFICATION_CATEGORY_LABELS: Record<NotificationCategory, string> 
   SAVED: 'Saved properties and search alerts',
   LISTINGS: 'Listing review decisions',
   VERIFICATION: 'Landlord identity checks',
-  REPORTS: 'Reports',
+  REPORTS: 'Claims',
   REVIEWS: 'Reviews',
   SUPPORT: 'Help and support',
   GENERAL: 'Other updates',

@@ -33,16 +33,19 @@ export const areasRouter = Router();
 
 /** The places inside one place, A to Z. Without a parent, the provinces. Sectors: neighbourhoods only. */
 areasRouter.get('/', async (req, res) => {
-  const { parent, page, pageSize } = parseQuery(areaChildrenQuerySchema, req.query);
+  const { parent, scope, page, pageSize } = parseQuery(areaChildrenQuerySchema, req.query);
   // Landlords can only list houses in the UR-CST neighbourhoods an administrator has added, so
-  // only those sectors, and the districts that hold them, are offered.
+  // only those sectors, and the districts that hold them, are offered. Students saying where they
+  // live may live anywhere, so they ask for every place.
   const where: Prisma.AreaWhereInput = {
     ...(parent ? { parentCode: parent } : { parentCode: null }),
-    OR: [
-      { level: { notIn: ['DISTRICT', 'SECTOR'] } },
-      { level: 'SECTOR', neighbourhood: { isNot: null } },
-      { level: 'DISTRICT', children: { some: { neighbourhood: { isNot: null } } } },
-    ],
+    ...(scope === 'neighbourhoods' && {
+      OR: [
+        { level: { notIn: ['DISTRICT', 'SECTOR'] } },
+        { level: 'SECTOR', neighbourhood: { isNot: null } },
+        { level: 'DISTRICT', children: { some: { neighbourhood: { isNot: null } } } },
+      ],
+    }),
   };
 
   const [rows, total] = await prisma.$transaction([

@@ -23,6 +23,7 @@ import { LandlordReviewsPage } from './pages/landlord/ReviewsPage';
 import { LandlordVerificationPage } from './pages/landlord/VerificationPage';
 import { LandlordViewingsPage } from './pages/landlord/ViewingsPage';
 import { MyReportsPage } from './pages/MyReportsPage';
+import { StudiesPage } from './pages/student/StudiesPage';
 import { MyReviewsPage } from './pages/student/MyReviewsPage';
 import { RoommatesPage } from './pages/student/RoommatesPage';
 import { StudentViewingsPage } from './pages/student/ViewingsPage';
@@ -104,6 +105,7 @@ export function App() {
           <Route path="/student/viewings" element={<StudentViewingsPage />} />
           <Route path="/student/roommates" element={<RoommatesPage />} />
           <Route path="/student/reviews" element={<MyReviewsPage />} />
+          <Route path="/student/studies" element={<StudiesPage />} />
           <Route path="/account" element={<AccountPage />} />
         </Route>
         <Route element={<RequireRole allow="LANDLORD" />}>

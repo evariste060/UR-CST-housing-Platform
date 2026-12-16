@@ -15,4 +15,5 @@ export * from './verification';
 export * from './reviews';
 export * from './roommates';
 export * from './analytics';
+export * from './studies';
 export * from './systemReport';

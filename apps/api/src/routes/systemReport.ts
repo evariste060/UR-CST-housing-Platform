@@ -11,9 +11,11 @@ import {
 } from '@urcst/shared';
 import { Router, type Request } from 'express';
 import { prisma } from '../db';
+import { placeLines } from '../lib/places';
 import { AppError } from '../lib/errors';
 import { logAction } from '../lib/audit';
-import { reportPdf, reportWorkbook } from '../lib/reportExport';
+import { listPdf } from '../lib/reportListExport';
+import { reportPdf } from '../lib/reportExport';
 import { buildSystemReport, LISTING_STATUS_LABELS } from '../lib/systemReport';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { parseQuery } from '../middleware/validate';
@@ -68,7 +70,7 @@ export function systemReportRouter() {
     res.json(await buildSystemReport(parseQuery(systemReportQuerySchema, req.query)));
   });
 
-  async function exportReport(req: Request, kind: 'PDF' | 'Excel') {
+  async function exportReport(req: Request, kind: 'PDF') {
     const query = parseQuery(systemReportQuerySchema, req.query);
     const report = await buildSystemReport(query);
     const reference = referenceNumber();
@@ -78,27 +80,24 @@ export function systemReportRouter() {
       'REPORT_EXPORTED',
       'Report',
       reference,
-      `exported the platform report ${reference} (${kind}, ${query.from} to ${query.to})`,
+      `exported the platform report ${reference} (${kind}${query.list ? `, ${query.list} list` : ''}, ${query.from} to ${query.to})`,
     );
-    return { report, reference };
+    return { report, reference, list: query.list };
   }
 
   router.get('/export.pdf', async (req, res) => {
-    const { report, reference } = await exportReport(req, 'PDF');
-    const file = await reportPdf(report, reference);
+    const { report, reference, list } = await exportReport(req, 'PDF');
+    // A list download holds the logo, the title with the choices, and the table only.
+    const user = req.user!;
+    const file = list
+      ? await listPdf(report, list, reference, {
+          name: user.fullName,
+          email: user.email,
+          role: 'Administrator',
+        })
+      : await reportPdf(report, reference);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${reference}.pdf"`);
-    res.send(file);
-  });
-
-  router.get('/export.xlsx', async (req, res) => {
-    const { report, reference } = await exportReport(req, 'Excel');
-    const file = await reportWorkbook(report, reference);
-    res.setHeader(
-      'Content-Type',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    );
-    res.setHeader('Content-Disposition', `attachment; filename="${reference}.xlsx"`);
     res.send(file);
   });
 
@@ -115,6 +114,8 @@ export function systemReportRouter() {
           fullName: true,
           email: true,
           phone: true,
+          school: true,
+          programme: true,
           createdAt: true,
           status: true,
           googleId: true,
@@ -132,6 +133,8 @@ export function systemReportRouter() {
         name: row.fullName,
         email: row.email,
         phone: row.phone,
+        school: row.school,
+        programme: row.programme,
         registeredAt: row.createdAt.toISOString(),
         status: row.status,
         google: row.googleId !== null,
@@ -220,6 +223,9 @@ export function systemReportRouter() {
         createdAt: true,
         status: true,
         googleId: true,
+        school: true,
+        programme: true,
+        homes: { orderBy: { academicYear: 'desc' } },
         roommateProfile: { select: { userId: true } },
         _count: { select: { saved: true } },
         inquiries: {
@@ -240,15 +246,18 @@ export function systemReportRouter() {
       },
     });
     if (!row) throw notFound();
-    const [inquiries, viewings] = await Promise.all([
+    const [inquiries, viewings, places] = await Promise.all([
       prisma.inquiry.count({ where: { studentId: row.id } }),
       prisma.viewingAppointment.count({ where: { studentId: row.id } }),
+      placeLines(row.homes.map(({ areaCode }) => areaCode)),
     ]);
     const body: StudentRecord = {
       id: row.id,
       name: row.fullName,
       email: row.email,
       phone: row.phone,
+      school: row.school,
+      programme: row.programme,
       registeredAt: row.createdAt.toISOString(),
       status: row.status,
       google: row.googleId !== null,
@@ -256,6 +265,14 @@ export function systemReportRouter() {
       viewings,
       saved: row._count.saved,
       roommateProfile: row.roommateProfile !== null,
+      homes: row.homes.map((home) => ({
+        academicYear: home.academicYear,
+        studyYear: home.studyYear,
+        place: places.get(home.areaCode) ?? home.areaCode,
+        arrangement: home.arrangement,
+        rentRwf: home.rentRwf,
+        foundOnPlatform: home.foundOnPlatform,
+      })),
       inquiryList: row.inquiries.map((inquiry) => ({
         id: inquiry.id,
         property: inquiry.property.title,

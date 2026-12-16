@@ -34,8 +34,8 @@ export const fr: Dictionary = {
   'Please add a reason.': 'Veuillez indiquer un motif.',
   'Listing removed. The landlord has been notified.':
     'Annonce retirée. Le propriétaire a été prévenu.',
-  'Removed after a student report was confirmed.':
-    "Retirée après confirmation d'un signalement d'étudiant.",
+  'Removed after a student claim was confirmed.':
+    "Retirée après confirmation d'une réclamation d'étudiant.",
   Approved: 'Approuvée',
   'Something went wrong. Please try again.': "Une erreur s'est produite. Veuillez réessayer.",
   'Page not found': 'Page introuvable',
@@ -61,7 +61,7 @@ export const fr: Dictionary = {
   Dashboard: 'Tableau de bord',
   'Listing review': 'Examen des annonces',
   Users: 'Utilisateurs',
-  'Reported properties': 'Annonces signalées',
+  'Properties with claims': "Annonces faisant l'objet d'une réclamation",
   Locations: 'Lieux',
   'Quick find Ctrl K': 'Recherche rapide Ctrl K',
   'Quick find': 'Recherche rapide',
@@ -312,7 +312,7 @@ export const fr: Dictionary = {
   'Save property': 'Enregistrer ce logement',
   'In compare': 'Dans la comparaison',
   'Add to compare': 'Ajouter à la comparaison',
-  'Report a problem with this listing': 'Signaler un problème avec cette annonce',
+  'Make a claim about this listing': 'Faire une réclamation sur cette annonce',
   Phone: 'Téléphone',
   'In-app message': 'Message sur la plateforme',
   'Listen to this property': 'Écouter ce logement',
@@ -356,10 +356,10 @@ export const fr: Dictionary = {
   Resume: 'Reprendre',
   'Next part': 'Partie suivante',
   'Stop reading': 'Arrêter la lecture',
-  'Thank you. Your report was sent to administrators.':
-    'Merci. Votre signalement a été envoyé aux administrateurs.',
-  'Report a problem with "{title}"': 'Signaler un problème avec « {title} »',
-  'Send report': 'Envoyer le signalement',
+  'Thank you. Your claim was sent to administrators.':
+    'Merci. Votre réclamation a été envoyée aux administrateurs.',
+  'Make a claim about "{title}"': 'Faire une réclamation sur « {title} »',
+  'Send claim': 'Envoyer la réclamation',
   'Administrators will check the listing. Your name is shared with administrators only.':
     "Les administrateurs vérifieront l'annonce. Votre nom n'est communiqué qu'aux administrateurs.",
   'What is wrong?': 'Quel est le problème ?',
@@ -620,7 +620,7 @@ export const fr: Dictionary = {
   'Loading the dashboard': 'Chargement du tableau de bord',
   'Pending reviews': 'Examens en attente',
   'Waiting for a decision': "En attente d'une décision",
-  'Open reports': 'Signalements ouverts',
+  'Open claims': 'Réclamations ouvertes',
   'From students': 'Des étudiants',
   'Property listings': 'Annonces de logement',
   'Submitted at least once': 'Envoyées au moins une fois',
@@ -629,15 +629,15 @@ export const fr: Dictionary = {
   Landlords: 'Propriétaires',
   'Registered landlords': 'Propriétaires inscrits',
   'Needs your attention': 'À traiter',
-  'Listings waiting for review and open reports, oldest listings first.':
-    "Annonces en attente d'examen et signalements ouverts, les plus anciennes en premier.",
-  'Nothing waiting. All listings and reports are handled.':
-    'Rien en attente. Toutes les annonces et tous les signalements sont traités.',
+  'Listings waiting for review and open claims, oldest listings first.':
+    "Annonces en attente d'examen et réclamations ouvertes, les plus anciennes en premier.",
+  'Nothing waiting. All listings and claims are handled.':
+    'Rien en attente. Toutes les annonces et toutes les réclamations sont traitées.',
   ' · submitted {p0}': ' · envoyée le {p0}',
   'Review {title}': 'Examiner {title}',
   Review: 'Examiner',
-  'Report:': 'Signalement :',
-  'Open the report on {title}': 'Ouvrir le signalement sur {title}',
+  'Claim:': 'Réclamation :',
+  'Open the claim about {title}': 'Ouvrir la réclamation sur {title}',
   Open: 'Ouvrir',
   'Recent activity': 'Activité récente',
   'The latest actions on the platform.': 'Les dernières actions sur la plateforme.',
@@ -706,10 +706,10 @@ export const fr: Dictionary = {
     'Les propriétaires ne pourront plus choisir ce quartier.',
   'Remove location': 'Retirer le lieu',
   Resolved: 'Résolus',
-  'Report: {title}': 'Signalement : {title}',
+  'Claim: {title}': 'Réclamation : {title}',
   'Inspect listing': "Inspecter l'annonce",
   Reason: 'Motif',
-  'Reported by': 'Signalé par',
+  'Claim made by': 'Réclamation faite par',
   Status: 'Statut',
   Details: 'Détails',
   'No details were given.': 'Aucun détail fourni.',
@@ -717,34 +717,34 @@ export const fr: Dictionary = {
   'Listed details:': "Détails de l'annonce :",
   '· water': '· eau',
   '· electricity': '· électricité',
-  'Unable to load reports.': 'Impossible de charger les signalements.',
-  'Loading reports': 'Chargement des signalements',
-  'No open reports': 'Aucun signalement ouvert',
-  'Every report has been handled.': 'Tous les signalements ont été traités.',
-  'No resolved reports yet': "Aucun signalement résolu pour l'instant",
-  'Resolved reports appear here.': 'Les signalements résolus apparaissent ici.',
-  '{p0} reports': 'Signalements {p0}',
+  'Unable to load claims.': 'Impossible de charger les réclamations.',
+  'Loading claims': 'Chargement des réclamations',
+  'No open claims': 'Aucune réclamation ouverte',
+  'Every claim has been handled.': 'Toutes les réclamations ont été traitées.',
+  'No resolved claims yet': "Aucune réclamation résolue pour l'instant",
+  'Resolved claims appear here.': 'Les réclamations résolues apparaissent ici.',
+  '{p0} claims': 'Réclamations {p0}',
   '· by': '· par',
-  'View report on {title}': 'Voir le signalement sur {title}',
-  'View report': 'Voir le signalement',
+  'View claim about {title}': 'Voir la réclamation sur {title}',
+  'View claim': 'Voir la réclamation',
   'Inspect listing {title}': "Inspecter l'annonce {title}",
-  'Resolve the report on {title}': 'Résoudre le signalement sur {title}',
+  'Resolve the claim about {title}': 'Résoudre la réclamation sur {title}',
   Resolve: 'Résoudre',
   'Remove listing {title}': "Retirer l'annonce {title}",
-  reports: 'signalements',
-  'Report pages': 'Pages des signalements',
-  'Reports from students about wrong or misleading listings.':
-    "Signalements d'étudiants sur des annonces fausses ou trompeuses.",
-  'Report status': 'Statut des signalements',
-  'Resolve this report?': 'Résoudre ce signalement ?',
+  claims: 'réclamations',
+  'Claim pages': 'Pages des réclamations',
+  'Claims from students about wrong or misleading listings.':
+    "Réclamations d'étudiants sur des annonces fausses ou trompeuses.",
+  'Claim status': 'Statut des réclamations',
+  'Resolve this claim?': 'Résoudre cette réclamation ?',
   'Use this when the listing is correct or the landlord has fixed it. The listing stays visible.':
     "À utiliser quand l'annonce est correcte ou que le propriétaire l'a corrigée. L'annonce reste visible.",
-  'Resolve report': 'Résoudre le signalement',
+  'Resolve claim': 'Résoudre la réclamation',
   'Resolution note': 'Note de résolution',
   'e.g. Landlord updated the listing: electricity is prepaid.':
     "Ex. : Le propriétaire a mis à jour l'annonce : l'électricité est prépayée.",
   'Please add a short note.': 'Veuillez ajouter une courte note.',
-  'Report resolved.': 'Signalement résolu.',
+  'Claim resolved.': 'Réclamation résolue.',
   'View details of {title}': 'Voir les détails de {title}',
   'Approve {title}': 'Approuver {title}',
   Approve: 'Approuver',
@@ -1593,8 +1593,8 @@ export const fr: Dictionary = {
   'You cannot change your own account here.':
     'Vous ne pouvez pas modifier votre propre compte ici.',
   User: 'Utilisateur',
-  'This report is already resolved.': 'Ce signalement est déjà résolu.',
-  Report: 'Signalement',
+  'This claim is already resolved.': 'Cette réclamation est déjà résolue.',
+  Claim: 'Réclamation',
   'The email or password is not correct.': "L'e-mail ou le mot de passe est incorrect.",
   'If an account exists for that email, we have sent a link to reset the password.':
     'Si un compte existe pour cet e-mail, nous avons envoyé un lien pour réinitialiser le mot de passe.',
@@ -1615,8 +1615,8 @@ export const fr: Dictionary = {
   'This notification could not be found.': 'Cette notification est introuvable.',
   'This listing is not available. It may have been removed or is still waiting for review.':
     "Cette annonce n'est pas disponible. Elle a peut-être été retirée ou attend encore l'examen.",
-  'New report on {title}: {label}.': 'Nouveau signalement sur {title} : {label}.',
-  'Report received for {title}': 'Signalement reçu pour {title}',
+  'New claim about {title}: {label}.': 'Nouvelle réclamation sur {title} : {label}.',
+  'Claim received for {title}': 'Réclamation reçue pour {title}',
   'This landlord does not take messages here. Use their phone number or WhatsApp.':
     'Ce propriétaire ne reçoit pas de messages ici. Utilisez son numéro de téléphone ou WhatsApp.',
   '{fullName} sent an inquiry about {title}.':
@@ -1624,7 +1624,7 @@ export const fr: Dictionary = {
   'This listing is no longer available to save.':
     "Cette annonce n'est plus disponible à l'enregistrement.",
   'This listing could not be found.': 'Cette annonce est introuvable.',
-  'This report could not be found.': 'Ce signalement est introuvable.',
+  'This claim could not be found.': 'Cette réclamation est introuvable.',
   'This account could not be found.': 'Ce compte est introuvable.',
   'This location could not be found.': 'Ce lieu est introuvable.',
   'Availability changed: {title} is now available again.':
@@ -1639,7 +1639,7 @@ export const fr: Dictionary = {
   '{admin} returned for changes {title}': '{admin} a renvoyé {title} pour modifications',
   '{admin} rejected {title}': '{admin} a refusé {title}',
   '{admin} removed {title}': '{admin} a retiré {title}',
-  '{admin} resolved a report on {title}': '{admin} a résolu un signalement sur {title}',
+  '{admin} resolved a claim about {title}': '{admin} a résolu une réclamation sur {title}',
   '{admin} added location {name}': '{admin} a ajouté le lieu {name}',
   '{admin} edited location {name}': '{admin} a modifié le lieu {name}',
   '{admin} removed location {name}': '{admin} a retiré le lieu {name}',
@@ -1810,8 +1810,8 @@ export const fr: Dictionary = {
     'Il passe dans Résolus. Vous pourrez le rouvrir plus tard.',
   'Last changed by {name} on {date}.': 'Modifié pour la dernière fois par {name} le {date}.',
   'Leave it empty to show only the email.': "Laissez vide pour n'afficher que l'e-mail.",
-  'Listings waiting for review, open reports and new support messages, oldest first.':
-    "Annonces en attente, signalements ouverts et nouveaux messages d'assistance, les plus anciens d'abord.",
+  'Listings waiting for review, open claims and new support messages, oldest first.':
+    "Annonces en attente, réclamations ouvertes et nouveaux messages d'assistance, les plus anciens d'abord.",
   'Loading support messages': "Chargement des messages d'assistance",
   'Loading the message': 'Chargement du message',
   'Loading the settings': 'Chargement des paramètres',
@@ -1831,8 +1831,8 @@ export const fr: Dictionary = {
   'No unsaved changes.': 'Aucune modification non enregistrée.',
   'Not changed yet. These are the starting settings.':
     'Pas encore modifié. Ce sont les paramètres de départ.',
-  'Nothing waiting. All listings, reports and messages are handled.':
-    'Rien en attente. Annonces, signalements et messages sont tous traités.',
+  'Nothing waiting. All listings, claims and messages are handled.':
+    'Rien en attente. Annonces, réclamations et messages sont tous traités.',
   'Open and reply': 'Ouvrir et répondre',
   'Open the message from {name}': 'Ouvrir le message de {name}',
   'Platform settings': 'Paramètres de la plateforme',
@@ -2053,12 +2053,12 @@ export const fr: Dictionary = {
   'Add up to {count} screenshots or photos (JPG, PNG or PDF, 5 MB each). Only administrators can see them.':
     "Ajoutez jusqu'à {count} captures d'écran ou photos (JPG, PNG ou PDF, 5 Mo chacune). Seuls les administrateurs peuvent les voir.",
   'Add files': 'Ajouter des fichiers',
-  'Report sent': 'Signalement envoyé',
-  'Follow it in My reports': 'Suivez-le dans Mes signalements',
+  'Claim sent': 'Réclamation envoyée',
+  'Follow it in My claims': 'Suivez-la dans Mes réclamations',
   'Thank you. An administrator will look into it. The listing stays visible while they check.':
     "Merci. Un administrateur va examiner la situation. L'annonce reste visible pendant la vérification.",
-  'Log in to add screenshots and follow your report in My reports.':
-    "Connectez-vous pour ajouter des captures d'écran et suivre votre signalement dans Mes signalements.",
+  'Log in to add screenshots and follow your claim in My claims.':
+    "Connectez-vous pour ajouter des captures d'écran et suivre votre réclamation dans Mes réclamations.",
   'Edit your review': 'Modifier votre avis',
   'Publish review': "Publier l'avis",
   'Overall rating': 'Note globale',
@@ -2071,7 +2071,7 @@ export const fr: Dictionary = {
   '{stars} stars': '{stars} étoiles',
   edited: 'modifié',
   '{stars} of 5': '{stars} sur 5',
-  'Report this review': 'Signaler cet avis',
+  'Make a claim about this review': 'Faire une réclamation sur cet avis',
   'An administrator hid your review. You can still edit or delete it.':
     'Un administrateur a masqué votre avis. Vous pouvez toujours le modifier ou le supprimer.',
   'Delete your review?': 'Supprimer votre avis ?',
@@ -2092,7 +2092,7 @@ export const fr: Dictionary = {
   Reviews: 'Avis',
   'Reviews come from students with an accepted application ("Verified tenant") or a completed viewing ("Visited the property").':
     "Les avis viennent d'étudiants ayant une candidature acceptée (« Locataire vérifié ») ou une visite effectuée (« A visité le logement »).",
-  'Report a review': 'Signaler un avis',
+  'Make a claim about a review': 'Faire une réclamation sur un avis',
   'Tell administrators what is wrong with this review. The author will not see your name.':
     "Dites aux administrateurs ce qui ne va pas dans cet avis. L'auteur ne verra pas votre nom.",
   'This list could not be loaded.': "Cette liste n'a pas pu être chargée.",
@@ -2149,8 +2149,8 @@ export const fr: Dictionary = {
   'Alert me': "M'alerter",
   '{count} files': '{count} fichiers',
   'An administrator asks:': 'Un administrateur demande :',
-  'An administrator dealt with this report. Thank you for helping keep listings accurate.':
-    "Un administrateur a traité ce signalement. Merci d'aider à garder les annonces exactes.",
+  'An administrator dealt with this claim. Thank you for helping keep listings accurate.':
+    "Un administrateur a traité cette réclamation. Merci d'aider à garder les annonces exactes.",
   'An administrator checked and found no problem with the listing.':
     "Un administrateur a vérifié et n'a trouvé aucun problème avec l'annonce.",
   Answer: 'Répondre',
@@ -2158,14 +2158,14 @@ export const fr: Dictionary = {
   Updates: 'Mises à jour',
   'Answer the administrator': "Répondre à l'administrateur",
   Upload: 'Téléverser',
-  'Your reports could not be loaded.': "Vos signalements n'ont pas pu être chargés.",
-  'Loading your reports': 'Chargement de vos signalements',
-  'No reports': 'Aucun signalement',
-  'If a listing looks wrong or suspicious, choose "Report a problem" on the listing.':
-    "Si une annonce semble fausse ou suspecte, choisissez « Signaler un problème » sur l'annonce.",
-  'My reports': 'Mes signalements',
-  'Listings you reported and what administrators found. Internal notes stay private.':
-    'Les annonces que vous avez signalées et ce que les administrateurs ont trouvé. Les notes internes restent privées.',
+  'Your claims could not be loaded.': "Vos réclamations n'ont pas pu être chargées.",
+  'Loading your claims': 'Chargement de vos réclamations',
+  'No claims': 'Aucune réclamation',
+  'If a listing looks wrong or suspicious, choose "Make a claim" on the listing.':
+    "Si une annonce semble fausse ou suspecte, choisissez « Faire une réclamation » sur l'annonce.",
+  'My claims': 'Mes réclamations',
+  'Listings you made a claim about and what administrators found. Internal notes stay private.':
+    'Les annonces sur lesquelles vous avez fait une réclamation et ce que les administrateurs ont trouvé. Les notes internes restent privées.',
   'Map view': 'Vue carte',
   'Applications could not be loaded.': "Les candidatures n'ont pas pu être chargées.",
   'No applications': 'Aucune candidature',
@@ -2206,7 +2206,7 @@ export const fr: Dictionary = {
   System: 'Système',
   entries: 'entrées',
   'Audit log pages': "Pages du journal d'audit",
-  'This report could not be loaded.': "Ce signalement n'a pas pu être chargé.",
+  'This claim could not be loaded.': "Cette réclamation n'a pas pu être chargée.",
   'Add an internal note': 'Ajouter une note interne',
   'Only administrators see internal notes.': 'Seuls les administrateurs voient les notes internes.',
   'Save note': 'Enregistrer la note',
@@ -2233,13 +2233,13 @@ export const fr: Dictionary = {
   'Suspend landlord': 'Suspendre le propriétaire',
   'Reactivate landlord': 'Réactiver le propriétaire',
   'Nothing here yet': 'Rien ici pour le moment',
-  'Closed reports appear here.': 'Les signalements clôturés apparaissent ici.',
-  'Open report on {title}': 'Ouvrir le signalement sur {title}',
-  'Open report': 'Ouvrir le signalement',
-  'Act on this report?': 'Agir sur ce signalement ?',
-  'Dismiss this report?': 'Classer ce signalement ?',
+  'Closed claims appear here.': 'Les réclamations clôturées apparaissent ici.',
+  'Open claim about {title}': 'Ouvrir la réclamation sur {title}',
+  'Open claim': 'Ouvrir la réclamation',
+  'Act on this claim?': 'Agir sur cette réclamation ?',
+  'Dismiss this claim?': 'Classer cette réclamation ?',
   'Save decision': 'Enregistrer la décision',
-  'Dismiss report': 'Classer le signalement',
+  'Dismiss claim': 'Classer la réclamation',
   'Add a note about what you did. You can hide the content at the same time.':
     'Ajoutez une note sur ce que vous avez fait. Vous pouvez masquer le contenu en même temps.',
   'Use this when the content is fine. It stays visible.':
@@ -2251,22 +2251,23 @@ export const fr: Dictionary = {
   'Roommate profile': 'Profil de colocataire',
   Hidden: 'Masqué',
   'Written by {name}': 'Écrit par {name}',
-  'The reported content no longer exists.': "Le contenu signalé n'existe plus.",
-  'Reporter says:': 'Le déclarant dit :',
+  'The content this claim is about no longer exists.':
+    "Le contenu visé par cette réclamation n'existe plus.",
+  'The person who made the claim says:': 'La personne qui a fait la réclamation dit :',
   'Take action': 'Agir',
   'View listing': "Voir l'annonce",
   'Nothing to show': 'Rien à afficher',
-  'Reports about reviews and roommate profiles appear here.':
-    'Les signalements sur les avis et les profils de colocataires apparaissent ici.',
-  Reports: 'Signalements',
-  'Investigate reports about listings, reviews and roommate profiles.':
-    'Examinez les signalements sur les annonces, les avis et les profils de colocataires.',
-  'What was reported': 'Ce qui a été signalé',
-  '{count} reports': '{count} signalements',
+  'Claims about reviews and roommate profiles appear here.':
+    'Les réclamations sur les avis et les profils de colocataires apparaissent ici.',
+  Claims: 'Réclamations',
+  'Investigate claims about listings, reviews and roommate profiles.':
+    'Examinez les réclamations sur les annonces, les avis et les profils de colocataires.',
+  'What the claim is about': 'Objet de la réclamation',
+  '{count} claims': '{count} réclamations',
   Hide: 'Masquer',
   Restore: 'Rétablir',
-  'Moderate reviews that students reported, and any review on the platform.':
-    'Modérez les avis signalés par les étudiants, et tout avis sur la plateforme.',
+  'Moderate reviews that students made claims about, and any review on the platform.':
+    "Modérez les avis ayant fait l'objet d'une réclamation d'étudiant, et tout avis sur la plateforme.",
   'Nothing here': 'Rien ici',
   'No reviews are waiting for moderation.': "Aucun avis n'attend de modération.",
   'No reviews match this filter.': 'Aucun avis ne correspond à ce filtre.',
@@ -2312,14 +2313,14 @@ export const fr: Dictionary = {
   'When a student applies for one of your listings, it appears here.':
     'Quand un étudiant postule pour une de vos annonces, elle apparaît ici.',
   Applications: 'Candidatures',
-  'Hidden by admin while they look into a report.':
-    "Masquée par l'administrateur pendant l'examen d'un signalement.",
+  'Hidden by admin while they look into a claim.':
+    "Masquée par l'administrateur pendant l'examen d'une réclamation.",
   'No reviews yet': "Pas encore d'avis",
   'Students who rent or visit your rooms can review them.':
     'Les étudiants qui louent ou visitent vos chambres peuvent les noter.',
   'Reviews of your listings': 'Avis sur vos annonces',
-  'What students say. You cannot change reviews. If one breaks the rules, report it from the listing.':
-    "Ce que disent les étudiants. Vous ne pouvez pas modifier les avis. Si l'un enfreint les règles, signalez-le depuis l'annonce.",
+  'What students say. You cannot change reviews. If one breaks the rules, make a claim about it from the listing.':
+    "Ce que disent les étudiants. Vous ne pouvez pas modifier les avis. Si l'un enfreint les règles, faites une réclamation depuis l'annonce.",
   'Send more information': "Envoyer plus d'informations",
   'Request an identity check': "Demander une vérification d'identité",
   'Your documents are stored privately. Only platform administrators can open them, and every time they do it is recorded. Students never see them.':
@@ -2417,13 +2418,13 @@ export const fr: Dictionary = {
   'Request sent': 'Demande envoyée',
   'They asked you: answer': 'Cette personne vous a écrit : répondre',
   'Open messages': 'Ouvrir les messages',
-  'Report profile': 'Signaler le profil',
+  'Make a claim': 'Faire une réclamation',
   'Send a roommate request to {name}?': 'Envoyer une demande de colocation à {name} ?',
   'If they accept, you can message each other here. Your contact details stay private until you share them.':
     "Si la personne accepte, vous pourrez échanger des messages ici. Vos coordonnées restent privées jusqu'à ce que vous les partagiez.",
   'e.g. Hi! I am also looking near Muhima for January.':
     'ex. Salut ! Je cherche aussi près de Muhima pour janvier.',
-  'Report this profile': 'Signaler ce profil',
+  'Make a claim about this profile': 'Faire une réclamation sur ce profil',
   'Tell administrators what is wrong. The student will not see your name.':
     "Dites aux administrateurs ce qui ne va pas. L'étudiant ne verra pas votre nom.",
   Sending: 'Envoi en cours',
@@ -2561,8 +2562,8 @@ export const fr: Dictionary = {
   Unfurnished: 'Non meublé',
   'Prefer not to say': 'Je préfère ne pas le dire',
   Listing: 'Annonce',
-  'Listing report': "Signalement d'annonce",
-  'Review or profile report': "Signalement d'avis ou de profil",
+  'Claim about a listing': 'Réclamation sur une annonce',
+  'Claim about a review or profile': 'Réclamation sur un avis ou un profil',
   'Support message': "Message d'assistance",
   Application: 'Candidature',
   Viewing: 'Visite',
@@ -2657,8 +2658,8 @@ export const fr: Dictionary = {
     'Votre compte : nom complet, adresse e-mail, numéro de téléphone (si vous en donnez un), votre rôle et une version chiffrée de votre mot de passe. Nous ne conservons jamais le mot de passe lui-même.',
   'Listings: the details, location pin and photos a landlord publishes.':
     "Annonces : les détails, l'emplacement sur la carte et les photos publiés par un propriétaire.",
-  'Activity: properties you save, searches, viewing requests, messages to landlords, reviews, reports and messages to support.':
-    "Activité : logements enregistrés, recherches, demandes de visite, messages aux propriétaires, avis, signalements et messages à l'assistance.",
+  'Activity: properties you save, searches, viewing requests, messages to landlords, reviews, claims and messages to support.':
+    "Activité : logements enregistrés, recherches, demandes de visite, messages aux propriétaires, avis, réclamations et messages à l'assistance.",
   'Display settings and your saved list on this device are kept in your browser, not on our server.':
     "Les réglages d'affichage et votre liste sur cet appareil sont conservés dans votre navigateur, pas sur notre serveur.",
   'Signing in with Google': 'Connexion avec Google',
@@ -2667,15 +2668,15 @@ export const fr: Dictionary = {
   'Our use of information received from Google follows the Google API Services User Data Policy, including its Limited Use requirements.':
     "L'utilisation des informations reçues de Google respecte la Politique relative aux données utilisateur des services API Google, y compris ses exigences d'utilisation limitée.",
   'How we use it': 'Comment nous les utilisons',
-  'To run your account, show listings, pass your messages to the landlord you contact, send notifications you asked for (for example a password reset link or a reply to your inquiry), and let administrators review listings and handle reports.':
-    "Pour gérer votre compte, afficher les annonces, transmettre vos messages au propriétaire contacté, envoyer les notifications demandées (par exemple un lien de réinitialisation du mot de passe ou une réponse à votre demande), et permettre aux administrateurs d'examiner les annonces et de traiter les signalements.",
+  'To run your account, show listings, pass your messages to the landlord you contact, send notifications you asked for (for example a password reset link or a reply to your inquiry), and let administrators review listings and handle claims.':
+    "Pour gérer votre compte, afficher les annonces, transmettre vos messages au propriétaire contacté, envoyer les notifications demandées (par exemple un lien de réinitialisation du mot de passe ou une réponse à votre demande), et permettre aux administrateurs d'examiner les annonces et de traiter les réclamations.",
   'We do not sell your information, show advertising, or share it with anyone for marketing.':
     "Nous ne vendons pas vos informations, n'affichons pas de publicité et ne les partageons avec personne à des fins marketing.",
   'Who can see it': 'Qui peut les voir',
   "Landlords' phone numbers are shown only on their listings.":
     "Les numéros de téléphone des propriétaires n'apparaissent que sur leurs annonces.",
-  'Your messages are visible only to the landlord you contact and to administrators handling a report.':
-    'Vos messages ne sont visibles que par le propriétaire contacté et par les administrateurs qui traitent un signalement.',
+  'Your messages are visible only to the landlord you contact and to administrators handling a claim.':
+    'Vos messages ne sont visibles que par le propriétaire contacté et par les administrateurs qui traitent une réclamation.',
   'Administrators can see account details to keep the platform safe.':
     'Les administrateurs peuvent voir les informations des comptes pour assurer la sécurité de la plateforme.',
   'The platform is hosted by service providers (Vercel, Render, Neon and Cloudflare) that store the data for us and may not use it for anything else.':
@@ -2687,8 +2688,8 @@ export const fr: Dictionary = {
   'You can change your name, phone number and password on My account. To delete your account and the information linked to it, contact support from the email address on your account. We delete it within 30 days.':
     "Vous pouvez modifier votre nom, votre numéro de téléphone et votre mot de passe dans Mon compte. Pour supprimer votre compte et les informations associées, contactez l'assistance depuis l'adresse e-mail de votre compte. Nous le supprimons sous 30 jours.",
   'Questions about your information? Write to': 'Des questions sur vos informations ? Écrivez à',
-  '{count} approved listings are hidden while a report is investigated.':
-    "{count} annonces approuvées sont masquées pendant l'examen d'un signalement.",
+  '{count} approved listings are hidden while a claim is investigated.':
+    "{count} annonces approuvées sont masquées pendant l'examen d'une réclamation.",
   '{count} of these landlords have at least one listing.':
     '{count} de ces propriétaires ont au moins une annonce.',
   'Active at the end of the period': 'Actifs à la fin de la période',
@@ -2727,4 +2728,227 @@ export const fr: Dictionary = {
   'The start date must be on or before the end date.':
     'La date de début doit être antérieure ou égale à la date de fin.',
   'Total accounts by the end of the period': 'Total des comptes à la fin de la période',
+  '{count} chosen': '{count} choisi(s)',
+  '{count} of {total}': '{count} sur {total}',
+  'a month': 'par mois',
+  'Academic year {year}': 'Année académique {year}',
+  'Add one home for each academic year (September to August).':
+    'Ajoutez un logement pour chaque année académique (de septembre à août).',
+  'Add where you lived in {year}': 'Ajouter votre logement en {year}',
+  Anywhere: 'Partout',
+  Change: 'Modifier',
+  'Change where you lived in {year}': 'Modifier votre logement en {year}',
+  'Choose a sector, a cell or a village. Leave it empty for anywhere.':
+    'Choisissez un secteur, une cellule ou un village. Laissez vide pour partout.',
+  'Choose at least one part of the report.': 'Choisissez au moins une partie du rapport.',
+  'Clear all choices': 'Effacer tous les choix',
+  'For example: BSc in Civil Engineering': 'Par exemple : BSc in Civil Engineering',
+  'Found on this platform': 'Trouvé sur cette plateforme',
+  'Loading your studies': 'Chargement de vos études',
+  'No choice made': 'Aucun choix',
+  'No homes match these choices': 'Aucun logement ne correspond à ces choix',
+  'Not chosen yet': 'Pas encore choisi',
+  'Not filled in yet.': 'Pas encore rempli.',
+  'Parts of the report': 'Parties du rapport',
+  'Programme (optional)': 'Programme (facultatif)',
+  'Remove where you lived in {year}': 'Supprimer votre logement en {year}',
+  'Removed where you lived in {year}.': 'Logement de {year} supprimé.',
+  'Report built from these choices': 'Rapport établi selon ces choix',
+  'Save my studies': 'Enregistrer mes études',
+  'Saved where you lived in {year}.': 'Logement de {year} enregistré.',
+  School: 'École',
+  'Students record their school, year of study and home on their Studies and home page. Try other choices, or ask students to fill in that page.':
+    "Les étudiants indiquent leur école, leur année d'études et leur logement sur la page Études et logement. Essayez d'autres choix ou demandez aux étudiants de remplir cette page.",
+  'The first {shown} of {total} homes are shown.':
+    'Les {shown} premiers logements sur {total} sont affichés.',
+  'The neighbourhood applies to listings, landlords with listings there, student activity about those listings, and homes students recorded there.':
+    "Le quartier s'applique aux annonces, aux propriétaires qui y ont des annonces, à l'activité des étudiants sur ces annonces et aux logements que les étudiants y ont indiqués.",
+  'Village (if you know it)': 'Village (si vous le connaissez)',
+  'What students recorded themselves. Without a chosen academic year, every academic year (September to August) that overlaps the period is included.':
+    'Ce que les étudiants ont indiqué eux-mêmes. Sans année académique choisie, toutes les années académiques (septembre à août) qui recoupent la période sont incluses.',
+  'What you pay yourself each month. If you share, write your share.':
+    'Ce que vous payez vous-même chaque mois. Si vous partagez, indiquez votre part.',
+  'What you study': 'Ce que vous étudiez',
+  'Where students live': 'Où vivent les étudiants',
+  'Where they lived': 'Où il ou elle a vécu',
+  'Where you lived': 'Où vous avez vécu',
+  'Where you lived each year': 'Où vous avez vécu chaque année',
+  'Your monthly rent in RWF (optional)': 'Votre loyer mensuel en RWF (facultatif)',
+  'Your studies are saved.': 'Vos études sont enregistrées.',
+  'Your studies could not be loaded.': "Vos études n'ont pas pu être chargées.",
+  'Studies and home': 'Études et logement',
+  'Choose students': 'Choisir les étudiants',
+  'Choose listings': 'Choisir les annonces',
+  'Choose landlords': 'Choisir les propriétaires',
+  'Year of study': "Année d'études",
+  'Academic year': 'Année académique',
+  'How students live': 'Mode de logement des étudiants',
+  'Choose your school.': 'Choisissez votre école.',
+  'Choose your year of study.': "Choisissez votre année d'études.",
+  'Choose at least the cell you live in.': 'Choisissez au moins la cellule où vous vivez.',
+  'Choose how you live.': 'Choisissez votre mode de logement.',
+  'Step {number}:': 'Étape {number} :',
+  'Places could not be searched. Try again.': 'Impossible de chercher les lieux. Réessayez.',
+  'No place is called “{text}”. Check the spelling.':
+    'Aucun lieu ne s’appelle « {text} ». Vérifiez l’orthographe.',
+  'Places found': 'Lieux trouvés',
+  'Type a sector, cell or village, then choose it from the list.':
+    'Tapez un secteur, une cellule ou un village, puis choisissez-le dans la liste.',
+  'For example Biryogo': 'Par exemple Biryogo',
+  'Type a name, email or programme': 'Tapez un nom, un e-mail ou un programme',
+  'Your report: {type}': 'Votre rapport : {type}',
+  Period: 'Période',
+  '{from} to {to}': 'du {from} au {to}',
+  'Everyone and everything in the period.': 'Tout le monde et tout sur la période.',
+  'What do you want a report on?': 'Sur quoi voulez-vous un rapport ?',
+  'Type of report': 'Type de rapport',
+  'Whole platform': 'Toute la plateforme',
+  'Students, landlords, listings, contacts and neighbourhoods, with findings.':
+    'Étudiants, propriétaires, annonces, contacts et quartiers, avec les constats.',
+  'Student accounts, what they study, where they live and what they did.':
+    'Comptes étudiants, ce qu’ils étudient, où ils vivent et ce qu’ils ont fait.',
+  'Homes students recorded, by year of study, school and place.':
+    'Logements déclarés par les étudiants, par année, école et lieu.',
+  'Landlord accounts, identity checks and the listings of each landlord.':
+    'Comptes propriétaires, vérifications d’identité et annonces de chacun.',
+  'Listings and neighbourhoods': 'Annonces et quartiers',
+  'Listings, rent and availability, and supply and demand in each area.':
+    'Annonces, loyers et disponibilité, offre et demande par quartier.',
+  'Messages to landlords, viewings and saved properties.':
+    'Messages aux propriétaires, visites et logements enregistrés.',
+  'Look up one person': 'Chercher une personne',
+  'Type a student or landlord name or email and open their full record.':
+    'Tapez le nom ou l’e-mail d’un étudiant ou d’un propriétaire et ouvrez sa fiche complète.',
+  'Find the person': 'Trouver la personne',
+  'Type a name or email, then open the record to see their details, homes, messages, viewings and history.':
+    'Tapez un nom ou un e-mail, puis ouvrez la fiche pour voir ses détails, logements, messages, visites et historique.',
+  'Which period?': 'Quelle période ?',
+  'Narrow it down (optional)': 'Affiner (facultatif)',
+  'Leave everything as it is to include everyone. Each choice makes the report smaller.':
+    'Laissez tout tel quel pour inclure tout le monde. Chaque choix réduit le rapport.',
+  "Build a report in three steps. Everything on screen, and in the PDF and Excel downloads, is counted from the platform's own records.":
+    'Créez un rapport en trois étapes. Tout ce qui est à l’écran, et dans les PDF et Excel, est compté à partir des données de la plateforme.',
+  'Search students and landlords by name, email or programme':
+    'Chercher étudiants et propriétaires par nom, e-mail ou programme',
+  'Search students by name, email or programme':
+    'Chercher des étudiants par nom, e-mail ou programme',
+  'Search landlords by name or email': 'Chercher des propriétaires par nom ou e-mail',
+  'Type a place name': 'Tapez un nom de lieu',
+  'Neighbourhood of the listings': 'Quartier des annonces',
+  'No records match these choices.': 'Aucune donnée ne correspond à ces choix.',
+  'Key figures': 'Chiffres clés',
+  Value: 'Valeur',
+  Number: 'Nombre',
+  Share: 'Part',
+  Measure: 'Mesure',
+  rows: 'lignes',
+  'Result pages': 'Pages de résultats',
+  'Not recorded': 'Non indiqué',
+  '{total} {noun} found. The first {shown} are listed here and in the downloads.':
+    '{total} {noun} trouvés. Les {shown} premiers sont listés ici et dans les téléchargements.',
+  '{total} {noun} found.': '{total} {noun} trouvés.',
+  'Report choices': 'Choix du rapport',
+  'For example Aline, Civil Engineering or Biryogo': 'Par exemple Aline, Génie civil ou Biryogo',
+  'Showing only:': 'Affiche seulement :',
+  '“{text}”': '« {text} »',
+  '(remove)': '(retirer)',
+  'Report on': 'Rapport sur',
+  'Choose what the report is about, then search or filter. The table below shows what was found, and the PDF and Excel downloads hold exactly the same.':
+    'Choisissez le sujet du rapport, puis cherchez ou filtrez. Le tableau ci-dessous montre ce qui a été trouvé, et les PDF et Excel contiennent exactement la même chose.',
+  'Search by name, email, programme or place': 'Chercher par nom, e-mail, programme ou lieu',
+  'Search by name, email, listing title or place':
+    'Chercher par nom, e-mail, titre d’annonce ou lieu',
+  'Search by listing title, landlord or place':
+    'Chercher par titre d’annonce, propriétaire ou lieu',
+  'Search by student name, email or programme': 'Chercher par nom d’étudiant, e-mail ou programme',
+  'Students found': 'Étudiants trouvés',
+  'Landlords found': 'Propriétaires trouvés',
+  'Listings found': 'Annonces trouvées',
+  'Messages and viewings found': 'Messages et visites trouvés',
+  'No students match. Try another word or remove a filter.':
+    'Aucun étudiant ne correspond. Essayez un autre mot ou retirez un filtre.',
+  'No landlords match. Try another word or remove a filter.':
+    'Aucun propriétaire ne correspond. Essayez un autre mot ou retirez un filtre.',
+  'No listings match. Try another word or remove a filter.':
+    'Aucune annonce ne correspond. Essayez un autre mot ou retirez un filtre.',
+  'No messages or viewings match. Try another word, period or filter.':
+    'Aucun message ni visite ne correspond. Essayez un autre mot, une autre période ou un autre filtre.',
+  Record: 'Fiche',
+  Approval: 'Approbation',
+  What: 'Quoi',
+  Answered: 'Répondu',
+  'Waiting for a reply': 'En attente de réponse',
+  'Student accounts and activity': 'Comptes et activité des étudiants',
+  'Landlord accounts': 'Comptes des propriétaires',
+  'Listing figures': 'Chiffres des annonces',
+  'Contact and viewing figures': 'Chiffres des contacts et visites',
+  'How they live': 'Mode de logement',
+  landlords: 'propriétaires',
+  'messages and viewings': 'messages et visites',
+  'Hidden while a claim is checked': 'Masquée pendant l’examen d’une réclamation',
+  'Nothing found': 'Rien trouvé',
+  'Clear the search and filters': 'Effacer la recherche et les filtres',
+  '{rent} a month': '{rent} par mois',
+  'Not recorded yet': 'Pas encore indiqué',
+  '{count} messages': '{count} messages',
+  '{count} viewings': '{count} visites',
+  '{approved} approved, {available} available': '{approved} approuvées, {available} disponibles',
+  'Landlord: {name}': 'Propriétaire : {name}',
+  'Preparing your {kind} file. It downloads in a few seconds.':
+    'Préparation de votre fichier {kind}. Il se télécharge dans quelques secondes.',
+  'The period decides which accounts are counted (those that existed by its end) and which messages and viewings are included (those sent during it).':
+    'La période détermine les comptes comptés (ceux qui existaient à sa fin) et les messages et visites inclus (ceux envoyés pendant celle-ci).',
+  'Updating…': 'Mise à jour…',
+  Studies: 'Études',
+  'Activity in the period': 'Activité sur la période',
+  'Admin approval': 'Approbation de l’administrateur',
+  student: 'étudiant',
+  landlord: 'propriétaire',
+  listing: 'annonce',
+  'message or viewing': 'message ou visite',
+  'No students match. Check the spelling, or remove a filter.':
+    'Aucun étudiant ne correspond. Vérifiez l’orthographe ou retirez un filtre.',
+  'No landlords match. Check the spelling, or remove a filter.':
+    'Aucun propriétaire ne correspond. Vérifiez l’orthographe ou retirez un filtre.',
+  'No listings match. Check the spelling, or remove a filter.':
+    'Aucune annonce ne correspond. Vérifiez l’orthographe ou retirez un filtre.',
+  'No messages or viewings match. Try a longer period, or remove a filter.':
+    'Aucun message ni visite ne correspond. Essayez une période plus longue ou retirez un filtre.',
+  'Choose the details of the {type} report': 'Choisissez les détails du rapport {type}',
+  'Generate report': 'Générer le rapport',
+  'Pick a value in each group you need. Leave a group on "All" to include everyone. Then choose Generate report.':
+    'Choisissez une valeur dans chaque groupe utile. Laissez un groupe sur « Tous » pour inclure tout le monde. Puis choisissez Générer le rapport.',
+  'Report generated with your choices.': 'Rapport généré selon vos choix.',
+  'Filters ({count})': 'Filtres ({count})',
+  'This report shows:': 'Ce rapport montre :',
+  'everyone, with no filters.': 'tout le monde, sans filtre.',
+  'Preparing your PDF. It downloads in a few seconds.':
+    'Préparation de votre PDF. Il se télécharge dans quelques secondes.',
+  'Claims by reason': 'Réclamations par motif',
+  'Start investigating this claim?': "Commencer l'examen de cette réclamation ?",
+  'The person who made the claim will see that it is under investigation.':
+    "La personne qui a fait la réclamation verra qu'elle est en cours d'examen.",
+  'Marked as under investigation. The person who made the claim was told.':
+    "Marquée en cours d'examen. La personne qui a fait la réclamation a été prévenue.",
+  'Ask the person who made the claim': 'Demander à la personne qui a fait la réclamation',
+  'Ask the person who made the claim for more information':
+    "Demander plus d'informations à la personne qui a fait la réclamation",
+  'The person who made the claim will see your question and can answer from My claims.':
+    'La personne qui a fait la réclamation verra votre question et pourra répondre depuis Mes réclamations.',
+  'Question sent to the person who made the claim.':
+    'Question envoyée à la personne qui a fait la réclamation.',
+  'Use this when you have dealt with the problem. Your note stays internal. The person who made the claim only sees that it was resolved.':
+    "Utilisez ceci quand vous avez traité le problème. Votre note reste interne. La personne qui a fait la réclamation voit seulement qu'elle a été résolue.",
+  'Claim resolved. The person who made the claim was told.':
+    "Réclamation résolue. La personne qui l'a faite a été prévenue.",
+  'Claim dismissed. The person who made the claim was told.':
+    "Réclamation classée. La personne qui l'a faite a été prévenue.",
+  'The person who made the claim replied': 'La personne qui a fait la réclamation a répondu',
+  'Claim dismissed.': 'Réclamation classée.',
+  'Files added to your claim.': 'Fichiers ajoutés à votre réclamation.',
+  'Your claim was sent, but the files could not be added. Add them from My claims.':
+    "Votre réclamation a été envoyée, mais les fichiers n'ont pas pu être ajoutés. Ajoutez-les depuis Mes réclamations.",
+  'Thank you. Administrators will look at your claim.':
+    'Merci. Les administrateurs examineront votre réclamation.',
+  'With claims': 'Avec réclamation',
 };

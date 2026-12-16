@@ -13,8 +13,8 @@ import { t, tNode } from '../../i18n';
 /** Plain names for the database's record types. */
 const TARGET_LABELS: Record<string, string> = {
   Property: 'Listing',
-  Report: 'Listing report',
-  ContentReport: 'Review or profile report',
+  Report: 'Claim about a listing',
+  ContentReport: 'Claim about a review or profile',
   SupportMessage: 'Support message',
   User: 'Account',
   LandlordVerification: 'Identity check',

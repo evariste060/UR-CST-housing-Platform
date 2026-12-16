@@ -332,7 +332,7 @@ function PricePanel({
             </Button>
           </div>
           <button type="button" className="link-btn report-link" onClick={onReport}>
-            <Icon name="flag" /> {t('Report a problem with this listing')}
+            <Icon name="flag" /> {t('Make a claim about this listing')}
           </button>
         </div>
       )}

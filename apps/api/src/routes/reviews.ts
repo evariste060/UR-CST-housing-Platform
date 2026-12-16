@@ -289,7 +289,7 @@ export function reviewReportsRouter() {
     });
     if (!review) throw reviewNotFound();
     if (review.studentId === req.user!.id) {
-      throw new AppError(400, 'VALIDATION_ERROR', 'You cannot report your own review.');
+      throw new AppError(400, 'VALIDATION_ERROR', 'You cannot make a claim about your own review.');
     }
     try {
       await prisma.$transaction(async (tx) => {
@@ -298,13 +298,17 @@ export function reviewReportsRouter() {
         });
         await notifyAdmins(tx, {
           type: 'CONTENT_REPORTED',
-          text: `A review of ${review.property.title} was reported.`,
+          text: `A claim was made about a review of ${review.property.title}.`,
           link: '/admin/reviews',
         });
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new AppError(409, 'ALREADY_REPORTED', 'You have already reported this review.');
+        throw new AppError(
+          409,
+          'ALREADY_REPORTED',
+          'You have already made a claim about this review.',
+        );
       }
       throw error;
     }

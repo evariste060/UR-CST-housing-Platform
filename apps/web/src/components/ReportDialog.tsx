@@ -119,19 +119,16 @@ export function ReportDialog({
       });
       if (sent.tracked && files.length > 0) {
         await api.addReportEvidence(sent.id, files).catch(() =>
-          toast(
-            'Your report was sent, but the files could not be added. Add them from My reports.',
-            {
-              type: 'error',
-            },
-          ),
+          toast('Your claim was sent, but the files could not be added. Add them from My claims.', {
+            type: 'error',
+          }),
         );
       }
       if (sent.tracked) {
         setTracked(true);
       } else {
         onClose();
-        toast('Thank you. Your report was sent to administrators.');
+        toast('Thank you. Your claim was sent to administrators.');
       }
     } catch (failure) {
       setError(failure instanceof ApiError ? failure.message : 'Please try again.');
@@ -143,7 +140,7 @@ export function ReportDialog({
   if (tracked) {
     return (
       <Modal
-        title={t('Report sent')}
+        title={t('Claim sent')}
         icon="check"
         tone="success"
         onClose={onClose}
@@ -153,7 +150,7 @@ export function ReportDialog({
               {t('Close')}
             </Button>
             <Link className={buttonClass()} to="/my-reports">
-              {t('Follow it in My reports')}
+              {t('Follow it in My claims')}
             </Link>
           </>
         }
@@ -170,7 +167,7 @@ export function ReportDialog({
   return (
     <Modal
       alert
-      title={t('Report a problem with "{title}"', { title: property.title })}
+      title={t('Make a claim about "{title}"', { title: property.title })}
       icon="flag"
       onClose={onClose}
       footer={
@@ -179,7 +176,7 @@ export function ReportDialog({
             {t('Cancel')}
           </Button>
           <Button disabled={busy} onClick={() => void send()}>
-            {t('Send report')}
+            {t('Send claim')}
           </Button>
         </>
       }
@@ -213,7 +210,7 @@ export function ReportDialog({
         <EvidencePicker files={files} onChange={setFiles} />
       ) : (
         <p className="t-support m-0">
-          {t('Log in to add screenshots and follow your report in My reports.')}
+          {t('Log in to add screenshots and follow your claim in My claims.')}
         </p>
       )}
       {error && (

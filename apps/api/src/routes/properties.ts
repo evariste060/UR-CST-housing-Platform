@@ -118,7 +118,7 @@ export function propertiesRouter() {
         throw new AppError(
           409,
           'REPORT_ALREADY_OPEN',
-          'You already reported this listing. You can follow it, or add more details, under My reports.',
+          'You already made a claim about this listing. You can follow it, or add more details, under My claims.',
         );
       }
     }
@@ -134,7 +134,7 @@ export function propertiesRouter() {
       });
       await notifyAdmins(tx, {
         type: 'REPORT_RECEIVED',
-        text: `New report on ${listing.title}: ${label}.`,
+        text: `New claim about ${listing.title}: ${label}.`,
         link: '/admin/reports',
       });
       await tx.activityLog.create({
@@ -143,7 +143,7 @@ export function propertiesRouter() {
           action: 'REPORT_RECEIVED',
           targetType: 'Report',
           targetId: created.id,
-          text: `Report received for ${listing.title}`,
+          text: `Claim received for ${listing.title}`,
         },
       });
       return created;

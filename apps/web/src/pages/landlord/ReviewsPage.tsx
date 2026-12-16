@@ -94,7 +94,7 @@ export function LandlordReviewsPage() {
       <PageHeader
         title={t('Reviews of your listings')}
         intro={t(
-          'What students say. You cannot change reviews. If one breaks the rules, report it from the listing.',
+          'What students say. You cannot change reviews. If one breaks the rules, make a claim about it from the listing.',
         )}
       />
       {content()}

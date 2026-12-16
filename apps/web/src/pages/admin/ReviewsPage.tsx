@@ -69,7 +69,7 @@ function ReviewRow({ review }: { review: AdminReviewItem }) {
           <Badge tone="neutral">{tNode(REVIEW_BASIS_LABELS[review.basis])}</Badge>
           {review.openReports > 0 && (
             <Badge tone="pending" icon="flag">
-              {t('{count} reports', { count: review.openReports })}
+              {t('{count} claims', { count: review.openReports })}
             </Badge>
           )}
         </span>
@@ -145,14 +145,16 @@ export function AdminReviewsPage() {
     <main className="page" id="main">
       <PageHeader
         title={t('Reviews')}
-        intro={t('Moderate reviews that students reported, and any review on the platform.')}
+        intro={t(
+          'Moderate reviews that students made claims about, and any review on the platform.',
+        )}
       />
       <div className="mb-4">
         <CountTabs
           label={t('Review status')}
           value={status}
           options={[
-            { value: 'reported', label: 'Reported' },
+            { value: 'reported', label: 'With claims' },
             { value: 'PUBLISHED', label: 'Published' },
             { value: 'HIDDEN', label: 'Hidden' },
             { value: 'REMOVED', label: 'Removed' },

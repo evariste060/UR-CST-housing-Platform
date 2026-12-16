@@ -26,7 +26,7 @@ const ADMIN_ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: '/admin', label: 'Dashboard', icon: 'dash' },
   { to: '/admin/review', label: 'Listing review', icon: 'shieldcheck' },
   { to: '/admin/users', label: 'Users', icon: 'users' },
-  { to: '/admin/reports', label: 'Reports', icon: 'flag' },
+  { to: '/admin/reports', label: 'Claims', icon: 'flag' },
   { to: '/admin/verifications', label: 'Identity checks', icon: 'shieldcheck' },
   { to: '/admin/reviews', label: 'Reviews', icon: 'star' },
   { to: '/admin/neighbourhoods', label: 'Neighbourhoods', icon: 'pin' },

@@ -42,6 +42,11 @@ const STATIC_TRAILS: Record<string, Crumb[]> = {
     { label: 'Find a roommate' },
   ],
   '/student/reviews': [HOME, { label: 'My dashboard', to: '/student' }, { label: 'My reviews' }],
+  '/student/studies': [
+    HOME,
+    { label: 'My dashboard', to: '/student' },
+    { label: 'Studies and home' },
+  ],
   '/design-system': [HOME, { label: 'Design system' }],
   '/states': [HOME, { label: 'System states' }],
   '/landlord': [LANDLORD, { label: 'Dashboard' }],
@@ -55,11 +60,12 @@ const STATIC_TRAILS: Record<string, Crumb[]> = {
   '/admin': [ADMIN, { label: 'Dashboard' }],
   '/admin/review': [ADMIN, { label: 'Listing review' }],
   '/admin/users': [ADMIN, { label: 'Users' }],
-  '/admin/reports': [ADMIN, { label: 'Reports' }],
+  '/admin/reports': [ADMIN, { label: 'Claims' }],
   '/admin/verifications': [ADMIN, { label: 'Identity checks' }],
   '/admin/reviews': [ADMIN, { label: 'Reviews' }],
   '/admin/activity': [ADMIN, { label: 'House viewings' }],
   '/admin/analytics': [ADMIN, { label: 'Analytics' }],
+  '/admin/platform-report': [ADMIN, { label: 'Platform report' }],
   '/admin/audit-log': [ADMIN, { label: 'Audit log' }],
   '/admin/support': [ADMIN, { label: 'Support' }],
   '/admin/neighbourhoods': [ADMIN, { label: 'Neighbourhoods' }],
@@ -72,7 +78,7 @@ export function crumbsFor(pathname: string, role?: Role, title = 'Property'): Cr
   const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
   if (path === '/help') return [workspaceRoot(role), { label: 'Help & support' }];
   if (path === '/notifications') return [workspaceRoot(role), { label: 'Notifications' }];
-  if (path === '/my-reports') return [workspaceRoot(role), { label: 'My reports' }];
+  if (path === '/my-reports') return [workspaceRoot(role), { label: 'My claims' }];
   const FIND: Crumb = { label: 'Find Housing', to: '/search' };
   const listing = path.match(/^\/properties\/([^/]+)(\/contact)?$/);
   if (listing) {
@@ -119,13 +125,14 @@ export function usesWorkspaceLayout(pathname: string, role?: Role): boolean {
 export const STUDENT_ITEMS: { to: string; label: string; icon: IconName }[] = [
   { to: '/student', label: 'Dashboard', icon: 'dash' },
   { to: '/account', label: 'Profile', icon: 'user' },
+  { to: '/student/studies', label: 'Studies and home', icon: 'home' },
   { to: '/notifications', label: 'Notifications', icon: 'bell' },
   { to: '/student/inquiries', label: 'My inquiries', icon: 'message' },
   { to: '/student/viewings', label: 'My viewings', icon: 'clock' },
   { to: '/student/roommates', label: 'Find a roommate', icon: 'users' },
   { to: '/saved', label: 'Saved properties', icon: 'heart' },
   { to: '/student/reviews', label: 'My reviews', icon: 'star' },
-  { to: '/my-reports', label: 'My reports', icon: 'flag' },
+  { to: '/my-reports', label: 'My claims', icon: 'flag' },
 ];
 
 export const LANDLORD_ITEMS: { to: string; label: string; icon: IconName }[] = [
@@ -213,8 +220,21 @@ export const QUICK_FIND_PAGES: QuickFindPage[] = [
   page('Listing performance', '/landlord/analytics', 'layers', ['LANDLORD'], 'views statistics'),
   page('My viewings', '/student/viewings', 'clock', ['STUDENT'], 'visits booking'),
   page('Find a roommate', '/student/roommates', 'users', ['STUDENT'], 'share match'),
+  page(
+    'Studies and home',
+    '/student/studies',
+    'home',
+    ['STUDENT'],
+    'school programme year of study where I live rent',
+  ),
   page('My reviews', '/student/reviews', 'star', ['STUDENT'], 'ratings'),
-  page('My reports', '/my-reports', 'flag', ['STUDENT', 'LANDLORD', 'ADMIN'], 'reported listings'),
+  page(
+    'My claims',
+    '/my-reports',
+    'flag',
+    ['STUDENT', 'LANDLORD', 'ADMIN'],
+    'claims about listings',
+  ),
   page(
     'Account & preferences',
     '/landlord/account',
@@ -225,11 +245,24 @@ export const QUICK_FIND_PAGES: QuickFindPage[] = [
   page('Admin dashboard', '/admin', 'dash', ['ADMIN'], 'summary'),
   page('Listing review', '/admin/review', 'shieldcheck', ['ADMIN'], 'approve reject pending'),
   page('User management', '/admin/users', 'users', ['ADMIN'], 'accounts suspend'),
-  page('Reports', '/admin/reports', 'flag', ['ADMIN'], 'reported properties complaints reviews'),
+  page(
+    'Claims',
+    '/admin/reports',
+    'flag',
+    ['ADMIN'],
+    'claims reports properties complaints reviews',
+  ),
   page('Identity checks', '/admin/verifications', 'shieldcheck', ['ADMIN'], 'landlord documents'),
   page('Review moderation', '/admin/reviews', 'star', ['ADMIN'], 'ratings hide'),
   page('House viewings', '/admin/activity', 'clock', ['ADMIN'], 'bookings visits'),
   page('Housing analytics', '/admin/analytics', 'layers', ['ADMIN'], 'statistics numbers'),
+  page(
+    'Platform report',
+    '/admin/platform-report',
+    'doc',
+    ['ADMIN'],
+    'export pdf excel students year of study where students live',
+  ),
   page('Audit log', '/admin/audit-log', 'doc', ['ADMIN'], 'history actions'),
   page(
     'Neighbourhoods',

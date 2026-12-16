@@ -124,7 +124,7 @@ export function AdminAnalyticsPage() {
           <Bars title="Listings by review status" rows={data.listingsByStatus} />
           <Bars title="Approved listings by area" rows={data.listingsByArea} />
           <Bars title="Viewings by status" rows={data.viewingsByStatus} />
-          <Bars title="Reports by reason" rows={data.reportsByReason} />
+          <Bars title="Claims by reason" rows={data.reportsByReason} />
           <Bars title="Landlord identity checks" rows={data.verificationsByStatus} />
         </div>
       </div>

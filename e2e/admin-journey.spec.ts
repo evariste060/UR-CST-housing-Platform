@@ -83,21 +83,21 @@ test('Journey C: an administrator approves a listing, students find it, and a re
   expect(reported.ok()).toBe(true);
   await admin.goto('/admin/reports');
   await admin
-    .getByRole('button', { name: `View report on ${title}` })
+    .getByRole('button', { name: `View claim about ${title}` })
     .first()
     .click();
   await expect(admin.getByText('The rent is different.')).toBeVisible();
   await admin.getByRole('button', { name: 'Close' }).last().click();
   await admin
-    .getByRole('button', { name: `Resolve the report on ${title}` })
+    .getByRole('button', { name: `Resolve the claim about ${title}` })
     .first()
     .click();
   const dialog = admin.getByRole('alertdialog');
-  await dialog.getByRole('button', { name: 'Resolve report' }).click();
+  await dialog.getByRole('button', { name: 'Resolve claim' }).click();
   await expect(dialog.getByText('Please add a short note.')).toBeVisible();
   await dialog.getByLabel(/Resolution note/).fill('Landlord confirmed the rent.');
-  await dialog.getByRole('button', { name: 'Resolve report' }).click();
-  await expect(admin.getByText('Report resolved.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Resolve claim' }).click();
+  await expect(admin.getByText('Claim resolved.')).toBeVisible();
   await admin.getByRole('button', { name: /^Resolved/ }).click();
   await expect(admin.getByText(title).first()).toBeVisible();
 

@@ -1,5 +1,11 @@
-import { kigaliParts, type ReportRow, type SystemReport } from '@urcst/shared';
-import ExcelJS from 'exceljs';
+import {
+  kigaliParts,
+  STUDY_YEAR_LABELS,
+  STUDY_YEARS,
+  type ReportRow,
+  type ReportSection,
+  type SystemReport,
+} from '@urcst/shared';
 import PDFDocument from 'pdfkit';
 
 /**
@@ -17,6 +23,16 @@ const GREEN = '#15803d';
 
 const n = (value: number | null) => (value === null ? '–' : value.toLocaleString('en-GB'));
 const rwf = (value: number | null) => (value === null ? '–' : `${n(value)} RWF`);
+const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Africa/Kigali',
+  });
+const listNote = (shown: number, total: number, noun: string) =>
+  shown < total ? `The first ${n(shown)} of ${n(total)} ${noun} are listed.` : null;
+
 const pct = (value: number | null) => (value === null ? '–' : `${value}%`);
 
 const longDate = (date: string) =>
@@ -80,7 +96,10 @@ export function reportPdf(report: SystemReport, reference: string): Promise<Buff
     if (doc.y + height > bottom()) doc.addPage();
   };
 
-  const section = (number: number, title: string, intro?: string) => {
+  let sectionNumber = 0;
+  const section = (title: string, intro?: string) => {
+    sectionNumber += 1;
+    const number = sectionNumber;
     doc.addPage();
     doc.rect(left, doc.y, 6, 26).fill(BLUE);
     doc
@@ -139,8 +158,14 @@ export function reportPdf(report: SystemReport, reference: string): Promise<Buff
     }
   };
 
-  /** A table. The first column is left-aligned, numbers right-aligned. */
-  const table = (headers: string[], rows: string[][], widths?: number[], size = 9.5) => {
+  /** A table. The first `textColumns` columns hold words and are left-aligned; numbers go right. */
+  const table = (
+    headers: string[],
+    rows: string[][],
+    widths?: number[],
+    size = 9.5,
+    textColumns = 1,
+  ) => {
     const columns = widths ?? [
       width * 0.4,
       ...headers.slice(1).map(() => (width * 0.6) / (headers.length - 1)),
@@ -173,7 +198,7 @@ export function reportPdf(report: SystemReport, reference: string): Promise<Buff
           .fontSize(size)
           .text(cell, x + padding, y + padding, {
             width: columns[index]! - padding * 2,
-            align: index === 0 ? 'left' : 'right',
+            align: index < textColumns ? 'left' : 'right',
           });
         x += columns[index]!;
       });
@@ -295,7 +320,19 @@ export function reportPdf(report: SystemReport, reference: string): Promise<Buff
   };
 
   // ----- Cover -----
-  const { students, landlords, properties: p, activity: a } = report;
+  const { students, landlords, properties: p, activity: a, homes } = report;
+  const has = (key: ReportSection) => report.sections.includes(key);
+  const titles: [ReportSection, string][] = [
+    ['summary', 'Executive summary'],
+    ['students', 'Student enrollment'],
+    ['homes', 'Where students live'],
+    ['landlords', 'Landlord enrollment'],
+    ['properties', 'Property inventory'],
+    ['activity', 'Contacts and viewings'],
+    ['areas', 'Geographic analysis'],
+  ];
+  const contents = titles.filter(([key]) => has(key)).map(([, title]) => title);
+  if (has('summary')) contents.push('Findings and recommendations');
   doc.rect(0, 0, doc.page.width, 250).fill(BLUE);
   doc
     .fillColor('#ffffff')
@@ -327,214 +364,412 @@ export function reportPdf(report: SystemReport, reference: string): Promise<Buff
       .text(value, left, doc.y + 2, { width });
     doc.moveDown(0.9);
   }
-  doc.moveDown(1);
+  if (report.choices.length > 0) {
+    doc.moveDown(0.3);
+    const boxTop = doc.y;
+    doc.font('Helvetica-Bold').fontSize(11).fillColor(DARK);
+    doc.text('Report built from these choices', left + 12, boxTop + 10, { width: width - 24 });
+    doc.moveDown(0.3);
+    for (const { label, value } of report.choices) {
+      doc
+        .font('Helvetica-Bold')
+        .fontSize(9.5)
+        .fillColor(DARK)
+        .text(`${label}: `, left + 12, doc.y, { width: width - 24, continued: true })
+        .font('Helvetica')
+        .text(value);
+    }
+    const boxBottom = doc.y + 8;
+    doc
+      .roundedRect(left, boxTop, width, boxBottom - boxTop, 6)
+      .lineWidth(1)
+      .stroke(BLUE);
+    doc.y = boxBottom + 10;
+    doc.x = left;
+  }
+  doc.moveDown(0.5);
   doc
     .font('Helvetica')
     .fontSize(10)
     .fillColor(MUTED)
     .text(
-      'Contents: 1. Executive summary · 2. Student enrollment · 3. Landlord enrollment · 4. Property inventory · 5. Contacts and viewings · 6. Geographic analysis · 7. Findings and recommendations',
+      `Contents: ${contents.map((title, index) => `${index + 1}. ${title}`).join(' · ')}`,
       left,
       doc.y,
       { width },
     );
   doc.moveDown(1);
   note(
-    'Every figure is counted from records in the platform database for the period shown. Students contact landlords and book viewings on the platform; it does not handle rent payment, bookings or contracts. Email addresses, phone numbers and identity numbers are left out of this report.',
+    'Every figure is counted from records in the platform database for the period shown. Where students live and what they study is what students recorded themselves. Students contact landlords and book viewings on the platform; it does not handle rent payment, bookings or contracts. Email addresses, phone numbers and identity numbers are left out of this report.',
   );
 
-  // ----- 1. Executive summary -----
-  section(
-    1,
-    'Executive summary',
-    `How the platform was used from ${longDate(report.from)} to ${longDate(report.to)} (${areaLabel(report)}).`,
-  );
-  tiles([
-    ['Students on the platform', n(students.accounts.totalAtEnd)],
-    ['New students in the period', n(students.accounts.registeredInPeriod)],
-    ['Landlords on the platform', n(landlords.accounts.totalAtEnd)],
-    ['Approved listings now', n(p.published)],
-    ['Available rooms now', n(p.available)],
-    ['Average rent (approved)', rwf(p.rent.average)],
-    ['Messages to landlords', n(a.inquiries)],
-    ['Viewings booked', n(a.viewings)],
-    ['Viewings that took place', pct(a.completionRate)],
-  ]);
-  heading('Key findings');
-  bullets(report.findings);
+  // ----- Executive summary -----
+  if (has('summary')) {
+    section(
+      'Executive summary',
+      `How the platform was used from ${longDate(report.from)} to ${longDate(report.to)} (${areaLabel(report)}).`,
+    );
+    tiles([
+      ['Students on the platform', n(students.accounts.totalAtEnd)],
+      ['New students in the period', n(students.accounts.registeredInPeriod)],
+      ['Landlords on the platform', n(landlords.accounts.totalAtEnd)],
+      ['Approved listings now', n(p.published)],
+      ['Available rooms now', n(p.available)],
+      ['Average rent (approved)', rwf(p.rent.average)],
+      ['Messages to landlords', n(a.inquiries)],
+      ['Viewings booked', n(a.viewings)],
+      ['Viewings that took place', pct(a.completionRate)],
+    ]);
+    heading('Key findings');
+    bullets(report.findings);
+  }
 
-  // ----- 2. Students -----
-  section(
-    2,
-    'Student enrollment',
-    'Student accounts, how they signed up, and what they did on the platform. The platform does not record where students live or what they study, so those are not reported.',
-  );
-  heading('Accounts');
-  table(['Measure', 'Students'], accountRows(students.accounts), [width * 0.7, width * 0.3]);
-  heading('New students each month');
-  columns(students.monthly, 'Student accounts created in each month of the period.');
-  heading('How students signed up');
-  bars(students.signUpMethod);
-  heading('Profile details given');
-  bars(students.profile);
-  note('Counted among all student accounts that existed by the end of the period.');
-  heading('What students did during the period');
-  bars(students.activity);
-  note('Each student is counted once per activity.');
-  heading('Preferred areas (from roommate profiles)');
-  bars(students.preferredAreas);
+  // ----- Students -----
+  if (has('students')) {
+    section(
+      'Student enrollment',
+      'Student accounts, how they signed up, and what they did on the platform.',
+    );
+    heading(`Students found (${n(report.records.studentTotal)})`);
+    table(
+      ['Student', 'School', 'Year', 'Place', 'How they live', 'Messages', 'Viewings'],
+      report.records.students.map((row) => [
+        `${row.name}\n${row.email}`,
+        row.programme ? `${row.school}\n${row.programme}` : row.school,
+        row.studyYear ?? '–',
+        row.place ?? 'Not recorded',
+        row.arrangement ?? '–',
+        n(row.inquiries),
+        n(row.viewings),
+      ]),
+      [
+        width * 0.2,
+        width * 0.17,
+        width * 0.08,
+        width * 0.22,
+        width * 0.15,
+        width * 0.09,
+        width * 0.09,
+      ],
+      7.5,
+      5,
+    );
+    const studentsNote = listNote(
+      report.records.students.length,
+      report.records.studentTotal,
+      'students',
+    );
+    if (studentsNote) note(studentsNote);
+    heading('Accounts');
+    table(['Measure', 'Students'], accountRows(students.accounts), [width * 0.7, width * 0.3]);
+    heading('New students each month');
+    columns(students.monthly, 'Student accounts created in each month of the period.');
+    heading('How students signed up');
+    bars(students.signUpMethod);
+    heading('Profile details given');
+    bars(students.profile);
+    note('Counted among all student accounts that existed by the end of the period.');
+    heading('What students did during the period');
+    bars(students.activity);
+    note('Each student is counted once per activity.');
+    heading('Preferred areas (from roommate profiles)');
+    bars(students.preferredAreas);
+  }
 
-  // ----- 3. Landlords -----
-  section(
-    3,
-    'Landlord enrollment',
-    'Landlord accounts, identity checks and the listings each landlord manages.',
-  );
-  heading('Accounts');
-  table(['Measure', 'Landlords'], accountRows(landlords.accounts), [width * 0.7, width * 0.3]);
-  note(`${n(landlords.withListings)} of these landlords have at least one listing.`);
-  heading('New landlords each month');
-  columns(landlords.monthly, 'Landlord accounts created in each month of the period.');
-  heading('Identity checks');
-  const checkKeys = [
-    ...new Set(
-      [...landlords.verificationNow, ...landlords.verificationAtEnd].map(({ label }) => label),
-    ),
-  ];
-  table(
-    ['Status', 'End of period', 'Today'],
-    checkKeys.map((label) => [
-      label,
-      n(landlords.verificationAtEnd.find((row) => row.label === label)?.count ?? 0),
-      n(landlords.verificationNow.find((row) => row.label === label)?.count ?? 0),
-    ]),
-  );
-  heading('Landlords and their listings');
-  const w = width;
-  table(
-    [
-      'Landlord',
-      'Joined',
-      'Account',
-      'Identity',
-      'Total',
-      'Appr.',
-      'Wait.',
-      'Not appr.',
-      'Avail.',
-      'Occup.',
-      'Msgs',
-      'Views',
-    ],
-    landlords.landlords.map((row) => [
-      row.name,
-      kigaliParts(row.registeredAt).date,
-      row.status === 'ACTIVE' ? 'Active' : 'Suspended',
-      row.verification,
-      n(row.listings),
-      n(row.approved),
-      n(row.pending),
-      n(row.notApproved),
-      n(row.available),
-      n(row.occupied),
-      n(row.inquiries),
-      n(row.viewings),
-    ]),
-    [w * 0.16, w * 0.1, w * 0.08, w * 0.12, ...Array.from({ length: 8 }, () => (w * 0.54) / 8)],
-    7.5,
-  );
-  note(
-    'Total = all listings sent for review. Appr. = approved; Wait. = waiting for review; Not appr. = changes requested, rejected or removed. Msgs and Views count messages and viewing requests received during the period.',
-  );
+  // ----- Where students live -----
+  if (has('homes')) {
+    section(
+      'Where students live',
+      'What students recorded on their Studies and home page: their school, year of study and where they lived in each academic year. Without a chosen academic year, every academic year that overlaps the period is included.',
+    );
+    tiles([
+      ['Homes recorded', n(homes.records)],
+      ['Students', n(homes.students)],
+      ['Found their home on this platform', n(homes.foundOnPlatform)],
+      ['Average monthly rent paid', rwf(homes.rent.average)],
+      ['Middle (median) rent paid', rwf(homes.rent.median)],
+      ['Students who said what they study', n(homes.withStudies)],
+    ]);
+    if (homes.rent.given < homes.records) {
+      note(`Rent figures come from the ${n(homes.rent.given)} homes where students gave the rent.`);
+    }
+    heading('By year of study');
+    bars(homes.byStudyYear);
+    heading('By school');
+    bars(homes.bySchool);
+    heading('How students live');
+    bars(homes.byArrangement);
+    heading('By sector');
+    bars(homes.bySector);
+    heading('Most common cells');
+    bars(homes.byCell, GREEN);
+    heading('Cells by year of study');
+    const yearHeads = STUDY_YEARS.map((year) =>
+      year === 'POSTGRADUATE' ? 'PG' : STUDY_YEAR_LABELS[year].replace('Year ', 'Y'),
+    );
+    table(
+      ['Cell', 'Sector', ...yearHeads, 'Total'],
+      homes.cellByYear.map((row) => [
+        row.cell,
+        row.sector,
+        ...STUDY_YEARS.map((year) => n(row.counts[year])),
+        n(row.total),
+      ]),
+      [width * 0.2, width * 0.18, ...STUDY_YEARS.map(() => width * 0.08), width * 0.14],
+      8.5,
+      2,
+    );
+    note('Y1 to Y5 = year of study; PG = postgraduate.');
+    heading('Students and their homes');
+    table(
+      [
+        'Student',
+        'School',
+        'Year',
+        'Academic year',
+        'Place',
+        'How they live',
+        'Rent',
+        'Via platform',
+      ],
+      homes.list.map((row) => [
+        row.name,
+        row.school,
+        row.studyYear,
+        row.academicYear,
+        row.place,
+        row.arrangement,
+        rwf(row.rentRwf),
+        row.foundOnPlatform ? 'Yes' : 'No',
+      ]),
+      [
+        width * 0.14,
+        width * 0.14,
+        width * 0.08,
+        width * 0.1,
+        width * 0.2,
+        width * 0.14,
+        width * 0.11,
+        width * 0.09,
+      ],
+      7.5,
+      6,
+    );
+    if (homes.records > homes.list.length) {
+      note(
+        `The first ${n(homes.list.length)} of ${n(homes.records)} homes are listed. The Excel file has the same list.`,
+      );
+    }
+  }
 
-  // ----- 4. Properties -----
-  section(
-    4,
-    'Property inventory',
-    'Listings sent for review (drafts are left out). Availability is set by the landlord; approval is set by an administrator.',
-  );
-  tiles([
-    ['New listings in the period', n(p.submittedInPeriod)],
-    ['Approved in the period', n(p.approvedInPeriod)],
-    ['Listings by the end of the period', n(p.totalAtEnd)],
-    ['Approved and visible now', n(p.published)],
-    ['Available now', n(p.available)],
-    ['Occupied now', n(p.occupied)],
-  ]);
-  if (p.hidden > 0)
-    note(`${n(p.hidden)} approved listings are hidden while a report is investigated.`);
-  heading('Listings by review status (today)');
-  bars(p.byStatus);
-  heading('Approved listings by room type');
-  bars(p.byType);
-  heading('Furnished or not (approved listings)');
-  bars(p.furnished);
-  heading('Monthly rent (approved listings)');
-  table(
-    ['Lowest', 'Average', 'Middle (median)', 'Highest'],
-    [[rwf(p.rent.minimum), rwf(p.rent.average), rwf(p.rent.median), rwf(p.rent.maximum)]],
-    [width / 4, width / 4, width / 4, width / 4],
-  );
-  heading('Rent ranges');
-  bars(p.rentBands);
+  // ----- Landlords -----
+  if (has('landlords')) {
+    section(
+      'Landlord enrollment',
+      'Landlord accounts, identity checks and the listings each landlord manages.',
+    );
+    heading('Accounts');
+    table(['Measure', 'Landlords'], accountRows(landlords.accounts), [width * 0.7, width * 0.3]);
+    note(`${n(landlords.withListings)} of these landlords have at least one listing.`);
+    heading('New landlords each month');
+    columns(landlords.monthly, 'Landlord accounts created in each month of the period.');
+    heading('Identity checks');
+    const checkKeys = [
+      ...new Set(
+        [...landlords.verificationNow, ...landlords.verificationAtEnd].map(({ label }) => label),
+      ),
+    ];
+    table(
+      ['Status', 'End of period', 'Today'],
+      checkKeys.map((label) => [
+        label,
+        n(landlords.verificationAtEnd.find((row) => row.label === label)?.count ?? 0),
+        n(landlords.verificationNow.find((row) => row.label === label)?.count ?? 0),
+      ]),
+    );
+    heading('Landlords and their listings');
+    const w = width;
+    table(
+      [
+        'Landlord',
+        'Joined',
+        'Account',
+        'Identity',
+        'Total',
+        'Appr.',
+        'Wait.',
+        'Not appr.',
+        'Avail.',
+        'Occup.',
+        'Msgs',
+        'Views',
+      ],
+      landlords.landlords.map((row) => [
+        row.name,
+        kigaliParts(row.registeredAt).date,
+        row.status === 'ACTIVE' ? 'Active' : 'Suspended',
+        row.verification,
+        n(row.listings),
+        n(row.approved),
+        n(row.pending),
+        n(row.notApproved),
+        n(row.available),
+        n(row.occupied),
+        n(row.inquiries),
+        n(row.viewings),
+      ]),
+      [w * 0.16, w * 0.1, w * 0.08, w * 0.12, ...Array.from({ length: 8 }, () => (w * 0.54) / 8)],
+      7.5,
+      4,
+    );
+    note(
+      'Total = all listings sent for review. Appr. = approved; Wait. = waiting for review; Not appr. = changes requested, rejected or removed. Msgs and Views count messages and viewing requests received during the period.',
+    );
+  }
 
-  // ----- 5. Activity -----
-  section(
-    5,
-    'Contacts and viewings',
-    'Students contact landlords through the platform and book viewings. The platform does not take bookings or payments, so a completed viewing is the furthest step it records.',
-  );
-  tiles([
-    ['Messages to landlords', n(a.inquiries)],
-    ['Messages answered', n(a.inquiriesAnswered)],
-    ['Students who sent a message', n(a.studentsWhoContacted)],
-    ['Viewings booked', n(a.viewings)],
-    ['Accepted by the landlord', pct(a.acceptanceRate)],
-    ['Viewings that took place', pct(a.completionRate)],
-    ['Properties saved', n(a.saves)],
-    ['Searches saved', n(a.searches)],
-  ]);
-  heading('Viewings by outcome');
-  bars(a.viewingsByStatus);
+  // ----- Properties -----
+  if (has('properties')) {
+    section(
+      'Property inventory',
+      'Listings sent for review (drafts are left out). Availability is set by the landlord; approval is set by an administrator.',
+    );
+    tiles([
+      ['New listings in the period', n(p.submittedInPeriod)],
+      ['Approved in the period', n(p.approvedInPeriod)],
+      ['Listings by the end of the period', n(p.totalAtEnd)],
+      ['Approved and visible now', n(p.published)],
+      ['Available now', n(p.available)],
+      ['Occupied now', n(p.occupied)],
+    ]);
+    if (p.hidden > 0)
+      note(`${n(p.hidden)} approved listings are hidden while a report is investigated.`);
+    heading(`Listings found (${n(report.records.listingTotal)})`);
+    table(
+      ['Listing', 'Landlord', 'Place', 'Room type', 'Review', 'Availability', 'Rent'],
+      report.records.listings.map((row) => [
+        row.title,
+        row.landlord,
+        row.place ?? '–',
+        row.roomType,
+        row.reviewStatus,
+        row.availability,
+        rwf(row.rentRwf),
+      ]),
+      [
+        width * 0.2,
+        width * 0.13,
+        width * 0.2,
+        width * 0.12,
+        width * 0.12,
+        width * 0.1,
+        width * 0.13,
+      ],
+      7.5,
+      6,
+    );
+    const listingsNote = listNote(
+      report.records.listings.length,
+      report.records.listingTotal,
+      'listings',
+    );
+    if (listingsNote) note(listingsNote);
+    heading('Listings by review status (today)');
+    bars(p.byStatus);
+    heading('Approved listings by room type');
+    bars(p.byType);
+    heading('Furnished or not (approved listings)');
+    bars(p.furnished);
+    heading('Monthly rent (approved listings)');
+    table(
+      ['Lowest', 'Average', 'Middle (median)', 'Highest'],
+      [[rwf(p.rent.minimum), rwf(p.rent.average), rwf(p.rent.median), rwf(p.rent.maximum)]],
+      [width / 4, width / 4, width / 4, width / 4],
+    );
+    heading('Rent ranges');
+    bars(p.rentBands);
+  }
 
-  // ----- 6. Geography -----
-  section(
-    6,
-    'Geographic analysis',
-    'Supply (approved listings) and demand (messages and viewing requests during the period) in each neighbourhood.',
-  );
-  table(
-    ['Neighbourhood', 'Approved', 'Available', 'Occupied', 'Average rent', 'Demand'],
-    p.bySector.map((row) => [
-      row.name,
-      n(row.approved),
-      n(row.available),
-      n(row.occupied),
-      rwf(row.averageRentRwf),
-      n(row.demand),
-    ]),
-    [width * 0.3, width * 0.12, width * 0.12, width * 0.12, width * 0.2, width * 0.14],
-  );
-  heading('Demand by neighbourhood');
-  bars(
-    p.bySector
-      .filter(({ demand }) => demand > 0)
-      .map(({ code, name, demand }) => ({ key: code, label: name, count: demand })),
-  );
-  heading('Available rooms by neighbourhood');
-  bars(
-    p.bySector
-      .filter(({ approved }) => approved > 0)
-      .map(({ code, name, available }) => ({ key: code, label: name, count: available })),
-    GREEN,
-  );
+  // ----- Activity -----
+  if (has('activity')) {
+    section(
+      'Contacts and viewings',
+      'Students contact landlords through the platform and book viewings. The platform does not take bookings or payments, so a completed viewing is the furthest step it records.',
+    );
+    tiles([
+      ['Messages to landlords', n(a.inquiries)],
+      ['Messages answered', n(a.inquiriesAnswered)],
+      ['Students who sent a message', n(a.studentsWhoContacted)],
+      ['Viewings booked', n(a.viewings)],
+      ['Accepted by the landlord', pct(a.acceptanceRate)],
+      ['Viewings that took place', pct(a.completionRate)],
+      ['Properties saved', n(a.saves)],
+      ['Searches saved', n(a.searches)],
+    ]);
+    heading('Viewings by outcome');
+    bars(a.viewingsByStatus);
+    heading(`Messages and viewings (${n(report.records.contactTotal)})`);
+    table(
+      ['Date', 'What', 'Student', 'Listing', 'Status'],
+      report.records.contacts.map((row) => [
+        shortDate(row.at),
+        row.kind,
+        row.student,
+        row.listing,
+        row.status,
+      ]),
+      [width * 0.14, width * 0.1, width * 0.22, width * 0.32, width * 0.22],
+      7.5,
+      5,
+    );
+    const contactsNote = listNote(
+      report.records.contacts.length,
+      report.records.contactTotal,
+      'messages and viewings',
+    );
+    if (contactsNote) note(contactsNote);
+  }
 
-  // ----- 7. Findings -----
-  section(7, 'Findings and recommendations');
-  heading('Findings');
-  bullets(report.findings);
-  heading('Recommendations');
-  bullets(report.recommendations, GREEN);
+  // ----- Geography -----
+  if (has('areas')) {
+    section(
+      'Geographic analysis',
+      'Supply (approved listings) and demand (messages and viewing requests during the period) in each neighbourhood.',
+    );
+    table(
+      ['Neighbourhood', 'Approved', 'Available', 'Occupied', 'Average rent', 'Demand'],
+      p.bySector.map((row) => [
+        row.name,
+        n(row.approved),
+        n(row.available),
+        n(row.occupied),
+        rwf(row.averageRentRwf),
+        n(row.demand),
+      ]),
+      [width * 0.3, width * 0.12, width * 0.12, width * 0.12, width * 0.2, width * 0.14],
+    );
+    heading('Demand by neighbourhood');
+    bars(
+      p.bySector
+        .filter(({ demand }) => demand > 0)
+        .map(({ code, name, demand }) => ({ key: code, label: name, count: demand })),
+    );
+    heading('Available rooms by neighbourhood');
+    bars(
+      p.bySector
+        .filter(({ approved }) => approved > 0)
+        .map(({ code, name, available }) => ({ key: code, label: name, count: available })),
+      GREEN,
+    );
+  }
+
+  // ----- Findings -----
+  if (has('summary')) {
+    section('Findings and recommendations');
+    heading('Findings');
+    bullets(report.findings);
+    heading('Recommendations');
+    bullets(report.recommendations, GREEN);
+  }
 
   // Footer on every page but the cover.
   const range = doc.bufferedPageRange();
@@ -550,11 +785,11 @@ export function reportPdf(report: SystemReport, reference: string): Promise<Buff
       .stroke(LINE);
     doc.font('Helvetica').fontSize(8.5).fillColor(MUTED);
     doc.text(`UR-CST Student Housing · Platform report ${reference}`, left, y, {
-      width: width / 2,
+      width: width * 0.75,
       lineBreak: false,
     });
-    doc.text(`Page ${index + 1} of ${range.count}`, left + width / 2, y, {
-      width: width / 2,
+    doc.text(`Page ${index + 1} of ${range.count}`, left + width * 0.75, y, {
+      width: width * 0.25,
       align: 'right',
       lineBreak: false,
     });
@@ -564,220 +799,3 @@ export function reportPdf(report: SystemReport, reference: string): Promise<Buff
 }
 
 // ----- Excel -----
-
-export async function reportWorkbook(report: SystemReport, reference: string): Promise<Buffer> {
-  const book = new ExcelJS.Workbook();
-  book.creator = 'UR-CST Student Housing Platform';
-  book.created = new Date(report.generatedAt);
-  const { students, landlords, properties: p, activity: a } = report;
-
-  const sheet = (name: string, title: string) => {
-    const ws = book.addWorksheet(name, { views: [{ showGridLines: false }] });
-    ws.getColumn(1).width = 46;
-    for (let col = 2; col <= 14; col += 1) ws.getColumn(col).width = 16;
-    ws.addRow(['UR-CST Student Housing – Platform report']).font = {
-      bold: true,
-      size: 14,
-      color: { argb: 'FF1D4ED8' },
-    };
-    ws.addRow([title]).font = { bold: true, size: 12 };
-    ws.addRow([
-      `${longDate(report.from)} to ${longDate(report.to)} · ${areaLabel(report)} · ${reference}`,
-    ]).font = {
-      color: { argb: 'FF475569' },
-    };
-    ws.addRow([]);
-    return ws;
-  };
-
-  const block = (ws: ExcelJS.Worksheet, headers: string[], rows: (string | number | null)[][]) => {
-    const head = ws.addRow(headers);
-    head.eachCell((cell) => {
-      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
-      cell.alignment = { vertical: 'middle', wrapText: true };
-    });
-    for (const row of rows) {
-      const added = ws.addRow(row.map((value) => value ?? '–'));
-      added.eachCell((cell) => {
-        cell.border = { bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } } };
-        if (typeof cell.value === 'number') cell.numFmt = '#,##0';
-      });
-    }
-    ws.addRow([]);
-  };
-
-  const counts = (rows: ReportRow[]) => rows.map(({ label, count }) => [label, count]);
-
-  const summary = sheet('Summary', 'Executive summary');
-  block(
-    summary,
-    ['Detail', 'Value'],
-    [
-      ['Reporting period', `${report.from} to ${report.to}`],
-      ['Area', areaLabel(report)],
-      ['Reference number', reference],
-      ['Generated', generatedLabel(report)],
-    ],
-  );
-  block(
-    summary,
-    ['Measure', 'Value'],
-    [
-      ['Students on the platform (end of period)', students.accounts.totalAtEnd],
-      ['New students in the period', students.accounts.registeredInPeriod],
-      ['Landlords on the platform (end of period)', landlords.accounts.totalAtEnd],
-      ['New landlords in the period', landlords.accounts.registeredInPeriod],
-      ['Approved listings now', p.published],
-      ['Available rooms now', p.available],
-      ['Average rent of approved listings (RWF)', p.rent.average],
-      ['Messages to landlords', a.inquiries],
-      ['Viewings booked', a.viewings],
-    ],
-  );
-  block(
-    summary,
-    ['Findings'],
-    report.findings.map((item) => [item]),
-  );
-  block(
-    summary,
-    ['Recommendations'],
-    report.recommendations.map((item) => [item]),
-  );
-  summary.getColumn(1).width = 110;
-  summary.getColumn(1).alignment = { wrapText: true, vertical: 'top' };
-
-  const accountsBlock = (figures: SystemReport['students']['accounts']) => [
-    ['Registered during the period', figures.registeredInPeriod],
-    ['Total accounts by the end of the period', figures.totalAtEnd],
-    ['Active at the end of the period', figures.activeAtEnd],
-    ['Suspended at the end of the period', figures.suspendedAtEnd],
-    ['Active today', figures.activeNow],
-    ['Suspended today', figures.suspendedNow],
-  ];
-
-  const st = sheet('Students', 'Student enrollment');
-  block(st, ['Accounts', 'Students'], accountsBlock(students.accounts));
-  block(
-    st,
-    ['Month', 'New students'],
-    students.monthly.map(({ month, count }) => [monthLabel(month), count]),
-  );
-  block(st, ['How students signed up', 'Students'], counts(students.signUpMethod));
-  block(st, ['Profile details given', 'Students'], counts(students.profile));
-  block(st, ['Activity during the period', 'Students'], counts(students.activity));
-  block(st, ['Preferred area (roommate profiles)', 'Students'], counts(students.preferredAreas));
-
-  const ll = sheet('Landlords', 'Landlord enrollment');
-  block(ll, ['Accounts', 'Landlords'], accountsBlock(landlords.accounts));
-  block(
-    ll,
-    ['Month', 'New landlords'],
-    landlords.monthly.map(({ month, count }) => [monthLabel(month), count]),
-  );
-  block(ll, ['Identity check (today)', 'Landlords'], counts(landlords.verificationNow));
-  block(ll, ['Identity check (end of period)', 'Landlords'], counts(landlords.verificationAtEnd));
-  block(
-    ll,
-    [
-      'Landlord',
-      'Joined',
-      'Account',
-      'Identity check',
-      'Neighbourhoods',
-      'Listings',
-      'Approved',
-      'Waiting for review',
-      'Not approved',
-      'Available',
-      'Occupied',
-      'Messages in period',
-      'Viewings in period',
-    ],
-    landlords.landlords.map((row) => [
-      row.name,
-      kigaliParts(row.registeredAt).date,
-      row.status === 'ACTIVE' ? 'Active' : 'Suspended',
-      row.verification,
-      row.sectors.join(', ') || '–',
-      row.listings,
-      row.approved,
-      row.pending,
-      row.notApproved,
-      row.available,
-      row.occupied,
-      row.inquiries,
-      row.viewings,
-    ]),
-  );
-
-  const pr = sheet('Properties', 'Property inventory');
-  block(
-    pr,
-    ['Measure', 'Listings'],
-    [
-      ['New listings in the period', p.submittedInPeriod],
-      ['Approved in the period', p.approvedInPeriod],
-      ['Listings by the end of the period', p.totalAtEnd],
-      ['Approved and visible now', p.published],
-      ['Available now', p.available],
-      ['Occupied now', p.occupied],
-      ['Hidden while a report is checked', p.hidden],
-    ],
-  );
-  block(pr, ['Review status (today)', 'Listings'], counts(p.byStatus));
-  block(pr, ['Room type (approved)', 'Listings'], counts(p.byType));
-  block(pr, ['Furnished (approved)', 'Listings'], counts(p.furnished));
-  block(
-    pr,
-    ['Rent (RWF, approved)', 'Value'],
-    [
-      ['Lowest', p.rent.minimum],
-      ['Average', p.rent.average],
-      ['Middle (median)', p.rent.median],
-      ['Highest', p.rent.maximum],
-    ],
-  );
-  block(pr, ['Rent range', 'Listings'], counts(p.rentBands));
-
-  const ac = sheet('Contacts and viewings', 'Contacts and viewings');
-  block(
-    ac,
-    ['Measure', 'Value'],
-    [
-      ['Messages to landlords', a.inquiries],
-      ['Messages answered', a.inquiriesAnswered],
-      ['Students who sent a message', a.studentsWhoContacted],
-      ['Viewings booked', a.viewings],
-      ['Accepted by the landlord (%)', a.acceptanceRate],
-      ['Viewings that took place (%)', a.completionRate],
-      ['Properties saved', a.saves],
-      ['Searches saved', a.searches],
-    ],
-  );
-  block(ac, ['Viewing outcome', 'Viewings'], counts(a.viewingsByStatus));
-
-  const geo = sheet('Neighbourhoods', 'Geographic analysis');
-  block(
-    geo,
-    [
-      'Neighbourhood',
-      'Approved',
-      'Available',
-      'Occupied',
-      'Average rent (RWF)',
-      'Demand (messages + viewing requests)',
-    ],
-    p.bySector.map((row) => [
-      row.name,
-      row.approved,
-      row.available,
-      row.occupied,
-      row.averageRentRwf,
-      row.demand,
-    ]),
-  );
-
-  return Buffer.from(await book.xlsx.writeBuffer());
-}

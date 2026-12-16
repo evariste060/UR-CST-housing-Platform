@@ -40,6 +40,7 @@ import { propertiesRouter } from './routes/properties';
 import { searchRouter } from './routes/search';
 import { settingsRouter } from './routes/settings';
 import { studentRouter } from './routes/student';
+import { studiesRouter } from './routes/studies';
 import { supportRouter } from './routes/support';
 
 const UPLOADS_DIR = fileURLToPath(new URL('../uploads', import.meta.url));
@@ -73,6 +74,7 @@ export function createApp({
   app.use('/api/me/reports', myReportsRouter(privateStorage));
   app.use('/api/me/viewings', studentViewingsRouter());
   app.use('/api/me/reviews', myReviewsRouter());
+  app.use('/api/me/studies', studiesRouter());
   app.use('/api/me', studentRouter);
   app.use('/api/properties', propertyViewingsRouter());
   app.use('/api/properties', propertyReviewsRouter());

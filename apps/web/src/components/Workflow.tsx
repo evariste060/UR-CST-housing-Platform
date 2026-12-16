@@ -123,7 +123,7 @@ const BY_LABELS: Record<string, string> = {
   LANDLORD: 'Landlord',
   ADMIN: 'Administrator',
   SYSTEM: 'Automatic',
-  REPORTER: 'Reporter',
+  REPORTER: 'Claim made by',
 };
 
 export interface TimelineItem {

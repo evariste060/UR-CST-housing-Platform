@@ -693,3 +693,39 @@ export const supportMessages: Prisma.SupportMessageCreateManyInput[] = [
     createdAt: kigali('12 Oct 2026', '11:05'),
   },
 ];
+
+// Not in the prototype: what the demo students say they study and where they lived, so the
+// platform report's "Where students live" part has something to show. Demo values only.
+export const studentStudies: Record<
+  string,
+  Pick<Prisma.UserCreateManyInput, 'school' | 'programme'>
+> = {
+  u0: { school: 'ICT', programme: 'BSc in Computer Science' },
+  u1: { school: 'ENGINEERING', programme: 'BSc in Civil Engineering' },
+  u2: { school: 'ICT', programme: null },
+  u3: { school: 'SCIENCE', programme: 'BSc in Physics' },
+  u4: { school: 'ARCHITECTURE', programme: 'BSc in Architecture' },
+  u5: { school: 'ENGINEERING', programme: null },
+};
+
+function home(
+  userId: string,
+  academicYear: string,
+  studyYear: Prisma.StudentHomeCreateManyInput['studyYear'],
+  areaCode: string,
+  arrangement: Prisma.StudentHomeCreateManyInput['arrangement'],
+  rentRwf: number | null,
+  foundOnPlatform = false,
+): Prisma.StudentHomeCreateManyInput {
+  return { userId, academicYear, studyYear, areaCode, arrangement, rentRwf, foundOnPlatform };
+}
+
+export const studentHomes: Prisma.StudentHomeCreateManyInput[] = [
+  home('u0', '2026-2027', 'YEAR_2', '11090202', 'RENTED_ALONE', 60000, true), // Gabiro, Biryogo
+  home('u0', '2025-2026', 'YEAR_1', '11090204', 'RENTED_SHARED', 35000), // Nyiranuma, Biryogo
+  home('u1', '2026-2027', 'YEAR_1', '11090204', 'RENTED_SHARED', 30000, true), // Nyiranuma, Biryogo
+  home('u2', '2026-2027', 'YEAR_1', '110902', 'PRIVATE_HOSTEL', 50000), // Biryogo cell
+  home('u3', '2026-2027', 'YEAR_3', '11090304', 'RENTED_ALONE', 80000), // Imena, Kiyovu
+  home('u4', '2026-2027', 'YEAR_4', '11060703', 'FAMILY', null), // Isangano
+  home('u5', '2026-2027', 'YEAR_1', '11090105', 'RENTED_ALONE', 45000, true), // Uburezi
+];

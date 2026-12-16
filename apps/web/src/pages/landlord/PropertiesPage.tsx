@@ -82,7 +82,7 @@ function Notes({ property }: { property: LandlordProperty }) {
     <>
       {property.hidden && (
         <p className="t-help landlord-note m-0! font-semibold text-red-text">
-          <Icon name="eyeoff" /> {t('Hidden by admin while they look into a report.')}{' '}
+          <Icon name="eyeoff" /> {t('Hidden by admin while they look into a claim.')}{' '}
           {property.hiddenReason}
         </p>
       )}

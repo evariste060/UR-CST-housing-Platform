@@ -6,7 +6,10 @@ import type {
   StudentRecord,
   StudentRegister,
   SystemReport,
-  SystemReportQuery,
+  SystemReportParams,
+  MyStudies,
+  StudiesInput,
+  StudentHomeInput,
   GoogleAuthResponse,
   AdminSettings,
   AdminSupportDetail,
@@ -280,9 +283,9 @@ export const api = {
   filterCounts: (query: URLSearchParams) => request<FilterCounts>(`/properties/counts?${query}`),
   locations: () => request<Items<LocationDto>>('/locations'),
   /** The places inside one place, or the provinces. No place has more than 50 inside it. */
-  areas: (parent?: string) =>
+  areas: (parent?: string, scope: 'neighbourhoods' | 'all' = 'neighbourhoods') =>
     request<Paginated<AreaDto>>(
-      `/areas?${new URLSearchParams({ ...(parent && { parent }), pageSize: '50' })}`,
+      `/areas?${new URLSearchParams({ ...(parent && { parent }), scope, pageSize: '50' })}`,
     ),
   areaPath: (code: string) => request<Items<AreaDto>>(`/areas/${encodeURIComponent(code)}/path`),
   parseSearch: (text: string) =>
@@ -513,11 +516,17 @@ export const api = {
     `/api/admin/verifications/${id(requestId)}/documents/${id(documentId)}`,
 
   adminAnalytics: () => request<HousingAnalytics>('/admin/analytics'),
-  systemReport: (query: SystemReportQuery) =>
-    request<SystemReport>(`/admin/system-report?${new URLSearchParams(query)}`),
-  /** A link that downloads the report as a PDF or an Excel file. */
-  systemReportExport: (query: SystemReportQuery, kind: 'pdf' | 'xlsx') =>
-    `/api/admin/system-report/export.${kind}?${new URLSearchParams(query)}`,
+  systemReport: (params: SystemReportParams) =>
+    request<SystemReport>(`/admin/system-report?${new URLSearchParams(params)}`),
+  /** A link that downloads the report as a PDF. */
+  systemReportPdf: (params: SystemReportParams) =>
+    `/api/admin/system-report/export.pdf?${new URLSearchParams(params)}`,
+  myStudies: () => request<MyStudies>('/me/studies'),
+  saveStudies: (input: StudiesInput) => request<MyStudies>('/me/studies', 'PUT', input),
+  saveHome: (academicYear: string, input: StudentHomeInput) =>
+    request<MyStudies>(`/me/studies/homes/${id(academicYear)}`, 'PUT', input),
+  removeHome: (academicYear: string) =>
+    request<MyStudies>(`/me/studies/homes/${id(academicYear)}`, 'DELETE'),
   studentRegister: ({ q, status, page, pageSize }: RegisterQuery) =>
     request<StudentRegister>(
       `/admin/system-report/students?${new URLSearchParams({ q, status, page: String(page), pageSize: String(pageSize) })}`,

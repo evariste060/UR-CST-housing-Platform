@@ -430,7 +430,7 @@ function MatchCard({ match }: { match: RoommateMatch }) {
           </Button>
         )}
         <button type="button" className="link-btn" onClick={() => setReporting(true)}>
-          <Icon name="flag" /> {t('Report profile')}
+          <Icon name="flag" /> {t('Make a claim')}
         </button>
       </div>
       {asking && (
@@ -458,7 +458,7 @@ function MatchCard({ match }: { match: RoommateMatch }) {
       )}
       {reporting && (
         <ContentReportDialog
-          title={t('Report this profile')}
+          title={t('Make a claim about this profile')}
           intro={t('Tell administrators what is wrong. The student will not see your name.')}
           send={(input) => api.reportRoommate(match.userId, input)}
           onClose={() => setReporting(false)}

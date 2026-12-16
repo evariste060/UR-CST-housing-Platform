@@ -1,25 +1,43 @@
 import type { Prisma } from '@prisma/client';
 import {
+  academicYearLabel,
   addDays,
   kigaliMoment,
   kigaliParts,
+  LIVING_ARRANGEMENT_LABELS,
+  RENT_BAND_LABELS,
+  RENT_BAND_LIMITS,
+  RENTED_ARRANGEMENTS,
+  REPORT_LIST_LIMIT,
+  REPORT_SECTION_LABELS,
+  REPORT_SECTIONS,
   ROOM_TYPE_LABELS,
+  SCHOOL_LABELS,
+  STUDY_YEAR_LABELS,
+  STUDY_YEARS,
   VERIFICATION_STATUS_LABELS,
   VIEWING_STATUS_LABELS,
   type AccountFigures,
+  type ContactListRow,
+  type HomesSection,
   type LandlordReportRow,
+  type ReportRecords,
   type ReportRow,
   type SectorRow,
+  type StudyYear,
   type SystemReport,
   type SystemReportQuery,
 } from '@urcst/shared';
 import { prisma } from '../db';
+import { placeLines } from './places';
+import { reportTitles } from './reportTitles';
 import { PUBLIC_LISTING } from './propertyDto';
 
 /**
  * Builds the platform report from the database. Nothing is estimated: each figure is a count or
- * an average of real records. Where the platform does not record something (such as where a
- * student lives), the report leaves it out rather than guessing.
+ * an average of real records. Where the platform does not record something, the report leaves it
+ * out rather than guessing. Where students live and what they study come from what students
+ * themselves recorded on their Studies and home page.
  */
 
 export const LISTING_STATUS_LABELS: Record<string, string> = {
@@ -132,10 +150,31 @@ async function accounts(
   };
 }
 
+/** The academic years (September to August) that overlap the period. */
+function academicYearsIn(from: string, to: string) {
+  const years: string[] = [];
+  for (let year = Number(from.slice(0, 4)) - 1; year <= Number(to.slice(0, 4)); year += 1) {
+    if (`${year}-09-01` <= to && `${year + 1}-08-31` >= from) years.push(`${year}-${year + 1}`);
+  }
+  return years;
+}
+
+const median = (sortedValues: number[]) => {
+  if (sortedValues.length === 0) return null;
+  const middle = Math.floor(sortedValues.length / 2);
+  return sortedValues.length % 2
+    ? sortedValues[middle]!
+    : Math.round((sortedValues[middle - 1]! + sortedValues[middle]!) / 2);
+};
+
+const average = (values: number[]) =>
+  values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length) : null;
+
 export async function buildSystemReport(query: SystemReportQuery): Promise<SystemReport> {
   const { from, to } = query;
   const { start, end } = periodOf(query);
   const inPeriod = { gte: start, lt: end };
+  const q = query;
 
   const neighbourhoods = await prisma.neighbourhood.findMany({
     select: { sector: { select: { code: true, name: true } } },
@@ -149,52 +188,153 @@ export async function buildSystemReport(query: SystemReportQuery): Promise<Syste
           where: { code: query.sector, level: 'SECTOR' },
           select: { code: true, name: true },
         })) ?? null);
-  const inSector: Prisma.PropertyWhereInput = sector ? { sectorCode: sector.code } : {};
-  const aboutSector = sector ? { property: { sectorCode: sector.code } } : {};
+  // ----- The administrator's choices, as database filters -----
+  const homeCode = q.home === 'all' ? null : q.home;
+  const homeWhere: Prisma.StudentHomeWhereInput = {
+    ...(q.academicYear !== 'all' && { academicYear: q.academicYear }),
+    ...(q.studyYear !== 'all' && { studyYear: q.studyYear }),
+    ...(q.arrangement === 'RENTED'
+      ? { arrangement: { in: RENTED_ARRANGEMENTS } }
+      : q.arrangement !== 'all' && { arrangement: q.arrangement }),
+    ...(homeCode && { areaCode: { startsWith: homeCode } }),
+  };
+  const homeFiltered =
+    q.academicYear !== 'all' || q.studyYear !== 'all' || q.arrangement !== 'all' || !!homeCode;
+  const text = q.q ? { contains: q.q, mode: 'insensitive' as const } : null;
+  // A typed place name (sector, cell or village) finds the students who live there and the
+  // listings there.
+  const placeCodes = text
+    ? (
+        await prisma.area.findMany({
+          where: { level: { in: ['SECTOR', 'CELL', 'VILLAGE'] }, name: text },
+          select: { code: true },
+          take: 50,
+        })
+      ).map(({ code }) => code)
+    : [];
+  const inPlaces = placeCodes.map((code) => ({ areaCode: { startsWith: code } }));
+  const listingInPlaces = placeCodes.map((code) => ({ villageCode: { startsWith: code } }));
+  const studentWhere: Prisma.UserWhereInput = {
+    ...(text && {
+      OR: [
+        { fullName: text },
+        { email: text },
+        { programme: text },
+        ...(inPlaces.length ? [{ homes: { some: { OR: inPlaces } } }] : []),
+      ],
+    }),
+    ...(q.school !== 'all' && { school: q.school }),
+    ...(q.signUp === 'GOOGLE' && { googleId: { not: null } }),
+    ...(q.signUp === 'EMAIL' && { googleId: null }),
+    ...(q.studentStatus !== 'all' && { status: q.studentStatus }),
+    ...(homeFiltered && { homes: { some: homeWhere } }),
+  };
+  const studentFiltered = Object.keys(studentWhere).length > 0;
+
+  const [low, high] = q.rentBand === 'all' ? [0, 0] : RENT_BAND_LIMITS[q.rentBand];
+  const propertyOnly: Prisma.PropertyWhereInput = {
+    ...(sector && { sectorCode: sector.code }),
+    ...(q.roomType !== 'all' && { type: q.roomType }),
+    ...(q.availability !== 'all' && { availability: q.availability }),
+    ...(q.rentBand !== 'all' && { rentRwf: { gte: low, lt: high } }),
+    ...(q.furnished !== 'all' && { furnished: q.furnished === 'YES' }),
+  };
+  const propertyFiltered = Object.keys(propertyOnly).length > 0;
+  // The landlord's own details chosen (account, identity check), without the typed search.
+  const landlordChoices: Prisma.UserWhereInput = {
+    ...(q.landlordStatus !== 'all' && { status: q.landlordStatus }),
+    ...(q.verification === 'UNVERIFIED'
+      ? {
+          OR: [
+            { landlordProfile: { is: null } },
+            { landlordProfile: { verificationStatus: 'UNVERIFIED' } },
+          ],
+        }
+      : q.verification !== 'all' && {
+          landlordProfile: { verificationStatus: q.verification },
+        }),
+  };
+  const landlordWhere: Prisma.UserWhereInput = {
+    ...(text && {
+      AND: [
+        {
+          OR: [
+            { fullName: text },
+            { email: text },
+            {
+              properties: { some: { deletedAt: null, OR: [{ title: text }, ...listingInPlaces] } },
+            },
+          ],
+        },
+      ],
+    }),
+    ...landlordChoices,
+  };
+  const landlordFiltered = Object.keys(landlordWhere).length > 0;
 
   // ----- Students -----
-  const students = await accounts('STUDENT', start, end);
+  const students = await accounts('STUDENT', start, end, studentWhere);
   const studentIds = students.existing.map(({ id }) => id);
-  const [google, withPhone, withRoommate, contacted, booked, saved, searched, roommateAreas] =
-    await Promise.all([
-      prisma.user.count({ where: { id: { in: studentIds }, googleId: { not: null } } }),
-      prisma.user.count({ where: { id: { in: studentIds }, phone: { not: null } } }),
-      prisma.roommateProfile.count({ where: { userId: { in: studentIds } } }),
-      prisma.inquiry.findMany({
-        where: { createdAt: inPeriod, ...aboutSector },
-        distinct: ['studentId'],
-        select: { studentId: true },
-      }),
-      prisma.viewingAppointment.findMany({
-        where: { createdAt: inPeriod, ...aboutSector },
-        distinct: ['studentId'],
-        select: { studentId: true },
-      }),
-      prisma.savedProperty.findMany({
-        where: { createdAt: inPeriod, ...aboutSector },
-        distinct: ['userId'],
-        select: { userId: true },
-      }),
-      prisma.searchHistory.findMany({
-        where: { createdAt: inPeriod, user: { role: 'STUDENT' } },
-        distinct: ['userId'],
-        select: { userId: true },
-      }),
-      prisma.roommateProfile.findMany({
-        where: { userId: { in: studentIds } },
-        select: { area: { select: { code: true, name: true } } },
-      }),
-    ]);
+  const byStudent = studentFiltered ? { studentId: { in: studentIds } } : {};
+  const byUser = studentFiltered ? { userId: { in: studentIds } } : {};
+  // Landlords come first: listings can be narrowed to the chosen landlords.
+  const landlords = await accounts('LANDLORD', start, end, {
+    ...landlordWhere,
+    ...(propertyFiltered && { properties: { some: { ...propertyOnly, deletedAt: null } } }),
+  });
+  const landlordIds = landlords.existing.map(({ id }) => id);
+  const inSector: Prisma.PropertyWhereInput = {
+    ...propertyOnly,
+    ...(landlordFiltered && { landlordId: { in: landlordIds } }),
+  };
+  const aboutSector =
+    propertyFiltered || landlordFiltered ? { property: inSector } : ({} as Record<string, never>);
+
+  const [
+    google,
+    withPhone,
+    withRoommate,
+    contacted,
+    booked,
+    saved,
+    searched,
+    roommateAreas,
+    withStudies,
+    withHome,
+  ] = await Promise.all([
+    prisma.user.count({ where: { id: { in: studentIds }, googleId: { not: null } } }),
+    prisma.user.count({ where: { id: { in: studentIds }, phone: { not: null } } }),
+    prisma.roommateProfile.count({ where: { userId: { in: studentIds } } }),
+    prisma.inquiry.findMany({
+      where: { createdAt: inPeriod, ...aboutSector, ...byStudent },
+      distinct: ['studentId'],
+      select: { studentId: true },
+    }),
+    prisma.viewingAppointment.findMany({
+      where: { createdAt: inPeriod, ...aboutSector, ...byStudent },
+      distinct: ['studentId'],
+      select: { studentId: true },
+    }),
+    prisma.savedProperty.findMany({
+      where: { createdAt: inPeriod, ...aboutSector, ...byUser },
+      distinct: ['userId'],
+      select: { userId: true },
+    }),
+    prisma.searchHistory.findMany({
+      where: { createdAt: inPeriod, user: { role: 'STUDENT' }, ...byUser },
+      distinct: ['userId'],
+      select: { userId: true },
+    }),
+    prisma.roommateProfile.findMany({
+      where: { userId: { in: studentIds } },
+      select: { area: { select: { code: true, name: true } } },
+    }),
+    prisma.user.count({ where: { id: { in: studentIds }, school: { not: null } } }),
+    prisma.user.count({ where: { id: { in: studentIds }, homes: { some: {} } } }),
+  ]);
   const studentTotal = students.figures.totalAtEnd;
 
   // ----- Landlords -----
-  const landlords = await accounts(
-    'LANDLORD',
-    start,
-    end,
-    sector ? { properties: { some: { sectorCode: sector.code, deletedAt: null } } } : undefined,
-  );
-  const landlordIds = landlords.existing.map(({ id }) => id);
   const [landlordRows, profiles, verificationEvents] = await Promise.all([
     prisma.user.findMany({
       where: { id: { in: landlordIds } },
@@ -234,12 +374,20 @@ export async function buildSystemReport(query: SystemReportQuery): Promise<Syste
   const [inquiriesByProperty, viewingsByProperty] = await Promise.all([
     prisma.inquiry.groupBy({
       by: ['propertyId'],
-      where: { createdAt: inPeriod, property: { landlordId: { in: landlordIds }, ...inSector } },
+      where: {
+        createdAt: inPeriod,
+        property: { landlordId: { in: landlordIds }, ...inSector },
+        ...byStudent,
+      },
       _count: { _all: true },
     }),
     prisma.viewingAppointment.groupBy({
       by: ['propertyId'],
-      where: { createdAt: inPeriod, property: { landlordId: { in: landlordIds }, ...inSector } },
+      where: {
+        createdAt: inPeriod,
+        property: { landlordId: { in: landlordIds }, ...inSector },
+        ...byStudent,
+      },
       _count: { _all: true },
     }),
   ]);
@@ -305,41 +453,29 @@ export async function buildSystemReport(query: SystemReportQuery): Promise<Syste
       },
     }),
   ]);
-  const approvedInPeriod = sector
-    ? await prisma.property.count({
-        where: { id: { in: approvedLogs.map(({ targetId }) => targetId) }, ...inSector },
-      })
-    : approvedLogs.length;
+  const approvedInPeriod =
+    propertyFiltered || landlordFiltered
+      ? await prisma.property.count({
+          where: { id: { in: approvedLogs.map(({ targetId }) => targetId) }, ...inSector },
+        })
+      : approvedLogs.length;
   const rents = published.map(({ rentRwf }) => rentRwf).sort((a, b) => a - b);
-  const middle = Math.floor(rents.length / 2);
-  const median =
-    rents.length === 0
-      ? null
-      : rents.length % 2
-        ? rents[middle]!
-        : Math.round((rents[middle - 1]! + rents[middle]!) / 2);
   const band = (rent: number) =>
     rent < 50000 ? 'A' : rent < 100000 ? 'B' : rent < 150000 ? 'C' : 'D';
-  const bandLabels = {
-    A: 'Under 50,000 RWF',
-    B: '50,000 – 99,999 RWF',
-    C: '100,000 – 149,999 RWF',
-    D: '150,000 RWF or more',
-  };
   const rentBands = (['A', 'B', 'C', 'D'] as const).map((key) => ({
     key,
-    label: bandLabels[key],
+    label: RENT_BAND_LABELS[key],
     count: published.filter(({ rentRwf }) => band(rentRwf) === key).length,
   }));
 
   // Demand by area: messages and viewing requests about listings in each sector.
   const [inquiryAreas, viewingAreas] = await Promise.all([
     prisma.inquiry.findMany({
-      where: { createdAt: inPeriod, ...aboutSector },
+      where: { createdAt: inPeriod, ...aboutSector, ...byStudent },
       select: { property: { select: { sectorCode: true } } },
     }),
     prisma.viewingAppointment.findMany({
-      where: { createdAt: inPeriod, ...aboutSector },
+      where: { createdAt: inPeriod, ...aboutSector, ...byStudent },
       select: { property: { select: { sectorCode: true } } },
     }),
   ]);
@@ -380,15 +516,53 @@ export async function buildSystemReport(query: SystemReportQuery): Promise<Syste
 
   // ----- Contacts and viewings -----
   const [inquiries, answered, viewings, saves, searches] = await Promise.all([
-    prisma.inquiry.count({ where: { createdAt: inPeriod, ...aboutSector } }),
-    prisma.inquiry.count({ where: { createdAt: inPeriod, status: 'HANDLED', ...aboutSector } }),
+    prisma.inquiry.count({ where: { createdAt: inPeriod, ...aboutSector, ...byStudent } }),
+    prisma.inquiry.count({
+      where: { createdAt: inPeriod, status: 'HANDLED', ...aboutSector, ...byStudent },
+    }),
     prisma.viewingAppointment.findMany({
-      where: { createdAt: inPeriod, ...aboutSector },
+      where: { createdAt: inPeriod, ...aboutSector, ...byStudent },
       select: { status: true },
     }),
-    prisma.savedProperty.count({ where: { createdAt: inPeriod, ...aboutSector } }),
-    prisma.searchHistory.count({ where: { createdAt: inPeriod, user: { role: 'STUDENT' } } }),
+    prisma.savedProperty.count({ where: { createdAt: inPeriod, ...aboutSector, ...byUser } }),
+    prisma.searchHistory.count({
+      where: { createdAt: inPeriod, user: { role: 'STUDENT' }, ...byUser },
+    }),
   ]);
+
+  // ----- Where students live -----
+  const homes = await buildHomes(q, homeWhere, studentWhere, sector?.code ?? null, studentIds);
+
+  // ----- The records behind the figures -----
+  const records = await buildRecords({
+    studentIds,
+    homeWhere,
+    years: q.academicYear === 'all' ? academicYearsIn(from, to) : [q.academicYear],
+    sectorCode: sector?.code ?? null,
+    inPeriod,
+    // Listings are matched on their own details, not on when their landlord joined.
+    listed: {
+      reviewStatus: { not: 'DRAFT' },
+      deletedAt: null,
+      ...propertyOnly,
+      ...(Object.keys(landlordChoices).length > 0 && { landlord: landlordChoices }),
+    },
+    // A typed title or place narrows the listings themselves too.
+    listingText: text
+      ? [{ title: text }, ...listingInPlaces, { landlord: { fullName: text } }]
+      : null,
+    aboutSector,
+    byStudent,
+  });
+
+  // ----- The choices, in words -----
+  const choices = await describeChoices(q, sector);
+  const homeName =
+    q.home === 'all'
+      ? null
+      : ((await prisma.area.findUnique({ where: { code: q.home }, select: { name: true } }))
+          ?.name ?? null);
+  const titles = reportTitles(q, sector?.name ?? null, homeName);
   const completed = viewings.filter(({ status }) => status === 'COMPLETED').length;
   const accepted = viewings.filter(({ status }) =>
     ['CONFIRMED', 'COMPLETED', 'NO_SHOW'].includes(status),
@@ -399,6 +573,11 @@ export async function buildSystemReport(query: SystemReportQuery): Promise<Syste
     to,
     sector,
     generatedAt: new Date().toISOString(),
+    sections: q.sections,
+    choices,
+    titles,
+    homes,
+    records,
     students: {
       accounts: students.figures,
       signUpMethod: [
@@ -407,6 +586,8 @@ export async function buildSystemReport(query: SystemReportQuery): Promise<Syste
       ],
       profile: [
         { key: 'PHONE', label: 'Gave a phone number', count: withPhone },
+        { key: 'STUDIES', label: 'Said what they study', count: withStudies },
+        { key: 'HOME', label: 'Recorded where they live', count: withHome },
         { key: 'ROOMMATE', label: 'Made a roommate profile', count: withRoommate },
       ],
       activity: [
@@ -468,10 +649,8 @@ export async function buildSystemReport(query: SystemReportQuery): Promise<Syste
       ),
       rent: {
         minimum: rents[0] ?? null,
-        average: rents.length
-          ? Math.round(rents.reduce((sum, rent) => sum + rent, 0) / rents.length)
-          : null,
-        median,
+        average: average(rents),
+        median: median(rents),
         maximum: rents.at(-1) ?? null,
       },
       rentBands,
@@ -493,6 +672,332 @@ export async function buildSystemReport(query: SystemReportQuery): Promise<Syste
     sectors,
   };
   return { ...report, ...conclusions(report) };
+}
+
+/** The students, listings and contacts that match the choices, newest or A to Z, 500 at most. */
+async function buildRecords({
+  studentIds,
+  homeWhere,
+  years,
+  sectorCode,
+  inPeriod,
+  listed,
+  listingText,
+  aboutSector,
+  byStudent,
+}: {
+  studentIds: string[];
+  homeWhere: Prisma.StudentHomeWhereInput;
+  years: string[];
+  sectorCode: string | null;
+  inPeriod: { gte: Date; lt: Date };
+  listed: Prisma.PropertyWhereInput;
+  listingText: Prisma.PropertyWhereInput[] | null;
+  aboutSector: { property?: Prisma.PropertyWhereInput };
+  byStudent: { studentId?: { in: string[] } };
+}): Promise<ReportRecords> {
+  const limit = REPORT_LIST_LIMIT;
+  const listingWhere: Prisma.PropertyWhereInput = {
+    ...listed,
+    ...(listingText && { AND: [{ OR: listingText }] }),
+  };
+  const contactWhere = { createdAt: inPeriod, ...aboutSector, ...byStudent };
+  const [students, listings, listingTotal, inquiries, viewings, inquiryTotal, viewingTotal] =
+    await Promise.all([
+      prisma.user.findMany({
+        where: { id: { in: studentIds } },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          status: true,
+          createdAt: true,
+          school: true,
+          programme: true,
+          homes: {
+            where: {
+              ...homeWhere,
+              academicYear: { in: years },
+              ...(sectorCode && { AND: [{ areaCode: { startsWith: sectorCode } }] }),
+            },
+            orderBy: { academicYear: 'desc' },
+            take: 1,
+          },
+          _count: {
+            select: {
+              inquiries: { where: { createdAt: inPeriod } },
+              studentViewings: { where: { createdAt: inPeriod } },
+            },
+          },
+        },
+        orderBy: { fullName: 'asc' },
+        take: limit,
+      }),
+      prisma.property.findMany({
+        where: listingWhere,
+        select: {
+          id: true,
+          title: true,
+          type: true,
+          rentRwf: true,
+          availability: true,
+          reviewStatus: true,
+          hiddenAt: true,
+          villageCode: true,
+          landlord: { select: { fullName: true } },
+          _count: {
+            select: {
+              inquiries: { where: { createdAt: inPeriod, ...byStudent } },
+              viewings: { where: { createdAt: inPeriod, ...byStudent } },
+            },
+          },
+        },
+        orderBy: { title: 'asc' },
+        take: limit,
+      }),
+      prisma.property.count({ where: listingWhere }),
+      prisma.inquiry.findMany({
+        where: contactWhere,
+        select: {
+          createdAt: true,
+          status: true,
+          student: { select: { fullName: true } },
+          property: { select: { title: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+      }),
+      prisma.viewingAppointment.findMany({
+        where: contactWhere,
+        select: {
+          createdAt: true,
+          status: true,
+          student: { select: { fullName: true } },
+          property: { select: { title: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+      }),
+      prisma.inquiry.count({ where: contactWhere }),
+      prisma.viewingAppointment.count({ where: contactWhere }),
+    ]);
+  const places = await placeLines([
+    ...students.flatMap(({ homes }) => homes.map(({ areaCode }) => areaCode)),
+    ...listings.flatMap(({ villageCode }) => (villageCode ? [villageCode] : [])),
+  ]);
+  const contacts: ContactListRow[] = [
+    ...inquiries.map((row) => ({
+      at: row.createdAt.toISOString(),
+      kind: 'Message' as const,
+      student: row.student.fullName,
+      listing: row.property.title,
+      status: row.status === 'HANDLED' ? 'Answered' : 'Waiting for a reply',
+    })),
+    ...viewings.map((row) => ({
+      at: row.createdAt.toISOString(),
+      kind: 'Viewing' as const,
+      student: row.student.fullName,
+      listing: row.property.title,
+      status: VIEWING_STATUS_LABELS[row.status],
+    })),
+  ]
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, limit);
+  return {
+    students: students.map((row) => {
+      const home = row.homes[0];
+      return {
+        id: row.id,
+        name: row.fullName,
+        email: row.email,
+        status: row.status,
+        registeredAt: row.createdAt.toISOString(),
+        school: row.school ? SCHOOL_LABELS[row.school] : 'Not given',
+        programme: row.programme,
+        studyYear: home ? STUDY_YEAR_LABELS[home.studyYear] : null,
+        academicYear: home ? academicYearLabel(home.academicYear) : null,
+        place: home ? (places.get(home.areaCode) ?? home.areaCode) : null,
+        arrangement: home ? LIVING_ARRANGEMENT_LABELS[home.arrangement] : null,
+        rentRwf: home?.rentRwf ?? null,
+        inquiries: row._count.inquiries,
+        viewings: row._count.studentViewings,
+      };
+    }),
+    studentTotal: studentIds.length,
+    listings: listings.map((row) => ({
+      id: row.id,
+      title: row.title,
+      landlord: row.landlord.fullName,
+      place: row.villageCode ? (places.get(row.villageCode) ?? null) : null,
+      roomType: row.type ? ROOM_TYPE_LABELS[row.type] : 'Not given',
+      rentRwf: row.rentRwf,
+      availability: row.availability === 'AVAILABLE' ? 'Available' : 'Occupied',
+      reviewStatus:
+        row.reviewStatus === 'APPROVED' && row.hiddenAt
+          ? 'Hidden while a claim is checked'
+          : (LISTING_STATUS_LABELS[row.reviewStatus] ?? row.reviewStatus),
+      inquiries: row._count.inquiries,
+      viewings: row._count.viewings,
+    })),
+    listingTotal,
+    contacts,
+    contactTotal: inquiryTotal + viewingTotal,
+  };
+}
+
+/** What students recorded about where they live, narrowed by the administrator's choices. */
+async function buildHomes(
+  q: SystemReportQuery,
+  homeWhere: Prisma.StudentHomeWhereInput,
+  studentWhere: Prisma.UserWhereInput,
+  sectorCode: string | null,
+  studentIds: string[],
+): Promise<HomesSection> {
+  // Without a chosen academic year, the homes of every academic year that overlaps the period.
+  const years = q.academicYear === 'all' ? academicYearsIn(q.from, q.to) : [q.academicYear];
+  // The student's own filters, without the home ones (those are applied to the homes directly).
+  const userWhere: Prisma.UserWhereInput = { ...studentWhere };
+  delete userWhere.homes;
+  const rows = await prisma.studentHome.findMany({
+    where: {
+      ...homeWhere,
+      academicYear: { in: years },
+      ...(sectorCode && { AND: [{ areaCode: { startsWith: sectorCode } }] }),
+      user: { role: 'STUDENT', ...userWhere },
+    },
+    select: {
+      academicYear: true,
+      studyYear: true,
+      areaCode: true,
+      arrangement: true,
+      rentRwf: true,
+      foundOnPlatform: true,
+      userId: true,
+      user: { select: { fullName: true, school: true, programme: true } },
+    },
+  });
+  const places = await placeLines(rows.map(({ areaCode }) => areaCode));
+  const partCodes = [
+    ...new Set(rows.flatMap(({ areaCode }) => [areaCode.slice(0, 4), areaCode.slice(0, 6)])),
+  ];
+  const partNames = new Map(
+    (
+      await prisma.area.findMany({
+        where: { code: { in: partCodes } },
+        select: { code: true, name: true },
+      })
+    ).map(({ code, name }) => [code, name]),
+  );
+  const nameOf = (code: string) => partNames.get(code) ?? code;
+  const cellLabel = (code: string) => `${nameOf(code)} (${nameOf(code.slice(0, 4))})`;
+
+  const cells = new Map<string, Record<StudyYear, number>>();
+  for (const row of rows) {
+    const cell = row.areaCode.slice(0, 6);
+    const counts =
+      cells.get(cell) ??
+      (Object.fromEntries(STUDY_YEARS.map((year) => [year, 0])) as Record<StudyYear, number>);
+    counts[row.studyYear] += 1;
+    cells.set(cell, counts);
+  }
+  const rents = rows.flatMap(({ rentRwf }) => (rentRwf === null ? [] : [rentRwf]));
+  rents.sort((a, b) => a - b);
+
+  const list = rows
+    .map((row) => ({
+      name: row.user.fullName,
+      school: row.user.school ? SCHOOL_LABELS[row.user.school] : 'Not given',
+      programme: row.user.programme,
+      academicYear: academicYearLabel(row.academicYear),
+      studyYear: STUDY_YEAR_LABELS[row.studyYear],
+      place: places.get(row.areaCode) ?? row.areaCode,
+      arrangement: LIVING_ARRANGEMENT_LABELS[row.arrangement],
+      rentRwf: row.rentRwf,
+      foundOnPlatform: row.foundOnPlatform,
+    }))
+    .sort((a, b) => a.place.localeCompare(b.place) || a.name.localeCompare(b.name))
+    .slice(0, 500);
+
+  return {
+    records: rows.length,
+    students: new Set(rows.map(({ userId }) => userId)).size,
+    byStudyYear: STUDY_YEARS.map((year) => ({
+      key: year,
+      label: STUDY_YEAR_LABELS[year],
+      count: rows.filter(({ studyYear }) => studyYear === year).length,
+    })).filter(({ count }) => count > 0),
+    bySchool: countBy(rows, ({ user }) => user.school ?? 'NONE', {
+      ...SCHOOL_LABELS,
+      NONE: 'Not given',
+    }),
+    byArrangement: countBy(rows, ({ arrangement }) => arrangement, LIVING_ARRANGEMENT_LABELS),
+    bySector: countBy(rows, ({ areaCode }) => areaCode.slice(0, 4), {}).map((row) => ({
+      ...row,
+      label: nameOf(row.key),
+    })),
+    byCell: countBy(rows, ({ areaCode }) => areaCode.slice(0, 6), {})
+      .slice(0, 15)
+      .map((row) => ({ ...row, label: cellLabel(row.key) })),
+    cellByYear: [...cells]
+      .map(([cell, counts]) => ({
+        cell: nameOf(cell),
+        sector: nameOf(cell.slice(0, 4)),
+        counts,
+        total: Object.values(counts).reduce((sum, count) => sum + count, 0),
+      }))
+      .sort((a, b) => b.total - a.total || a.cell.localeCompare(b.cell)),
+    foundOnPlatform: rows.filter(({ foundOnPlatform }) => foundOnPlatform).length,
+    rent: { average: average(rents), median: median(rents), given: rents.length },
+    withStudies: await prisma.user.count({
+      where: { id: { in: studentIds }, school: { not: null } },
+    }),
+    list,
+  };
+}
+
+/** Every choice that narrows the report, in words. */
+async function describeChoices(
+  q: SystemReportQuery,
+  sector: { code: string; name: string } | null,
+): Promise<SystemReport['choices']> {
+  const choices: SystemReport['choices'] = [];
+  const add = (label: string, value: string) => choices.push({ label, value });
+  if (q.sections.length < REPORT_SECTIONS.length) {
+    add('Sections', q.sections.map((key) => REPORT_SECTION_LABELS[key]).join(', '));
+  }
+  if (q.q) add('Search', `“${q.q}”`);
+  if (sector) add('Neighbourhood', sector.name);
+  if (q.school !== 'all') add('School', SCHOOL_LABELS[q.school]);
+  if (q.studyYear !== 'all') add('Year of study', STUDY_YEAR_LABELS[q.studyYear]);
+  if (q.academicYear !== 'all') add('Academic year', academicYearLabel(q.academicYear));
+  if (q.home !== 'all') {
+    add('Where they live', (await placeLines([q.home])).get(q.home) ?? q.home);
+  }
+  if (q.arrangement !== 'all') {
+    add(
+      'How they live',
+      q.arrangement === 'RENTED'
+        ? 'Rented (alone or shared)'
+        : LIVING_ARRANGEMENT_LABELS[q.arrangement],
+    );
+  }
+  if (q.signUp !== 'all')
+    add('Signed up with', q.signUp === 'GOOGLE' ? 'Google' : 'Email and password');
+  if (q.studentStatus !== 'all') {
+    add('Student accounts', q.studentStatus === 'ACTIVE' ? 'Active now' : 'Suspended now');
+  }
+  if (q.roomType !== 'all') add('Room type', ROOM_TYPE_LABELS[q.roomType]);
+  if (q.availability !== 'all') {
+    add('Availability', q.availability === 'AVAILABLE' ? 'Available' : 'Occupied');
+  }
+  if (q.rentBand !== 'all') add('Rent', RENT_BAND_LABELS[q.rentBand]);
+  if (q.furnished !== 'all')
+    add('Furnished', q.furnished === 'YES' ? 'Furnished' : 'Not furnished');
+  if (q.verification !== 'all') add('Identity check', VERIFICATION_STATUS_LABELS[q.verification]);
+  if (q.landlordStatus !== 'all') {
+    add('Landlord accounts', q.landlordStatus === 'ACTIVE' ? 'Active now' : 'Suspended now');
+  }
+  return choices;
 }
 
 const n = (value: number) => value.toLocaleString('en-GB');
@@ -540,6 +1045,13 @@ export function conclusions(report: SystemReport) {
       `Most student interest was in ${busiest.name}: ${plural(busiest.demand, 'message or viewing request', 'messages and viewing requests')}, with ${plural(busiest.available, 'listing', 'listings')} available there now.`,
     );
   }
+  const { homes } = report;
+  if (homes.records > 0) {
+    const top = homes.byCell[0]!;
+    findings.push(
+      `${plural(homes.students, 'student', 'students')} recorded where they live; the most common place is ${top.label} with ${plural(top.count, 'student', 'students')}. ${n(homes.foundOnPlatform)} found their home through this platform.`,
+    );
+  }
   const verified = landlords.verificationNow.find(({ key }) => key === 'VERIFIED')?.count ?? 0;
   findings.push(
     `${n(verified)} of ${plural(landlords.accounts.totalAtEnd, 'landlord has', 'landlords have')} an identity checked by an administrator.`,
@@ -579,6 +1091,11 @@ export function conclusions(report: SystemReport) {
   if (students.accounts.registeredInPeriod === 0) {
     recommendations.push(
       'Promote the platform to UR-CST students: nobody new signed up in this period.',
+    );
+  }
+  if (students.accounts.totalAtEnd > 0 && homes.withStudies * 2 < students.accounts.totalAtEnd) {
+    recommendations.push(
+      'Ask students to fill in their Studies and home page, so reports can show where each year group lives.',
     );
   }
   if (recommendations.length === 0) {

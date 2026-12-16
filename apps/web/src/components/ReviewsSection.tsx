@@ -202,7 +202,7 @@ function ReviewCard({
       )}
       {canReport && !review.mine && (
         <button type="button" className="link-btn self-start" onClick={onReport}>
-          <Icon name="flag" /> {t('Report this review')}
+          <Icon name="flag" /> {t('Make a claim about this review')}
         </button>
       )}
     </li>
@@ -402,7 +402,7 @@ export function ReviewsSection({ propertyId, title }: { propertyId: string; titl
       </div>
       {reporting && (
         <ContentReportDialog
-          title={t('Report a review')}
+          title={t('Make a claim about a review')}
           intro={t(
             'Tell administrators what is wrong with this review. The author will not see your name.',
           )}

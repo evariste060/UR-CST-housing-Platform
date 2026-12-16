@@ -6,10 +6,13 @@ import { api } from './api';
 const FOREVER = Number.POSITIVE_INFINITY;
 
 /** The places inside `parent`, or the provinces when it is undefined. Skipped when `parent` is null. */
-export function useAreaChildren(parent: string | null | undefined) {
+export function useAreaChildren(
+  parent: string | null | undefined,
+  scope: 'neighbourhoods' | 'all' = 'neighbourhoods',
+) {
   return useQuery({
-    queryKey: ['areas', parent ?? 'top'],
-    queryFn: async () => (await api.areas(parent ?? undefined)).items,
+    queryKey: ['areas', scope, parent ?? 'top'],
+    queryFn: async () => (await api.areas(parent ?? undefined, scope)).items,
     enabled: parent !== null,
     staleTime: FOREVER,
   });

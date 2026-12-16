@@ -104,7 +104,7 @@ export function useModeration(onDone?: (kind: ModerationKind) => void) {
         config.field && {
           ...config.field,
           initial: open.target.reportId
-            ? 'Removed after a student report was confirmed.'
+            ? 'Removed after a student claim was confirmed.'
             : undefined,
         }
       }

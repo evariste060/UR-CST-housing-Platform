@@ -1,32 +1,111 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
+  academicYearLabel,
   addDays,
   isCalendarDate,
   kigaliToday,
-  type AccountFigures,
-  type LandlordRegister,
-  type ReportRow,
-  type StudentRegister,
+  LIVING_ARRANGEMENT_LABELS,
+  LIVING_ARRANGEMENTS,
+  recentAcademicYears,
+  RENT_BAND_LABELS,
+  RENT_BANDS,
+  REPORT_SECTIONS,
+  ROOM_TYPE_LABELS,
+  SCHOOL_LABELS,
+  SCHOOLS,
+  STUDY_YEAR_LABELS,
+  STUDY_YEARS,
+  VERIFICATION_STATUS_LABELS,
+  VERIFICATION_STATUSES,
+  type ReportList,
+  type ReportSection,
   type SystemReport,
-  type SystemReportQuery,
+  type SystemReportParams,
 } from '@urcst/shared';
-import { useDeferredValue, useState, type ReactNode } from 'react';
-import { CountTabs, SearchBox } from '../../admin/Tabs';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { SearchBox } from '../../admin/Tabs';
 import { Badge } from '../../components/Badge';
 import { Button, buttonClass } from '../../components/Button';
-import { Icon } from '../../components/Icon';
+import { Icon, type IconName } from '../../components/Icon';
 import { Modal } from '../../components/Modal';
 import { Pagination } from '../../components/Pagination';
+import { useToast } from '../../components/Toast';
 import { PickGroup } from '../../components/PickGroup';
-import { EmptyState, ErrorState, Skeleton } from '../../components/StateBlocks';
+import { EmptyState, ErrorState } from '../../components/StateBlocks';
 import { ListSkeleton, PageHeader } from '../../components/Workflow';
 import { api } from '../../lib/api';
 import { formatDate, formatNumber, formatRwf } from '../../lib/format';
-import { locale, t, tNode } from '../../i18n';
+import { t, tNode } from '../../i18n';
+
+/**
+ * The platform report. Choose what it is about, search or filter, and the matching records are
+ * listed straight below as a table. The PDF download holds exactly what is shown.
+ */
+
+// ----- What the report is about -----
+
+type ReportType = 'students' | 'landlords' | 'listings' | 'activity' | 'full';
+
+interface TypeSetup {
+  label: string;
+  icon: IconName;
+  sections: ReportSection[];
+  /** The search box's label, or none when this report has nothing to search. */
+  search: string;
+  filters: Filter[];
+}
+
+const TYPES: Record<ReportType, TypeSetup> = {
+  students: {
+    label: 'Students',
+    icon: 'users',
+    sections: ['students', 'homes'],
+    search: 'Search by name, email, programme or place',
+    filters: [
+      'home',
+      'arrangement',
+      'studyYear',
+      'school',
+      'academicYear',
+      'studentStatus',
+      'signUp',
+    ],
+  },
+  landlords: {
+    label: 'Landlords',
+    icon: 'building',
+    sections: ['landlords'],
+    search: 'Search by name, email, listing title or place',
+    filters: ['sector', 'verification', 'landlordStatus'],
+  },
+  listings: {
+    label: 'Listings',
+    icon: 'grid',
+    sections: ['properties', 'areas'],
+    search: 'Search by listing title, landlord or place',
+    filters: ['sector', 'roomType', 'availability', 'rentBand', 'furnished'],
+  },
+  activity: {
+    label: 'Contacts and viewings',
+    icon: 'message',
+    sections: ['activity'],
+    search: 'Search by student name, email or programme',
+    filters: ['sector', 'home', 'studyYear', 'school'],
+  },
+  full: {
+    label: 'Whole platform',
+    icon: 'layers',
+    sections: [...REPORT_SECTIONS],
+    search: 'Search by name, email, programme or place',
+    filters: ['sector'],
+  },
+};
+const TYPE_ORDER = Object.keys(TYPES) as ReportType[];
+
+// ----- Filters -----
 
 type Preset = 'month' | 'quarter' | 'year' | 'all' | 'custom';
-type View =
-  'summary' | 'students' | 'landlords' | 'properties' | 'activity' | 'areas' | 'registers';
 
 /** The first day the platform could have records. "All time" starts here. */
 const PLATFORM_START = '2025-01-01';
@@ -39,103 +118,173 @@ function presetRange(preset: Exclude<Preset, 'custom'>, today = kigaliToday()) {
   return { from: PLATFORM_START, to: today };
 }
 
-const VIEWS: { value: View; label: string }[] = [
-  { value: 'summary', label: 'Summary' },
-  { value: 'students', label: 'Students' },
-  { value: 'landlords', label: 'Landlords' },
-  { value: 'properties', label: 'Properties' },
-  { value: 'activity', label: 'Contacts and viewings' },
-  { value: 'areas', label: 'Neighbourhoods' },
-  { value: 'registers', label: 'Registers' },
+const PERIODS: { value: Preset; label: string }[] = [
+  { value: 'month', label: 'This month' },
+  { value: 'quarter', label: 'Last 90 days' },
+  { value: 'year', label: 'This year' },
+  { value: 'all', label: 'All time' },
+  { value: 'custom', label: 'Choose dates' },
 ];
+
+type Filter =
+  | 'sector'
+  | 'home'
+  | 'studyYear'
+  | 'school'
+  | 'arrangement'
+  | 'academicYear'
+  | 'studentStatus'
+  | 'signUp'
+  | 'roomType'
+  | 'availability'
+  | 'rentBand'
+  | 'furnished'
+  | 'verification'
+  | 'landlordStatus';
+type Filters = Record<Filter, string>;
+
+const all = (label = 'All') => ({ value: 'all', label });
+const ACCOUNT_OPTIONS = [
+  all(),
+  { value: 'ACTIVE', label: 'Active' },
+  { value: 'SUSPENDED', label: 'Suspended' },
+];
+
+/** Each filter's name and its choices. "all" means the filter is off. */
+function filterOptions(
+  sectors: { code: string; name: string }[],
+): Record<Filter, { label: string; options: { value: string; label: string }[] }> {
+  return {
+    sector: {
+      label: 'Neighbourhood',
+      options: [
+        all('All neighbourhoods'),
+        ...sectors.map(({ code, name }) => ({ value: code, label: name })),
+      ],
+    },
+    home: {
+      label: 'Where they live',
+      options: [
+        all('Anywhere'),
+        ...sectors.map(({ code, name }) => ({ value: code, label: name })),
+      ],
+    },
+    studyYear: {
+      label: 'Year of study',
+      options: [all(), ...STUDY_YEARS.map((value) => ({ value, label: STUDY_YEAR_LABELS[value] }))],
+    },
+    school: {
+      label: 'School',
+      options: [all(), ...SCHOOLS.map((value) => ({ value, label: SCHOOL_LABELS[value] }))],
+    },
+    arrangement: {
+      label: 'How they live',
+      options: [
+        all(),
+        { value: 'RENTED', label: 'Rented (alone or shared)' },
+        ...LIVING_ARRANGEMENTS.map((value) => ({
+          value,
+          label: LIVING_ARRANGEMENT_LABELS[value],
+        })),
+      ],
+    },
+    academicYear: {
+      label: 'Academic year',
+      options: [
+        all('All in the period'),
+        ...recentAcademicYears().map((value) => ({ value, label: academicYearLabel(value) })),
+      ],
+    },
+    studentStatus: { label: 'Account', options: ACCOUNT_OPTIONS },
+    signUp: {
+      label: 'Signed up with',
+      options: [
+        all(),
+        { value: 'GOOGLE', label: 'Google' },
+        { value: 'EMAIL', label: 'Email and password' },
+      ],
+    },
+    roomType: {
+      label: 'Room type',
+      options: [
+        all(),
+        ...Object.entries(ROOM_TYPE_LABELS).map(([value, label]) => ({ value, label })),
+      ],
+    },
+    availability: {
+      label: 'Availability',
+      options: [
+        all(),
+        { value: 'AVAILABLE', label: 'Available' },
+        { value: 'OCCUPIED', label: 'Occupied' },
+      ],
+    },
+    rentBand: {
+      label: 'Monthly rent',
+      options: [all(), ...RENT_BANDS.map((value) => ({ value, label: RENT_BAND_LABELS[value] }))],
+    },
+    furnished: {
+      label: 'Furnished',
+      options: [
+        all(),
+        { value: 'YES', label: 'Furnished' },
+        { value: 'NO', label: 'Not furnished' },
+      ],
+    },
+    verification: {
+      label: 'Identity check',
+      options: [
+        all(),
+        ...VERIFICATION_STATUSES.map((value) => ({
+          value,
+          label: VERIFICATION_STATUS_LABELS[value],
+        })),
+      ],
+    },
+    landlordStatus: { label: 'Account', options: ACCOUNT_OPTIONS },
+  };
+}
+
+const NO_FILTERS = Object.fromEntries(
+  Object.keys(filterOptions([])).map((key) => [key, 'all']),
+) as Filters;
+
+const PAGE_SIZE = 20;
 
 const percent = (value: number | null) => (value === null ? '–' : `${value}%`);
 const rwfOrDash = (value: number | null) => (value === null ? '–' : formatRwf(value));
 
-// ----- Building blocks -----
+// ----- Tables -----
 
-function Tile({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string;
-  icon: Parameters<typeof Icon>[0]['name'];
-}) {
-  return (
-    <div className="flex items-start gap-3 rounded-lg border border-line bg-card p-4">
-      <span className="grid size-10 flex-none place-items-center rounded-md bg-blue-50 text-blue-700">
-        <Icon name={icon} />
-      </span>
-      <span className="flex flex-col gap-1">
-        <span className="num text-[1.5rem] leading-none font-semibold">{value}</span>
-        <span className="t-support">{tNode(label)}</span>
-      </span>
-    </div>
-  );
-}
-
-function Tiles({ children }: { children: ReactNode }) {
-  return <div className="grid gap-3 phone:grid-cols-2 desktop:grid-cols-3">{children}</div>;
-}
-
-function Panel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
-  return (
-    <section className="panel flex flex-col gap-3">
-      <h2 className="t-card m-0">{tNode(title)}</h2>
-      {children}
-      {note && <p className="t-support m-0">{tNode(note)}</p>}
-    </section>
-  );
-}
-
-/** Bars with the number written beside each, so nothing relies on colour or length alone. */
-function Bars({ rows }: { rows: ReportRow[] }) {
-  if (rows.length === 0) return <p className="t-support m-0">{t('No records for this period.')}</p>;
-  const most = Math.max(1, ...rows.map(({ count }) => count));
-  return (
-    <ul className="m-0 flex list-none flex-col gap-2 p-0">
-      {rows.map((row) => (
-        <li
-          key={row.key}
-          className="grid grid-cols-[minmax(0,14rem)_1fr_3.5rem] items-center gap-2"
-        >
-          <span className="break-words">{tNode(row.label)}</span>
-          <span className="h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-            <span
-              className="block h-full rounded-full bg-blue"
-              style={{ width: `${(row.count / most) * 100}%` }}
-            />
-          </span>
-          <span className="num text-right font-semibold">{formatNumber(row.count)}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
+/**
+ * A table. The first `textColumns` columns hold words and are left-aligned; the rest are numbers
+ * and line up on the right.
+ */
 function Table({
   caption,
   headers,
   rows,
+  textColumns = 1,
+  empty = 'No records match these choices.',
 }: {
   caption: string;
   headers: string[];
   rows: ReactNode[][];
+  textColumns?: number;
+  empty?: string;
 }) {
-  if (rows.length === 0) return <p className="t-support m-0">{t('No records for this period.')}</p>;
+  const align = (index: number) => (index < textColumns ? 'text-left' : 'text-right');
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left">
+    <div className="overflow-x-auto rounded-lg border border-line bg-card">
+      <table className="w-full border-collapse">
         <caption className="sr-only">{tNode(caption)}</caption>
-        <thead>
-          <tr className="border-b border-line">
+        <thead className="bg-surface">
+          <tr>
             {headers.map((heading, index) => (
               <th
                 key={heading}
                 scope="col"
-                className={`p-2 text-sm font-semibold text-muted ${index ? 'text-right' : ''}`}
+                className={`px-3 py-2 font-semibold text-muted ${align(index)}`}
               >
                 {tNode(heading)}
               </th>
@@ -143,60 +292,62 @@ function Table({
           </tr>
         </thead>
         <tbody>
-          {rows.map((cells, rowIndex) => (
-            <tr key={rowIndex} className="border-b border-line last:border-b-0">
-              {cells.map((cell, index) =>
-                index === 0 ? (
-                  <th key={index} scope="row" className="p-2 font-semibold">
-                    {cell}
-                  </th>
-                ) : (
-                  <td key={index} className="num p-2 text-right">
-                    {cell}
-                  </td>
-                ),
-              )}
+          {rows.length === 0 ? (
+            <tr className="border-t border-line">
+              <td colSpan={headers.length} className="px-3 py-3 text-muted">
+                {tNode(empty)}
+              </td>
             </tr>
-          ))}
+          ) : (
+            rows.map((cells, rowIndex) => (
+              <tr key={rowIndex} className="border-t border-line even:bg-surface/60">
+                {cells.map((cell, index) =>
+                  index === 0 ? (
+                    <th key={index} scope="row" className="px-3 py-2 text-left font-semibold">
+                      {cell}
+                    </th>
+                  ) : (
+                    <td
+                      key={index}
+                      className={`px-3 py-2 ${align(index)} ${index >= textColumns ? 'num' : ''}`}
+                    >
+                      {cell}
+                    </td>
+                  ),
+                )}
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
     </div>
   );
 }
 
-function monthName(month: string) {
-  return new Date(`${month}-01T12:00:00Z`).toLocaleDateString(locale(), {
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-}
-
-function Monthly({ months, label }: { months: { month: string; count: number }[]; label: string }) {
+/** Measure and value, for key figures. */
+function FiguresTable({ caption, rows }: { caption: string; rows: [string, string][] }) {
   return (
     <Table
-      caption={label}
-      headers={['Month', label]}
-      rows={months.map(({ month, count }) => [monthName(month), formatNumber(count)])}
+      caption={caption}
+      headers={['Measure', 'Value']}
+      rows={rows.map(([label, value]) => [tNode(label), value])}
     />
   );
 }
 
-function AccountTable({ figures, noun }: { figures: AccountFigures; noun: string }) {
+/** A titled block inside a report section. */
+function Block({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <Table
-      caption={noun}
-      headers={['Measure', noun]}
-      rows={[
-        [t('Registered during the period'), formatNumber(figures.registeredInPeriod)],
-        [t('Total accounts by the end of the period'), formatNumber(figures.totalAtEnd)],
-        [t('Active at the end of the period'), formatNumber(figures.activeAtEnd)],
-        [t('Suspended at the end of the period'), formatNumber(figures.suspendedAtEnd)],
-        [t('Active today'), formatNumber(figures.activeNow)],
-        [t('Suspended today'), formatNumber(figures.suspendedNow)],
-      ]}
-    />
+    <div className="flex min-w-0 flex-col gap-2">
+      <h3 className="t-card m-0">{tNode(title)}</h3>
+      {children}
+      {note && <p className="t-support m-0">{tNode(note)}</p>}
+    </div>
   );
+}
+
+function Pair({ children }: { children: ReactNode }) {
+  return <div className="grid gap-5 desktop:grid-cols-2">{children}</div>;
 }
 
 function StatusBadge({ status }: { status: 'ACTIVE' | 'SUSPENDED' }) {
@@ -211,283 +362,47 @@ function StatusBadge({ status }: { status: 'ACTIVE' | 'SUSPENDED' }) {
   );
 }
 
-// ----- Report views -----
+// ----- Report sections -----
 
 function Summary({ report }: { report: SystemReport }) {
   const { students, landlords, properties: p, activity: a } = report;
   return (
-    <div className="flex flex-col gap-5">
-      <Tiles>
-        <Tile
-          icon="users"
-          label="Students on the platform"
-          value={formatNumber(students.accounts.totalAtEnd)}
-        />
-        <Tile
-          icon="plus"
-          label="New students in the period"
-          value={formatNumber(students.accounts.registeredInPeriod)}
-        />
-        <Tile
-          icon="user"
-          label="Landlords on the platform"
-          value={formatNumber(landlords.accounts.totalAtEnd)}
-        />
-        <Tile icon="building" label="Approved listings now" value={formatNumber(p.published)} />
-        <Tile icon="door" label="Available rooms now" value={formatNumber(p.available)} />
-        <Tile icon="coins" label="Average rent (approved)" value={rwfOrDash(p.rent.average)} />
-        <Tile icon="message" label="Messages to landlords" value={formatNumber(a.inquiries)} />
-        <Tile icon="clock" label="Viewings booked" value={formatNumber(a.viewings)} />
-        <Tile icon="check" label="Viewings that took place" value={percent(a.completionRate)} />
-      </Tiles>
-      <div className="grid gap-4 desktop:grid-cols-2">
-        <Panel title="Findings">
+    <>
+      <FiguresTable
+        caption="Key figures"
+        rows={[
+          ['Students on the platform', formatNumber(students.accounts.totalAtEnd)],
+          ['New students in the period', formatNumber(students.accounts.registeredInPeriod)],
+          ['Landlords on the platform', formatNumber(landlords.accounts.totalAtEnd)],
+          ['Approved listings now', formatNumber(p.published)],
+          ['Available rooms now', formatNumber(p.available)],
+          ['Average rent (approved)', rwfOrDash(p.rent.average)],
+          ['Messages to landlords', formatNumber(a.inquiries)],
+          ['Viewings booked', formatNumber(a.viewings)],
+          ['Viewings that took place', percent(a.completionRate)],
+        ]}
+      />
+      <Pair>
+        <Block title="Findings">
           <ul className="m-0 flex flex-col gap-2 pl-5">
             {report.findings.map((item) => (
               <li key={item}>{tNode(item)}</li>
             ))}
           </ul>
-        </Panel>
-        <Panel title="Recommendations">
+        </Block>
+        <Block title="Recommendations">
           <ul className="m-0 flex flex-col gap-2 pl-5">
             {report.recommendations.map((item) => (
               <li key={item}>{tNode(item)}</li>
             ))}
           </ul>
-        </Panel>
-      </div>
-    </div>
-  );
-}
-
-function Students({ report }: { report: SystemReport }) {
-  const { students } = report;
-  return (
-    <div className="grid gap-4 desktop:grid-cols-2">
-      <Panel
-        title="Student accounts"
-        note="The platform does not record where students live or what they study, so those are not reported."
-      >
-        <AccountTable figures={students.accounts} noun="Students" />
-      </Panel>
-      <Panel title="New students each month">
-        <Monthly months={students.monthly} label="New students" />
-      </Panel>
-      <Panel title="How students signed up">
-        <Bars rows={students.signUpMethod} />
-      </Panel>
-      <Panel
-        title="Profile details given"
-        note="Counted among all students by the end of the period."
-      >
-        <Bars rows={students.profile} />
-      </Panel>
-      <Panel
-        title="What students did during the period"
-        note="Each student is counted once per activity."
-      >
-        <Bars rows={students.activity} />
-      </Panel>
-      <Panel title="Preferred areas (from roommate profiles)">
-        <Bars rows={students.preferredAreas} />
-      </Panel>
-    </div>
-  );
-}
-
-function Landlords({ report }: { report: SystemReport }) {
-  const { landlords } = report;
-  const labels = [
-    ...new Set(
-      [...landlords.verificationAtEnd, ...landlords.verificationNow].map(({ label }) => label),
-    ),
-  ];
-  const countOf = (rows: ReportRow[], label: string) =>
-    formatNumber(rows.find((row) => row.label === label)?.count ?? 0);
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 desktop:grid-cols-2">
-        <Panel
-          title="Landlord accounts"
-          note={t('{count} of these landlords have at least one listing.', {
-            count: formatNumber(landlords.withListings),
-          })}
-        >
-          <AccountTable figures={landlords.accounts} noun="Landlords" />
-        </Panel>
-        <Panel title="Identity checks">
-          <Table
-            caption="Identity checks"
-            headers={['Status', 'End of period', 'Today']}
-            rows={labels.map((label) => [
-              tNode(label),
-              countOf(landlords.verificationAtEnd, label),
-              countOf(landlords.verificationNow, label),
-            ])}
-          />
-        </Panel>
-        <Panel title="New landlords each month">
-          <Monthly months={landlords.monthly} label="New landlords" />
-        </Panel>
-      </div>
-      <Panel
-        title="Landlords and their listings"
-        note="Messages and viewings count those received during the period. Not approved = changes requested, rejected or removed."
-      >
-        <Table
-          caption="Landlords and their listings"
-          headers={[
-            'Landlord',
-            'Account',
-            'Identity check',
-            'Listings',
-            'Approved',
-            'Waiting',
-            'Not approved',
-            'Available',
-            'Occupied',
-            'Messages',
-            'Viewings',
-          ]}
-          rows={landlords.landlords.map((row) => [
-            <span key="name" className="flex flex-col">
-              {row.name}
-              <span className="t-support font-normal">
-                {t('Joined')} {tNode(formatDate(row.registeredAt))}
-                {row.sectors.length > 0 && ` · ${row.sectors.join(', ')}`}
-              </span>
-            </span>,
-            <StatusBadge key="status" status={row.status} />,
-            tNode(row.verification),
-            formatNumber(row.listings),
-            formatNumber(row.approved),
-            formatNumber(row.pending),
-            formatNumber(row.notApproved),
-            formatNumber(row.available),
-            formatNumber(row.occupied),
-            formatNumber(row.inquiries),
-            formatNumber(row.viewings),
-          ])}
-        />
-      </Panel>
-    </div>
-  );
-}
-
-function Properties({ report }: { report: SystemReport }) {
-  const { properties: p } = report;
-  return (
-    <div className="flex flex-col gap-4">
-      <Tiles>
-        <Tile
-          icon="plus"
-          label="New listings in the period"
-          value={formatNumber(p.submittedInPeriod)}
-        />
-        <Tile
-          icon="shieldcheck"
-          label="Approved in the period"
-          value={formatNumber(p.approvedInPeriod)}
-        />
-        <Tile
-          icon="layers"
-          label="Listings by the end of the period"
-          value={formatNumber(p.totalAtEnd)}
-        />
-        <Tile icon="building" label="Approved and visible now" value={formatNumber(p.published)} />
-        <Tile icon="door" label="Available now" value={formatNumber(p.available)} />
-        <Tile icon="lock" label="Occupied now" value={formatNumber(p.occupied)} />
-      </Tiles>
-      {p.hidden > 0 && (
-        <p className="notice m-0" role="note">
-          {t('{count} approved listings are hidden while a report is investigated.', {
-            count: formatNumber(p.hidden),
-          })}
-        </p>
-      )}
-      <div className="grid gap-4 desktop:grid-cols-2">
-        <Panel title="Listings by review status (today)" note="Drafts are left out.">
-          <Bars rows={p.byStatus} />
-        </Panel>
-        <Panel title="Approved listings by room type">
-          <Bars rows={p.byType} />
-        </Panel>
-        <Panel title="Furnished or not (approved listings)">
-          <Bars rows={p.furnished} />
-        </Panel>
-        <Panel title="Monthly rent (approved listings)">
-          <Table
-            caption="Monthly rent"
-            headers={['Measure', 'Rent']}
-            rows={[
-              [t('Lowest'), rwfOrDash(p.rent.minimum)],
-              [t('Average'), rwfOrDash(p.rent.average)],
-              [t('Middle (median)'), rwfOrDash(p.rent.median)],
-              [t('Highest'), rwfOrDash(p.rent.maximum)],
-            ]}
-          />
-          <Bars rows={p.rentBands} />
-        </Panel>
-      </div>
-    </div>
-  );
-}
-
-function Activity({ report }: { report: SystemReport }) {
-  const { activity: a } = report;
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="t-support m-0">
-        {t(
-          'Students contact landlords and book viewings on the platform. It does not take bookings or payments, so a completed viewing is the furthest step it records.',
-        )}
-      </p>
-      <Tiles>
-        <Tile icon="message" label="Messages to landlords" value={formatNumber(a.inquiries)} />
-        <Tile icon="send" label="Messages answered" value={formatNumber(a.inquiriesAnswered)} />
-        <Tile
-          icon="users"
-          label="Students who sent a message"
-          value={formatNumber(a.studentsWhoContacted)}
-        />
-        <Tile icon="clock" label="Viewings booked" value={formatNumber(a.viewings)} />
-        <Tile icon="check" label="Accepted by the landlord" value={percent(a.acceptanceRate)} />
-        <Tile icon="home" label="Viewings that took place" value={percent(a.completionRate)} />
-        <Tile icon="heart" label="Properties saved" value={formatNumber(a.saves)} />
-        <Tile icon="search" label="Searches saved" value={formatNumber(a.searches)} />
-      </Tiles>
-      <Panel title="Viewings by outcome">
-        <Bars rows={a.viewingsByStatus} />
-      </Panel>
-    </div>
-  );
-}
-
-function Areas({ report }: { report: SystemReport }) {
-  return (
-    <Panel
-      title="Supply and demand by neighbourhood"
-      note="Demand counts messages and viewing requests students sent about listings in each neighbourhood during the period."
-    >
-      <Table
-        caption="Supply and demand by neighbourhood"
-        headers={['Neighbourhood', 'Approved', 'Available', 'Occupied', 'Average rent', 'Demand']}
-        rows={report.properties.bySector.map((row) => [
-          row.name,
-          formatNumber(row.approved),
-          formatNumber(row.available),
-          formatNumber(row.occupied),
-          rwfOrDash(row.averageRentRwf),
-          formatNumber(row.demand),
-        ])}
-      />
-    </Panel>
+        </Block>
+      </Pair>
+    </>
   );
 }
 
 // ----- Registers -----
-
-const REGISTER_PAGE_SIZE = 20;
 
 function Facts({ items }: { items: [string, ReactNode][] }) {
   return (
@@ -550,9 +465,23 @@ function RecordDialog({
               ['Registered', tNode(formatDate(s.registeredAt))],
               ['Status', <StatusBadge key="s" status={s.status} />],
               ['Signed up with', s.google ? t('Google') : t('Email and password')],
+              ['School', s.school ? tNode(SCHOOL_LABELS[s.school]) : t('Not given')],
+              ['Programme', s.programme ?? t('Not given')],
               ['Roommate profile', s.roommateProfile ? t('Yes') : t('No')],
               ['Properties saved', formatNumber(s.saved)],
             ]}
+          />
+          <h3 className="t-card m-0">{t('Where they lived')}</h3>
+          <Table
+            caption="Where they lived"
+            headers={['Academic year', 'Year of study', 'Place', 'How they lived', 'Rent']}
+            rows={s.homes.map((home) => [
+              academicYearLabel(home.academicYear),
+              tNode(STUDY_YEAR_LABELS[home.studyYear]),
+              home.place,
+              tNode(LIVING_ARRANGEMENT_LABELS[home.arrangement]),
+              rwfOrDash(home.rentRwf),
+            ])}
           />
           <h3 className="t-card m-0">{t('Messages to landlords')}</h3>
           <Table
@@ -631,195 +560,570 @@ function RecordDialog({
   );
 }
 
-function Registers() {
-  const [who, setWho] = useState<'students' | 'landlords'>('students');
-  const [status, setStatus] = useState<'all' | 'ACTIVE' | 'SUSPENDED'>('all');
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [open, setOpen] = useState<string | null>(null);
-  const q = useDeferredValue(search.trim());
-  const query = { q, status, page, pageSize: REGISTER_PAGE_SIZE };
-  const { data, isError, refetch } = useQuery<StudentRegister | LandlordRegister>({
-    queryKey: ['admin', 'register', who, query],
-    queryFn: () => (who === 'students' ? api.studentRegister(query) : api.landlordRegister(query)),
-    placeholderData: keepPreviousData,
-  });
+// ----- Results -----
 
-  function content() {
-    if (isError) {
-      return (
-        <ErrorState
-          title={t('The register could not be loaded.')}
-          text={t('Check your internet connection, then try again.')}
-          actions={<Button onClick={() => void refetch()}>{t('Try again')}</Button>}
+/** Rows shown a page at a time. The results are remounted when the choices change, so a new
+ * search always starts on page 1. */
+function usePage<T>(rows: T[]) {
+  const [page, setPage] = useState(1);
+  return {
+    rows: rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    pager:
+      rows.length > PAGE_SIZE ? (
+        <Pagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={rows.length}
+          noun={t('rows')}
+          label={t('Result pages')}
+          onChange={setPage}
         />
-      );
-    }
-    if (!data) return <Skeleton height={240} />;
-    if (data.items.length === 0) {
-      return (
-        <EmptyState
-          icon="users"
-          title={t('No accounts match')}
-          text={t('Try a different name or clear the search.')}
-        />
-      );
-    }
+      ) : null,
+  };
+}
+
+function OpenButton({ name, onOpen }: { name: string; onOpen: () => void }) {
+  return (
+    <Button
+      size="sm"
+      variant="secondary"
+      aria-label={t('Open the record of {name}', { name })}
+      onClick={onOpen}
+    >
+      {t('Open record')}
+    </Button>
+  );
+}
+
+/** A main line in bold and up to two quieter lines under it, so one cell holds one idea. */
+function Lines({ main, rest = [] }: { main: ReactNode; rest?: (ReactNode | null | false)[] }) {
+  return (
+    <span className="flex flex-col gap-0.5">
+      <span className="font-semibold">{main}</span>
+      {rest.filter(Boolean).map((line, index) => (
+        <span key={index} className="t-support font-normal break-words">
+          {line}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Nothing found: say so, and offer the way out. */
+function NoResults({ text, onClear }: { text: string; onClear?: () => void }) {
+  return (
+    <EmptyState
+      icon="search"
+      title={t('Nothing found')}
+      text={tNode(text)}
+      actions={
+        onClear && (
+          <Button variant="secondary" icon="x" onClick={onClear}>
+            {t('Clear the search and filters')}
+          </Button>
+        )
+      }
+    />
+  );
+}
+
+interface ResultsProps {
+  report: SystemReport;
+  onOpen: (id: string) => void;
+  onClear?: () => void;
+}
+
+function StudentResults({ report, onOpen, onClear }: ResultsProps) {
+  const { rows, pager } = usePage(report.records.students);
+  if (report.records.students.length === 0) {
     return (
-      <div className="flex flex-col gap-4">
-        <div className="overflow-x-auto rounded-lg border border-line bg-card">
-          <table className="w-full border-collapse text-left">
-            <caption className="sr-only">
-              {who === 'students' ? t('Student register') : t('Landlord register')}
-            </caption>
-            <thead className="bg-surface">
-              <tr className="[&_th]:px-4 [&_th]:py-3 [&_th]:text-sm [&_th]:text-muted">
-                <th scope="col">{t('Name')}</th>
-                <th scope="col">{t('Registered')}</th>
-                <th scope="col">{t('Status')}</th>
-                {who === 'students' ? (
-                  <>
-                    <th scope="col">{t('Messages')}</th>
-                    <th scope="col">{t('Viewings')}</th>
-                  </>
-                ) : (
-                  <>
-                    <th scope="col">{t('Identity check')}</th>
-                    <th scope="col">{t('Listings')}</th>
-                  </>
-                )}
-                <th scope="col">
-                  <span className="sr-only">{t('Actions')}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((row) => (
-                <tr key={row.id} className="border-t border-line [&_td]:px-4 [&_td]:py-3">
-                  <td>
-                    <b className="block">{row.name}</b>
-                    <span className="text-sm break-all text-muted">{row.email}</span>
-                  </td>
-                  <td className="num">{tNode(formatDate(row.registeredAt))}</td>
-                  <td>
-                    <StatusBadge status={row.status} />
-                  </td>
-                  {'inquiries' in row ? (
-                    <>
-                      <td className="num">{formatNumber(row.inquiries)}</td>
-                      <td className="num">{formatNumber(row.viewings)}</td>
-                    </>
-                  ) : (
-                    <>
-                      <td>{tNode(row.verification)}</td>
-                      <td className="num">
-                        {formatNumber(row.listings)} ({formatNumber(row.approved)} {t('approved')})
-                      </td>
-                    </>
-                  )}
-                  <td>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      aria-label={t('Open the record of {name}', { name: row.name })}
-                      onClick={() => setOpen(row.id)}
-                    >
-                      {t('Open record')}
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {data.total > REGISTER_PAGE_SIZE && (
-          <Pagination
-            page={page}
-            pageSize={REGISTER_PAGE_SIZE}
-            total={data.total}
-            noun={t('accounts')}
-            label={t('Register pages')}
-            onChange={setPage}
-          />
-        )}
-      </div>
+      <NoResults
+        text="No students match. Check the spelling, or remove a filter."
+        onClear={onClear}
+      />
     );
+  }
+  return (
+    <>
+      <Table
+        caption="Students found"
+        textColumns={5}
+        headers={['Student', 'Studies', 'Home', 'Activity in the period', 'Record']}
+        rows={rows.map((row) => [
+          <Lines
+            key="n"
+            main={row.name}
+            rest={[row.email, <StatusBadge key="b" status={row.status} />]}
+          />,
+          <Lines
+            key="s"
+            main={tNode(row.school)}
+            rest={[row.programme, row.studyYear && tNode(row.studyYear)]}
+          />,
+          row.place ? (
+            <Lines
+              key="h"
+              main={row.place}
+              rest={[
+                row.arrangement && tNode(row.arrangement),
+                row.rentRwf !== null && t('{rent} a month', { rent: formatRwf(row.rentRwf) }),
+              ]}
+            />
+          ) : (
+            <span className="t-support">{t('Not recorded yet')}</span>
+          ),
+          <Lines
+            key="a"
+            main={t('{count} messages', { count: formatNumber(row.inquiries) })}
+            rest={[t('{count} viewings', { count: formatNumber(row.viewings) })]}
+          />,
+          <OpenButton key="o" name={row.name} onOpen={() => onOpen(row.id)} />,
+        ])}
+      />
+      {pager}
+    </>
+  );
+}
+
+function LandlordResults({ report, onOpen, onClear }: ResultsProps) {
+  const { rows, pager } = usePage(report.landlords.landlords);
+  if (report.landlords.landlords.length === 0) {
+    return (
+      <NoResults
+        text="No landlords match. Check the spelling, or remove a filter."
+        onClear={onClear}
+      />
+    );
+  }
+  return (
+    <>
+      <Table
+        caption="Landlords found"
+        textColumns={5}
+        headers={['Landlord', 'Identity check', 'Listings', 'Activity in the period', 'Record']}
+        rows={rows.map((row) => [
+          <Lines
+            key="n"
+            main={row.name}
+            rest={[
+              `${t('Joined')} ${formatDate(row.registeredAt)}`,
+              <StatusBadge key="b" status={row.status} />,
+            ]}
+          />,
+          tNode(row.verification),
+          <Lines
+            key="l"
+            main={t('{count} listings', { count: formatNumber(row.listings) })}
+            rest={[
+              t('{approved} approved, {available} available', {
+                approved: formatNumber(row.approved),
+                available: formatNumber(row.available),
+              }),
+              row.sectors.join(', '),
+            ]}
+          />,
+          <Lines
+            key="a"
+            main={t('{count} messages', { count: formatNumber(row.inquiries) })}
+            rest={[t('{count} viewings', { count: formatNumber(row.viewings) })]}
+          />,
+          <OpenButton key="o" name={row.name} onOpen={() => onOpen(row.id)} />,
+        ])}
+      />
+      {pager}
+    </>
+  );
+}
+
+function ListingResults({ report, onClear }: Omit<ResultsProps, 'onOpen'>) {
+  const { rows, pager } = usePage(report.records.listings);
+  if (report.records.listings.length === 0) {
+    return (
+      <NoResults
+        text="No listings match. Check the spelling, or remove a filter."
+        onClear={onClear}
+      />
+    );
+  }
+  return (
+    <>
+      <Table
+        caption="Listings found"
+        textColumns={5}
+        headers={['Listing', 'Place', 'Admin approval', 'Availability', 'Activity in the period']}
+        rows={rows.map((row) => [
+          <Lines
+            key="t"
+            main={row.title}
+            rest={[
+              `${tNode(row.roomType)} · ${t('{rent} a month', { rent: formatRwf(row.rentRwf) })}`,
+              t('Landlord: {name}', { name: row.landlord }),
+            ]}
+          />,
+          row.place ?? '–',
+          <ApprovalBadge key="r" status={row.reviewStatus} />,
+          <AvailabilityBadge key="v" availability={row.availability} />,
+          <Lines
+            key="a"
+            main={t('{count} messages', { count: formatNumber(row.inquiries) })}
+            rest={[t('{count} viewings', { count: formatNumber(row.viewings) })]}
+          />,
+        ])}
+      />
+      {pager}
+    </>
+  );
+}
+
+/** Admin approval as a badge with an icon and a word, never colour alone. */
+function ApprovalBadge({ status }: { status: string }) {
+  const approved = status === 'Approved';
+  return (
+    <Badge tone={approved ? 'approved' : 'pending'} icon={approved ? 'shieldcheck' : 'clock'}>
+      {tNode(status)}
+    </Badge>
+  );
+}
+
+/** Availability is set by the landlord, so it gets its own badge beside the approval. */
+function AvailabilityBadge({ availability }: { availability: string }) {
+  return availability === 'Available' ? (
+    <Badge tone="available" icon="check">
+      {t('Available')}
+    </Badge>
+  ) : (
+    <Badge tone="occupied" icon="lock">
+      {t('Occupied')}
+    </Badge>
+  );
+}
+
+function ContactResults({ report, onClear }: Omit<ResultsProps, 'onOpen'>) {
+  const { rows, pager } = usePage(report.records.contacts);
+  if (report.records.contacts.length === 0) {
+    return (
+      <NoResults
+        text="No messages or viewings match. Try a longer period, or remove a filter."
+        onClear={onClear}
+      />
+    );
+  }
+  return (
+    <>
+      <Table
+        caption="Messages and viewings found"
+        textColumns={5}
+        headers={['Date', 'What', 'Student', 'Listing', 'Status']}
+        rows={rows.map((row) => [
+          formatDate(row.at),
+          <span key="k" className="inline-flex items-center gap-2">
+            <Icon name={row.kind === 'Message' ? 'message' : 'clock'} />
+            {tNode(row.kind)}
+          </span>,
+          row.student,
+          row.listing,
+          tNode(row.status),
+        ])}
+      />
+      {pager}
+    </>
+  );
+}
+
+const NOUNS: Record<Exclude<ReportType, 'full'>, [string, string]> = {
+  students: ['student', 'students'],
+  landlords: ['landlord', 'landlords'],
+  listings: ['listing', 'listings'],
+  activity: ['message or viewing', 'messages and viewings'],
+};
+
+/** How many records were found, in plain words: "1 student found", "12 listings found". */
+function foundLine(type: ReportType, report: SystemReport) {
+  if (type === 'full') return null;
+  const { records } = report;
+  const counts: Record<Exclude<ReportType, 'full'>, [number, number]> = {
+    students: [records.studentTotal, records.students.length],
+    landlords: [report.landlords.landlords.length, report.landlords.landlords.length],
+    listings: [records.listingTotal, records.listings.length],
+    activity: [records.contactTotal, records.contacts.length],
+  };
+  const [total, shown] = counts[type];
+  const noun = t(NOUNS[type][total === 1 ? 0 : 1]);
+  return total > shown
+    ? t('{total} {noun} found. The first {shown} are listed here and in the downloads.', {
+        total: formatNumber(total),
+        shown: formatNumber(shown),
+        noun,
+      })
+    : t('{total} {noun} found.', { total: formatNumber(total), noun });
+}
+
+// ----- Filters pop-up -----
+
+interface Choices {
+  preset: Preset;
+  custom: { from: string; to: string };
+  filters: Filters;
+}
+
+function rangeOf({ preset, custom }: Choices) {
+  return preset === 'custom' ? custom : presetRange(preset);
+}
+
+function rangeProblem(range: { from: string; to: string }) {
+  if (!isCalendarDate(range.from) || !isCalendarDate(range.to)) {
+    return t('Choose a start date and an end date.');
+  }
+  if (range.from > range.to) return t('The start date must be on or before the end date.');
+  return null;
+}
+
+/**
+ * Every filter of this type of report in one pop-up. Nothing changes until "Generate report",
+ * so the admin can set several values and see the matching report once.
+ */
+function FiltersDialog({
+  setup,
+  current,
+  sectors,
+  onGenerate,
+  onClose,
+}: {
+  setup: TypeSetup;
+  current: Choices;
+  sectors: { code: string; name: string }[];
+  onGenerate: (choices: Choices) => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState<Choices>(current);
+  const [error, setError] = useState<string | null>(null);
+  const options = filterOptions(sectors);
+  const range = rangeOf(draft);
+
+  function generate() {
+    const problem = rangeProblem(range);
+    if (problem) {
+      setError(problem);
+      document.getElementById('report-from')?.focus();
+      return;
+    }
+    onGenerate(draft);
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="panel flex flex-col gap-4">
-        <PickGroup
-          label="Register"
-          value={who}
-          options={[
-            { value: 'students', label: 'Students', icon: 'users' },
-            { value: 'landlords', label: 'Landlords', icon: 'building' },
-          ]}
-          onChange={(next) => {
-            setWho(next);
-            setPage(1);
-          }}
-        />
-        <PickGroup
-          label="Account status"
-          value={status}
-          options={[
-            { value: 'all', label: 'All' },
-            { value: 'ACTIVE', label: 'Active' },
-            { value: 'SUSPENDED', label: 'Suspended' },
-          ]}
-          onChange={(next) => {
-            setStatus(next);
-            setPage(1);
-          }}
-        />
-        <SearchBox
-          id="register-search"
-          label="Search by name or email"
-          placeholder={t('Search by name or email')}
-          value={search}
-          onChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
-        />
+    <Modal
+      wide
+      icon="filter"
+      title={t('Choose the details of the {type} report', { type: t(setup.label).toLowerCase() })}
+      onClose={onClose}
+      footer={
+        <>
+          <Button
+            variant="ghost"
+            icon="refresh"
+            onClick={() => {
+              setDraft({ ...draft, preset: 'year', filters: NO_FILTERS });
+              setError(null);
+            }}
+          >
+            {t('Reset')}
+          </Button>
+          <Button variant="secondary" onClick={onClose}>
+            {t('Cancel')}
+          </Button>
+          <Button icon="doc" onClick={generate}>
+            {t('Generate report')}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-5">
+        <p className="t-support m-0">
+          {t(
+            'Pick a value in each group you need. Leave a group on "All" to include everyone. Then choose Generate report.',
+          )}
+        </p>
+        <fieldset className="m-0 flex flex-col gap-3 rounded-lg border border-line p-4">
+          <legend className="px-1 font-semibold">{t('Period')}</legend>
+          <PickGroup<Preset>
+            compact
+            label="Reporting period"
+            value={draft.preset}
+            options={PERIODS}
+            onChange={(preset) => {
+              setDraft({ ...draft, preset, custom: preset === 'custom' ? range : draft.custom });
+              setError(null);
+            }}
+          />
+          {draft.preset === 'custom' && (
+            <div className="flex flex-wrap gap-4">
+              <label className="flex flex-col gap-1 font-semibold" htmlFor="report-from">
+                {t('Start date')}
+                <input
+                  id="report-from"
+                  className="input"
+                  type="date"
+                  value={draft.custom.from}
+                  max={draft.custom.to}
+                  aria-invalid={!!error}
+                  aria-describedby={error ? 'report-dates-error' : undefined}
+                  onChange={(event) => {
+                    setDraft({ ...draft, custom: { ...draft.custom, from: event.target.value } });
+                    setError(null);
+                  }}
+                />
+              </label>
+              <label className="flex flex-col gap-1 font-semibold" htmlFor="report-to">
+                {t('End date')}
+                <input
+                  id="report-to"
+                  className="input"
+                  type="date"
+                  value={draft.custom.to}
+                  min={draft.custom.from}
+                  aria-invalid={!!error}
+                  aria-describedby={error ? 'report-dates-error' : undefined}
+                  onChange={(event) => {
+                    setDraft({ ...draft, custom: { ...draft.custom, to: event.target.value } });
+                    setError(null);
+                  }}
+                />
+              </label>
+            </div>
+          )}
+          {error && (
+            <p className="err-msg m-0" id="report-dates-error" role="alert">
+              <Icon name="alert" />
+              {error}
+            </p>
+          )}
+          <p className="t-help m-0">
+            {t(
+              'The period decides which accounts are counted (those that existed by its end) and which messages and viewings are included (those sent during it).',
+            )}
+          </p>
+        </fieldset>
+        {setup.filters.length > 0 && (
+          <fieldset className="m-0 flex flex-col gap-4 rounded-lg border border-line p-4">
+            <legend className="px-1 font-semibold">{tNode(setup.label)}</legend>
+            {setup.filters.map((key) => (
+              <PickGroup
+                key={key}
+                compact
+                label={options[key].label}
+                value={draft.filters[key]}
+                options={options[key].options}
+                onChange={(value) =>
+                  setDraft({ ...draft, filters: { ...draft.filters, [key]: value } })
+                }
+              />
+            ))}
+          </fieldset>
+        )}
       </div>
-      {content()}
-      {open && <RecordDialog who={who} id={open} onClose={() => setOpen(null)} />}
-    </div>
+    </Modal>
   );
 }
 
 // ----- Page -----
 
-export function AdminPlatformReportPage() {
-  const [preset, setPreset] = useState<Preset>('year');
-  const [custom, setCustom] = useState(() => presetRange('year'));
-  const [sector, setSector] = useState('all');
-  const [view, setView] = useState<View>('summary');
+/** The value once typing has paused, so the report is not counted again on every key. */
+function useSettled(value: string, delay = 350) {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+  // Clearing the box shows everyone again at once.
+  return value === '' ? '' : settled;
+}
 
-  const range = preset === 'custom' ? custom : presetRange(preset);
-  const rangeError =
-    !isCalendarDate(range.from) || !isCalendarDate(range.to)
-      ? t('Choose a start date and an end date.')
-      : range.from > range.to
-        ? t('The start date must be on or before the end date.')
-        : null;
-  const query: SystemReportQuery = { ...range, sector };
+/** Puts the keyboard back on an element once the screen has updated. */
+function focusLater(id: string) {
+  requestAnimationFrame(() => document.getElementById(id)?.focus());
+}
+
+const START: Choices = { preset: 'year', custom: presetRange('year'), filters: NO_FILTERS };
+
+/** The list each report type downloads: the logo, the title with the choices, and the table. */
+const LIST_OF: Partial<Record<ReportType, ReportList>> = {
+  students: 'students',
+  landlords: 'landlords',
+  listings: 'listings',
+  activity: 'contacts',
+};
+
+export function AdminPlatformReportPage() {
+  const [address, setAddress] = useSearchParams();
+  const asked = address.get('type') as ReportType | null;
+  const type: ReportType = asked && asked in TYPES ? asked : 'students';
+  const setup = TYPES[type];
+
+  const [choices, setChoices] = useState<Choices>(START);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [record, setRecord] = useState<{ who: 'students' | 'landlords'; id: string } | null>(null);
+  const q = useSettled(search.trim());
+  const toast = useToast();
+  const { preset, filters } = choices;
+
+  const range = rangeOf(choices);
+  const rangeError = rangeProblem(range);
+
+  // Only the filters of this type of report travel, and only those that are on.
+  const params: SystemReportParams = {
+    ...range,
+    ...(setup.sections.length < REPORT_SECTIONS.length && { sections: setup.sections.join(',') }),
+    ...(q && { q }),
+    ...Object.fromEntries(
+      setup.filters.filter((key) => filters[key] !== 'all').map((key) => [key, filters[key]]),
+    ),
+  };
+  const download: SystemReportParams = { ...params, ...(LIST_OF[type] && { list: LIST_OF[type] }) };
   const { data, isError, isFetching, refetch } = useQuery({
-    queryKey: ['admin', 'system-report', query],
-    queryFn: () => api.systemReport(query),
+    queryKey: ['admin', 'system-report', params],
+    queryFn: () => api.systemReport(params),
     enabled: !rangeError,
     placeholderData: keepPreviousData,
   });
 
-  const sectorOptions = [
-    { value: 'all', label: 'All neighbourhoods' },
-    ...(data?.sectors ?? []).map(({ code, name }) => ({ value: code, label: name })),
-  ];
+  const options = filterOptions(data?.sectors ?? []);
+  const labelOf = (key: Filter) =>
+    options[key].options.find(({ value }) => value === filters[key])?.label ?? filters[key];
+  const periodLabel =
+    preset === 'custom'
+      ? t('{from} to {to}', {
+          from: formatDate(`${range.from}T12:00:00Z`),
+          to: formatDate(`${range.to}T12:00:00Z`),
+        })
+      : t(PERIODS.find(({ value }) => value === preset)!.label);
+  const activeFilters = setup.filters.filter((key) => filters[key] !== 'all');
 
-  function report() {
+  function chooseType(next: ReportType) {
+    setAddress({ type: next }, { replace: true });
+  }
+  function generate(next: Choices) {
+    setChoices(next);
+    setDialogOpen(false);
+    toast(t('Report generated with your choices.'));
+    // Show the results straight away, not the choices above them.
+    setTimeout(() => document.getElementById('report-results')?.focus(), 0);
+  }
+  /** Removes one choice. Its tag disappears, so the keyboard goes to the Filters button. */
+  function removeFilter(key: Filter) {
+    setChoices((current) => ({ ...current, filters: { ...current.filters, [key]: 'all' } }));
+    focusLater('report-filters');
+  }
+  function clearAll() {
+    setChoices((current) => ({ ...current, filters: NO_FILTERS }));
+    setSearch('');
+    focusLater('report-search-box');
+  }
+  function downloading() {
+    toast(t('Preparing your PDF. It downloads in a few seconds.'));
+  }
+
+  function results() {
     if (rangeError) return null;
     if (isError) {
       return (
@@ -831,111 +1135,169 @@ export function AdminPlatformReportPage() {
       );
     }
     if (!data) return <ListSkeleton label={t('Loading')} />;
-    const views: Record<Exclude<View, 'registers'>, ReactNode> = {
-      summary: <Summary report={data} />,
-      students: <Students report={data} />,
-      landlords: <Landlords report={data} />,
-      properties: <Properties report={data} />,
-      activity: <Activity report={data} />,
-      areas: <Areas report={data} />,
-    };
-    return view === 'registers' ? null : <div aria-busy={isFetching}>{views[view]}</div>;
+    const open = (who: 'students' | 'landlords') => (id: string) => setRecord({ who, id });
+    const onClear = activeFilters.length > 0 || q ? clearAll : undefined;
+    // A new key for new choices starts the table again on page 1.
+    const key = JSON.stringify(params);
+    const table = {
+      students: (
+        <StudentResults key={key} report={data} onOpen={open('students')} onClear={onClear} />
+      ),
+      landlords: (
+        <LandlordResults key={key} report={data} onOpen={open('landlords')} onClear={onClear} />
+      ),
+      listings: <ListingResults key={key} report={data} onClear={onClear} />,
+      activity: <ContactResults key={key} report={data} onClear={onClear} />,
+      full: <Summary report={data} />,
+    }[type];
+    return (
+      <div className="flex flex-col gap-4" aria-busy={isFetching}>
+        {table}
+      </div>
+    );
   }
 
-  const downloads = !rangeError && (
-    <>
-      <a className={buttonClass()} href={api.systemReportExport(query, 'pdf')} download>
-        <Icon name="doc" />
-        {t('Download PDF')}
-      </a>
-      <a
-        className={buttonClass({ variant: 'secondary' })}
-        href={api.systemReportExport(query, 'xlsx')}
-        download
-      >
-        <Icon name="grid" />
-        {t('Download Excel')}
-      </a>
-    </>
-  );
+  const found = data && !rangeError ? foundLine(type, data) : null;
 
   return (
     <main className="page" id="main">
       <PageHeader
         title="Platform report"
-        intro="How students, landlords and listings are using the platform, from its own records. Download it as a PDF or Excel file to share."
-        actions={downloads}
+        intro="Choose what the report is about, search or set the filters, then generate. The table below shows what was found, and the PDF download holds exactly the same."
       />
-      <div className="flex flex-col gap-5">
-        <section className="panel flex flex-col gap-4" aria-label={t('Report filters')}>
-          <PickGroup<Preset>
-            label="Reporting period"
-            value={preset}
-            options={[
-              { value: 'month', label: 'This month' },
-              { value: 'quarter', label: 'Last 90 days' },
-              { value: 'year', label: 'This year' },
-              { value: 'all', label: 'All time' },
-              { value: 'custom', label: 'Choose dates' },
-            ]}
-            onChange={(next) => {
-              if (next === 'custom') setCustom(range);
-              setPreset(next);
-            }}
+      <div className="flex flex-col gap-4">
+        <section className="panel flex flex-col gap-4" aria-label={t('Report choices')}>
+          <PickGroup<ReportType>
+            label="Report on"
+            value={type}
+            options={TYPE_ORDER.map((value) => ({
+              value,
+              label: TYPES[value].label,
+              icon: TYPES[value].icon,
+            }))}
+            onChange={chooseType}
           />
-          {preset === 'custom' && (
-            <div className="flex flex-wrap gap-4">
-              <label className="flex flex-col gap-1 font-semibold" htmlFor="report-from">
-                {t('Start date')}
-                <input
-                  id="report-from"
-                  className="input"
-                  type="date"
-                  value={custom.from}
-                  max={custom.to}
-                  onChange={(event) => setCustom({ ...custom, from: event.target.value })}
-                />
-              </label>
-              <label className="flex flex-col gap-1 font-semibold" htmlFor="report-to">
-                {t('End date')}
-                <input
-                  id="report-to"
-                  className="input"
-                  type="date"
-                  value={custom.to}
-                  min={custom.from}
-                  onChange={(event) => setCustom({ ...custom, to: event.target.value })}
-                />
-              </label>
+          <div className="flex flex-col gap-1">
+            <span className="t-label" aria-hidden="true">
+              {tNode(setup.search)}
+            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <SearchBox
+                id="report-search-box"
+                label={setup.search}
+                placeholder={t('For example Aline, Civil Engineering or Biryogo')}
+                value={search}
+                onChange={setSearch}
+              />
+              <Button
+                id="report-filters"
+                variant="outline"
+                icon="filter"
+                aria-haspopup="dialog"
+                onClick={() => setDialogOpen(true)}
+              >
+                {activeFilters.length > 0
+                  ? t('Filters ({count})', { count: formatNumber(activeFilters.length) })
+                  : t('Filters')}
+              </Button>
             </div>
-          )}
-          {rangeError ? (
-            <p className="notice err m-0" role="alert">
-              {rangeError}
-            </p>
-          ) : (
-            <p className="t-support m-0" aria-live="polite">
-              {t('Showing {from} to {to}.', {
-                from: formatDate(`${range.from}T12:00:00Z`),
-                to: formatDate(`${range.to}T12:00:00Z`),
-              })}
-            </p>
-          )}
-          <PickGroup
-            label="Neighbourhood"
-            value={sector}
-            options={sectorOptions}
-            onChange={setSector}
-          />
-          <p className="t-support m-0">
-            {t(
-              'The neighbourhood applies to listings, landlords with listings there, and student activity about those listings. Students have no home address on record.',
+          </div>
+          <div className="flex flex-wrap items-center gap-2" aria-live="polite">
+            <span className="t-support">{t('This report shows:')}</span>
+            <span className="inline-flex min-h-9 items-center gap-1 rounded-full border border-line bg-surface px-3">
+              <Icon name="clock" />
+              {periodLabel}
+            </span>
+            {q && (
+              <Button
+                size="sm"
+                variant="secondary"
+                icon="x"
+                onClick={() => {
+                  setSearch('');
+                  focusLater('report-search-box');
+                }}
+              >
+                {t('“{text}”', { text: q })}
+                <span className="sr-only"> {t('(remove)')}</span>
+              </Button>
             )}
-          </p>
+            {activeFilters.map((key) => (
+              <Button
+                key={key}
+                size="sm"
+                variant="secondary"
+                icon="x"
+                onClick={() => removeFilter(key)}
+              >
+                {tNode(options[key].label)}: {tNode(labelOf(key))}
+                <span className="sr-only"> {t('(remove)')}</span>
+              </Button>
+            ))}
+            {activeFilters.length === 0 && !q && (
+              <span className="t-support">{t('everyone, with no filters.')}</span>
+            )}
+            {(activeFilters.length > 0 || q) && (
+              <Button size="sm" variant="ghost" onClick={clearAll}>
+                {t('Clear all')}
+              </Button>
+            )}
+          </div>
         </section>
-        <CountTabs label="Report sections" value={view} options={VIEWS} onChange={setView} />
-        {view === 'registers' ? <Registers /> : report()}
+
+        {rangeError ? (
+          <p className="notice err m-0" role="alert">
+            <Icon name="alert" />
+            {rangeError}
+          </p>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              className="flex min-w-0 flex-col gap-1 scroll-mt-24 rounded-md outline-offset-4"
+              id="report-results"
+              tabIndex={-1}
+              aria-live="polite"
+            >
+              {/* The title holds every choice, as on the PDF download. */}
+              <h2 className="t-section m-0">
+                {data && LIST_OF[type] ? data.titles[LIST_OF[type]] : tNode(setup.label)}
+              </h2>
+              <p className="t-support m-0">
+                {periodLabel}
+                {found && <> · {found}</>}
+                {isFetching && data && (
+                  <span className="ml-2 inline-flex items-center gap-1">
+                    <Icon name="refresh" />
+                    {t('Updating…')}
+                  </span>
+                )}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                className={buttonClass()}
+                href={api.systemReportPdf(download)}
+                download
+                onClick={downloading}
+              >
+                <Icon name="doc" />
+                {t('Download PDF')}
+              </a>
+            </div>
+          </div>
+        )}
+        {results()}
       </div>
+      {dialogOpen && (
+        <FiltersDialog
+          setup={setup}
+          current={choices}
+          sectors={data?.sectors ?? []}
+          onGenerate={generate}
+          onClose={() => setDialogOpen(false)}
+        />
+      )}
+      {record && <RecordDialog who={record.who} id={record.id} onClose={() => setRecord(null)} />}
     </main>
   );
 }

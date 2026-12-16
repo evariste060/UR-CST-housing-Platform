@@ -35,8 +35,8 @@ export const rw: Dictionary = {
   'Please add a reason.': 'Andika impamvu.',
   'Listing removed. The landlord has been notified.':
     "Itangazo ryakuweho. Nyir'inzu yamenyeshejwe.",
-  'Removed after a student report was confirmed.':
-    "Ryakuweho nyuma y'uko raporo y'umunyeshuri yemejwe.",
+  'Removed after a student claim was confirmed.':
+    "Ryakuweho nyuma y'uko ikirego cy'umunyeshuri cyemejwe.",
   Approved: 'Ryemejwe',
   'Something went wrong. Please try again.': 'Hari ikitagenze neza. Ongera ugerageze.',
   'Page not found': 'Urupapuro ntirubonetse',
@@ -62,7 +62,7 @@ export const rw: Dictionary = {
   Dashboard: 'Ikibaho',
   'Listing review': "Isuzuma ry'amatangazo",
   Users: 'Abakoresha',
-  'Reported properties': 'Inzu zatanzweho raporo',
+  'Properties with claims': 'Inzu zatanzweho ikirego',
   Locations: 'Ahantu',
   Notifications: 'Imenyesha',
   'Quick find Ctrl K': 'Shakisha vuba Ctrl K',
@@ -320,7 +320,7 @@ export const rw: Dictionary = {
   'Save property': 'Bika iyi nzu',
   'In compare': 'Biri mu igereranya',
   'Add to compare': 'Ongera mu igereranya',
-  'Report a problem with this listing': "Tanga raporo y'ikibazo kuri iri tangazo",
+  'Make a claim about this listing': 'Tanga ikirego kuri iri tangazo',
   Phone: 'Telefone',
   'In-app message': 'Ubutumwa kuri uru rubuga',
   'Listen to this property': 'Umva ibyerekeye iyi nzu',
@@ -367,10 +367,10 @@ export const rw: Dictionary = {
   Pause: 'Hagarika akanya',
   'Next part': 'Igice gikurikira',
   'Stop reading': 'Hagarika gusoma',
-  'Thank you. Your report was sent to administrators.':
-    'Murakoze. Raporo yanyu yoherejwe ku bayobozi.',
-  'Report a problem with "{title}"': 'Tanga raporo y\'ikibazo kuri "{title}"',
-  'Send report': 'Ohereza raporo',
+  'Thank you. Your claim was sent to administrators.':
+    'Murakoze. Ikirego cyanyu cyoherejwe ku bayobozi.',
+  'Make a claim about "{title}"': 'Tanga ikirego kuri "{title}"',
+  'Send claim': 'Ohereza ikirego',
   'Administrators will check the listing. Your name is shared with administrators only.':
     'Abayobozi bazagenzura iri tangazo. Izina ryawe rimenyeshwa abayobozi gusa.',
   'What is wrong?': 'Ikibazo ni ikihe?',
@@ -632,7 +632,7 @@ export const rw: Dictionary = {
   'Loading the dashboard': 'Ikibaho kiri gufunguka',
   'Pending reviews': 'Ibitegereje isuzuma',
   'Waiting for a decision': 'Bitegereje icyemezo',
-  'Open reports': 'Raporo zifunguye',
+  'Open claims': 'Ibirego bifunguye',
   'From students': 'Zivuye ku banyeshuri',
   'Property listings': "Amatangazo y'inzu",
   'Submitted at least once': 'Yoherejwe nibura rimwe',
@@ -641,15 +641,15 @@ export const rw: Dictionary = {
   Landlords: "Ba nyir'inzu",
   'Registered landlords': "Ba nyir'inzu biyandikishije",
   'Needs your attention': 'Ibikeneye ko ubyitaho',
-  'Listings waiting for review and open reports, oldest listings first.':
-    'Amatangazo ategereje isuzuma na raporo zifunguye, ayamaze igihe kirekire abanza.',
-  'Nothing waiting. All listings and reports are handled.':
-    'Nta gitegereje. Amatangazo yose na raporo zose byakemuwe.',
+  'Listings waiting for review and open claims, oldest listings first.':
+    "Amatangazo ategereje isuzuma n'ibirego bifunguye, ayamaze igihe kirekire abanza.",
+  'Nothing waiting. All listings and claims are handled.':
+    "Nta gitegereje. Amatangazo yose n'ibirego byose byakemuwe.",
   ' · submitted {p0}': ' · ryoherejwe {p0}',
   'Review {title}': 'Suzuma {title}',
   Review: 'Suzuma',
-  'Report:': 'Raporo:',
-  'Open the report on {title}': 'Fungura raporo kuri {title}',
+  'Claim:': 'Ikirego:',
+  'Open the claim about {title}': 'Fungura ikirego kuri {title}',
   Open: 'Fungura',
   'Recent activity': 'Ibikorwa biheruka',
   'The latest actions on the platform.': 'Ibikorwa biheruka gukorwa ku rubuga.',
@@ -719,10 +719,10 @@ export const rw: Dictionary = {
     "Ba nyir'inzu ntibazongera gushobora guhitamo aka gace.",
   'Remove location': 'Kuraho ahantu',
   Resolved: 'Byakemuwe',
-  'Report: {title}': 'Raporo: {title}',
+  'Claim: {title}': 'Ikirego: {title}',
   'Inspect listing': 'Genzura itangazo',
   Reason: 'Impamvu',
-  'Reported by': 'Yatanzwe na',
+  'Claim made by': 'Cyatanzwe na',
   Date: 'Itariki',
   Status: 'Uko bimeze',
   Details: 'Ibisobanuro',
@@ -731,34 +731,34 @@ export const rw: Dictionary = {
   'Listed details:': 'Ibyanditswe ku itangazo:',
   '· water': '· amazi',
   '· electricity': '· amashanyarazi',
-  'Unable to load reports.': 'Ntibyashobotse gufungura raporo.',
-  'Loading reports': 'Raporo ziri gufunguka',
-  'No open reports': 'Nta raporo zifunguye',
-  'Every report has been handled.': 'Raporo zose zakemuwe.',
-  'No resolved reports yet': 'Nta raporo zirakemurwa',
-  'Resolved reports appear here.': 'Raporo zakemuwe zigaragara hano.',
-  '{p0} reports': 'Raporo {p0}',
+  'Unable to load claims.': 'Ntibyashobotse gufungura ibirego.',
+  'Loading claims': 'Ibirego biri gufunguka',
+  'No open claims': 'Nta birego bifunguye',
+  'Every claim has been handled.': 'Ibirego byose byakemuwe.',
+  'No resolved claims yet': 'Nta birego birakemurwa',
+  'Resolved claims appear here.': 'Ibirego byakemuwe bigaragara hano.',
+  '{p0} claims': 'Ibirego {p0}',
   '· by': '· na',
-  'View report on {title}': 'Reba raporo kuri {title}',
-  'View report': 'Reba raporo',
+  'View claim about {title}': 'Reba ikirego kuri {title}',
+  'View claim': 'Reba ikirego',
   'Inspect listing {title}': 'Genzura itangazo {title}',
-  'Resolve the report on {title}': 'Kemura raporo kuri {title}',
+  'Resolve the claim about {title}': 'Kemura ikirego kuri {title}',
   Resolve: 'Kemura',
   'Remove listing {title}': 'Kuraho itangazo {title}',
-  reports: 'raporo',
-  'Report pages': 'Impapuro za raporo',
-  'Reports from students about wrong or misleading listings.':
-    "Raporo z'abanyeshuri ku matangazo atari yo cyangwa ayobya.",
-  'Report status': 'Uko raporo zimeze',
-  'Resolve this report?': 'Kemura iyi raporo?',
+  claims: 'ibirego',
+  'Claim pages': "Impapuro z'ibirego",
+  'Claims from students about wrong or misleading listings.':
+    "Ibirego by'abanyeshuri ku matangazo atari yo cyangwa ayobya.",
+  'Claim status': 'Uko ibirego bimeze',
+  'Resolve this claim?': 'Kemura iki kirego?',
   'Use this when the listing is correct or the landlord has fixed it. The listing stays visible.':
     "Koresha ibi iyo itangazo ari ukuri cyangwa nyir'inzu yarikosoye. Itangazo rikomeza kugaragara.",
-  'Resolve report': 'Kemura raporo',
+  'Resolve claim': 'Kemura ikirego',
   'Resolution note': 'Icyitonderwa cyo gukemura',
   'e.g. Landlord updated the listing: electricity is prepaid.':
     "Urugero: Nyir'inzu yavuguruye itangazo: amashanyarazi yishyurwa mbere.",
   'Please add a short note.': 'Andika icyitonderwa gito.',
-  'Report resolved.': 'Raporo yakemuwe.',
+  'Claim resolved.': 'Ikirego cyakemuwe.',
   'View details of {title}': 'Reba ibisobanuro bya {title}',
   'Approve {title}': 'Emeza {title}',
   Approve: 'Emeza',
@@ -1610,8 +1610,8 @@ export const rw: Dictionary = {
     "Itangazo ryakuweho n'umuyobozi: {title}. Impamvu: {note}",
   'You cannot change your own account here.': 'Ntushobora guhindura konti yawe bwite hano.',
   User: 'Umukoresha',
-  'This report is already resolved.': 'Iyi raporo yamaze gukemurwa.',
-  Report: 'Raporo',
+  'This claim is already resolved.': 'Iki kirego cyamaze gukemurwa.',
+  Claim: 'Ikirego',
   'The email or password is not correct.': "Imeri cyangwa ijambo ry'ibanga si byo.",
   'If an account exists for that email, we have sent a link to reset the password.':
     "Niba hari konti ifite iyo meri, twohereje ihuza ryo guhindura ijambo ry'ibanga.",
@@ -1632,14 +1632,14 @@ export const rw: Dictionary = {
   'This notification could not be found.': 'Iri menyesha ntiribonetse.',
   'This listing is not available. It may have been removed or is still waiting for review.':
     'Iri tangazo ntiriboneka. Rishobora kuba ryarakuweho cyangwa rigitegereje isuzuma.',
-  'New report on {title}: {label}.': 'Raporo nshya kuri {title}: {label}.',
-  'Report received for {title}': 'Raporo yakiriwe kuri {title}',
+  'New claim about {title}: {label}.': 'Ikirego gishya kuri {title}: {label}.',
+  'Claim received for {title}': 'Ikirego cyakiriwe kuri {title}',
   'This landlord does not take messages here. Use their phone number or WhatsApp.':
     "Uyu nyir'inzu ntakira ubutumwa hano. Koresha nimero ye ya telefone cyangwa WhatsApp.",
   '{fullName} sent an inquiry about {title}.': '{fullName} yohereje ubutumwa ku byerekeye {title}.',
   'This listing is no longer available to save.': 'Iri tangazo ntirikiboneka ngo ribikwe.',
   'This listing could not be found.': 'Iri tangazo ntiribonetse.',
-  'This report could not be found.': 'Iyi raporo ntibonetse.',
+  'This claim could not be found.': 'Iki kirego ntikibonetse.',
   'This account could not be found.': 'Iyi konti ntibonetse.',
   'This location could not be found.': 'Aha hantu ntihabonetse.',
   'Availability changed: {title} is now available again.':
@@ -1654,7 +1654,7 @@ export const rw: Dictionary = {
   '{admin} returned for changes {title}': '{admin} yasabye impinduka kuri {title}',
   '{admin} rejected {title}': '{admin} yanze {title}',
   '{admin} removed {title}': '{admin} yakuyeho {title}',
-  '{admin} resolved a report on {title}': '{admin} yakemuye raporo kuri {title}',
+  '{admin} resolved a claim about {title}': '{admin} yakemuye ikirego kuri {title}',
   '{admin} added location {name}': '{admin} yongeyeho ahantu {name}',
   '{admin} edited location {name}': '{admin} yahinduye ahantu {name}',
   '{admin} removed location {name}': '{admin} yakuyeho ahantu {name}',
@@ -1820,8 +1820,8 @@ export const rw: Dictionary = {
     'Bujya mu Byakemutse. Ushobora kubwongera gufungura nyuma.',
   'Last changed by {name} on {date}.': 'Byahinduwe bwa nyuma na {name} ku wa {date}.',
   'Leave it empty to show only the email.': 'Bireke ari ubusa kugira ngo hagaragare imeyili gusa.',
-  'Listings waiting for review, open reports and new support messages, oldest first.':
-    "Amatangazo ategereje isuzuma, raporo zifunguye n'ubutumwa bushya bw'ubufasha, ibya kera mbere.",
+  'Listings waiting for review, open claims and new support messages, oldest first.':
+    "Amatangazo ategereje isuzuma, ibirego bifunguye n'ubutumwa bushya bw'ubufasha, ibya kera mbere.",
   'Loading support messages': "Turimo gufungura ubutumwa bw'ubufasha",
   'Loading the message': 'Turimo gufungura ubutumwa',
   'Loading the settings': 'Turimo gufungura igenamiterere',
@@ -1841,8 +1841,8 @@ export const rw: Dictionary = {
   'No unsaved changes.': 'Nta mpinduka zitabitswe.',
   'Not changed yet. These are the starting settings.':
     'Ntibirahinduka. Iri ni igenamiterere ryo gutangira.',
-  'Nothing waiting. All listings, reports and messages are handled.':
-    "Nta gitegereje. Amatangazo, raporo n'ubutumwa byose byakozweho.",
+  'Nothing waiting. All listings, claims and messages are handled.':
+    "Nta gitegereje. Amatangazo, ibirego n'ubutumwa byose byakozweho.",
   'Open and reply': 'Fungura usubize',
   'Open the message from {name}': 'Fungura ubutumwa bwa {name}',
   'Platform settings': "Igenamiterere ry'urubuga",
@@ -2059,12 +2059,12 @@ export const rw: Dictionary = {
   'Add up to {count} screenshots or photos (JPG, PNG or PDF, 5 MB each). Only administrators can see them.':
     'Ongeraho amafoto cyangwa amashusho ya ecran agera kuri {count} (JPG, PNG cyangwa PDF, buri kimwe 5 MB). Abayobozi bonyine ni bo bashobora kubibona.',
   'Add files': 'Ongeraho amadosiye',
-  'Report sent': 'Raporo yoherejwe',
-  'Follow it in My reports': 'Bikurikirane muri Raporo zanjye',
+  'Claim sent': 'Ikirego cyoherejwe',
+  'Follow it in My claims': 'Gikurikirane muri Ibirego byanjye',
   'Thank you. An administrator will look into it. The listing stays visible while they check.':
     'Murakoze. Umuyobozi azabisuzuma. Itangazo rikomeza kugaragara mu gihe basuzuma.',
-  'Log in to add screenshots and follow your report in My reports.':
-    'Injira kugira ngo wongereho amafoto kandi ukurikirane raporo yawe muri Raporo zanjye.',
+  'Log in to add screenshots and follow your claim in My claims.':
+    'Injira kugira ngo wongereho amafoto kandi ukurikirane ikirego cyawe muri Ibirego byanjye.',
   'Edit your review': 'Hindura isuzuma ryawe',
   'Publish review': 'Tangaza isuzuma',
   'Overall rating': 'Amanota rusange',
@@ -2077,7 +2077,7 @@ export const rw: Dictionary = {
   '{stars} stars': 'Inyenyeri {stars}',
   edited: 'byahinduwe',
   '{stars} of 5': '{stars} kuri 5',
-  'Report this review': 'Tanga raporo kuri iri suzuma',
+  'Make a claim about this review': 'Tanga ikirego kuri iri suzuma',
   'An administrator hid your review. You can still edit or delete it.':
     'Umuyobozi yahishe isuzuma ryawe. Uracyashobora kurihindura cyangwa kurisiba.',
   'Delete your review?': 'Usiba isuzuma ryawe?',
@@ -2098,7 +2098,7 @@ export const rw: Dictionary = {
   Reviews: 'Amasuzuma',
   'Reviews come from students with an accepted application ("Verified tenant") or a completed viewing ("Visited the property").':
     'Amasuzuma aturuka ku banyeshuri bafite ubusabe bwemewe ("Ukodesha wemejwe") cyangwa basuye inzu ("Yasuye inzu").',
-  'Report a review': 'Tanga raporo ku isuzuma',
+  'Make a claim about a review': 'Tanga ikirego ku isuzuma',
   'Tell administrators what is wrong with this review. The author will not see your name.':
     'Bwira abayobozi ikitagenda muri iri suzuma. Uwaryanditse ntazabona izina ryawe.',
   'This list could not be loaded.': 'Uru rutonde ntirwabashije kuboneka.',
@@ -2153,8 +2153,8 @@ export const rw: Dictionary = {
   'Alert me': 'Menyesha',
   '{count} files': 'Amadosiye {count}',
   'An administrator asks:': 'Umuyobozi arabaza:',
-  'An administrator dealt with this report. Thank you for helping keep listings accurate.':
-    "Umuyobozi yakemuye iyi raporo. Murakoze gufasha amatangazo kuba ay'ukuri.",
+  'An administrator dealt with this claim. Thank you for helping keep listings accurate.':
+    "Umuyobozi yakemuye iki kirego. Murakoze gufasha amatangazo kuba ay'ukuri.",
   'An administrator checked and found no problem with the listing.':
     'Umuyobozi yasuzumye ntiyabona ikibazo ku itangazo.',
   Answer: 'Subiza',
@@ -2162,14 +2162,14 @@ export const rw: Dictionary = {
   Updates: 'Amakuru mashya',
   'Answer the administrator': 'Subiza umuyobozi',
   Upload: 'Ohereza',
-  'Your reports could not be loaded.': 'Raporo zawe ntizabashije kuboneka.',
-  'Loading your reports': 'Raporo zawe zirimo kuboneka',
-  'No reports': 'Nta raporo',
-  'If a listing looks wrong or suspicious, choose "Report a problem" on the listing.':
-    'Niba itangazo risa n\'iritari ukuri cyangwa riteye amakenga, hitamo "Tanga raporo y\'ikibazo" kuri iryo tangazo.',
-  'My reports': 'Raporo zanjye',
-  'Listings you reported and what administrators found. Internal notes stay private.':
-    "Amatangazo watanzeho raporo n'ibyo abayobozi babonye. Ibyitonderwa by'imbere bigumaho ibanga.",
+  'Your claims could not be loaded.': 'Ibirego byawe ntibyabashije kuboneka.',
+  'Loading your claims': 'Ibirego byawe birimo kuboneka',
+  'No claims': 'Nta birego',
+  'If a listing looks wrong or suspicious, choose "Make a claim" on the listing.':
+    'Niba itangazo risa n\'iritari ukuri cyangwa riteye amakenga, hitamo "Tanga ikirego" kuri iryo tangazo.',
+  'My claims': 'Ibirego byanjye',
+  'Listings you made a claim about and what administrators found. Internal notes stay private.':
+    "Amatangazo watanzeho ikirego n'ibyo abayobozi babonye. Ibyitonderwa by'imbere bigumaho ibanga.",
   'Map view': 'Kureba ku ikarita',
   'Applications could not be loaded.': 'Ubusabe ntibwabashije kuboneka.',
   'No applications': 'Nta busabe',
@@ -2208,7 +2208,7 @@ export const rw: Dictionary = {
   System: 'Sisitemu',
   entries: 'ibyanditswe',
   'Audit log pages': "Paji z'igitabo cy'ibikorwa",
-  'This report could not be loaded.': 'Iyi raporo ntiyabashije kuboneka.',
+  'This claim could not be loaded.': 'Iki kirego ntikyabashije kuboneka.',
   'Add an internal note': "Ongeraho icyitonderwa cy'imbere",
   'Only administrators see internal notes.':
     "Abayobozi bonyine ni bo babona ibyitonderwa by'imbere.",
@@ -2236,13 +2236,13 @@ export const rw: Dictionary = {
   'Suspend landlord': "Hagarika nyir'inzu",
   'Reactivate landlord': "Ongera ufungure nyir'inzu",
   'Nothing here yet': 'Nta kintu kirahari',
-  'Closed reports appear here.': 'Raporo zarangiye zigaragara hano.',
-  'Open report on {title}': 'Fungura raporo kuri {title}',
-  'Open report': 'Fungura raporo',
-  'Act on this report?': 'Ugira icyo ukora kuri iyi raporo?',
-  'Dismiss this report?': 'Wirengagiza iyi raporo?',
+  'Closed claims appear here.': 'Ibirego byarangiye bigaragara hano.',
+  'Open claim about {title}': 'Fungura ikirego kuri {title}',
+  'Open claim': 'Fungura ikirego',
+  'Act on this claim?': 'Ugira icyo ukora kuri iki kirego?',
+  'Dismiss this claim?': 'Wirengagiza iki kirego?',
   'Save decision': 'Bika icyemezo',
-  'Dismiss report': 'Irengagiza raporo',
+  'Dismiss claim': 'Irengagiza ikirego',
   'Add a note about what you did. You can hide the content at the same time.':
     'Ongeraho icyitonderwa ku byo wakoze. Ushobora no guhisha ibivugwa icyarimwe.',
   'Use this when the content is fine. It stays visible.':
@@ -2254,22 +2254,22 @@ export const rw: Dictionary = {
   'Roommate profile': 'Umwirondoro wo gushaka mugenzi',
   Hidden: 'Byahishwe',
   'Written by {name}': 'Byanditswe na {name}',
-  'The reported content no longer exists.': 'Ibyatanzweho raporo ntibikiriho.',
-  'Reporter says:': 'Uwatanze raporo avuga ati:',
+  'The content this claim is about no longer exists.': 'Ibyatanzweho ikirego ntibikiriho.',
+  'The person who made the claim says:': 'Uwatanze ikirego avuga ati:',
   'Take action': 'Gira icyo ukora',
   'View listing': 'Reba itangazo',
   'Nothing to show': 'Nta cyo kwerekana',
-  'Reports about reviews and roommate profiles appear here.':
-    'Raporo ku masuzuma no ku myirondoro yo gushaka mugenzi zigaragara hano.',
-  Reports: 'Raporo',
-  'Investigate reports about listings, reviews and roommate profiles.':
-    "Suzuma raporo ku matangazo, amasuzuma n'imyirondoro yo gushaka mugenzi.",
-  'What was reported': 'Icyatanzweho raporo',
-  '{count} reports': 'Raporo {count}',
+  'Claims about reviews and roommate profiles appear here.':
+    'Ibirego ku masuzuma no ku myirondoro yo gushaka mugenzi bigaragara hano.',
+  Claims: 'Ibirego',
+  'Investigate claims about listings, reviews and roommate profiles.':
+    "Suzuma ibirego ku matangazo, amasuzuma n'imyirondoro yo gushaka mugenzi.",
+  'What the claim is about': 'Icyatanzweho ikirego',
+  '{count} claims': 'Ibirego {count}',
   Hide: 'Hisha',
   Restore: 'Garura',
-  'Moderate reviews that students reported, and any review on the platform.':
-    "Genzura amasuzuma abanyeshuri batanzeho raporo, n'andi masuzuma ari ku rubuga.",
+  'Moderate reviews that students made claims about, and any review on the platform.':
+    "Genzura amasuzuma abanyeshuri batanzeho ikirego, n'andi masuzuma ari ku rubuga.",
   'Nothing here': 'Nta kintu hano',
   'No reviews are waiting for moderation.': 'Nta suzuma ritegereje kugenzurwa.',
   'No reviews match this filter.': "Nta suzuma rihuye n'iri hitamo.",
@@ -2312,13 +2312,13 @@ export const rw: Dictionary = {
   'When a student applies for one of your listings, it appears here.':
     'Igihe umunyeshuri asabye kimwe mu byumba byawe, bigaragara hano.',
   Applications: 'Ubusabe',
-  'Hidden by admin while they look into a report.': "Byahishwe n'umuyobozi mu gihe asuzuma raporo.",
+  'Hidden by admin while they look into a claim.': "Byahishwe n'umuyobozi mu gihe asuzuma ikirego.",
   'No reviews yet': 'Nta masuzuma arahari',
   'Students who rent or visit your rooms can review them.':
     'Abanyeshuri bakodesha cyangwa basura ibyumba byawe bashobora kubisuzuma.',
   'Reviews of your listings': 'Amasuzuma ku matangazo yawe',
-  'What students say. You cannot change reviews. If one breaks the rules, report it from the listing.':
-    'Ibyo abanyeshuri bavuga. Ntushobora guhindura amasuzuma. Niba rimwe ryica amategeko, ritangeho raporo uhereye ku itangazo.',
+  'What students say. You cannot change reviews. If one breaks the rules, make a claim about it from the listing.':
+    'Ibyo abanyeshuri bavuga. Ntushobora guhindura amasuzuma. Niba rimwe ryica amategeko, ritangeho ikirego uhereye ku itangazo.',
   'Send more information': 'Ohereza andi makuru',
   'Request an identity check': "Saba isuzuma ry'umwirondoro",
   'Your documents are stored privately. Only platform administrators can open them, and every time they do it is recorded. Students never see them.':
@@ -2415,13 +2415,13 @@ export const rw: Dictionary = {
   'Request sent': 'Ubusabe bwoherejwe',
   'They asked you: answer': 'Yakwandikiye: subiza',
   'Open messages': 'Fungura ubutumwa',
-  'Report profile': 'Tanga raporo ku mwirondoro',
+  'Make a claim': 'Tanga ikirego',
   'Send a roommate request to {name}?': 'Wohereza ubusabe bwo kubana kuri {name}?',
   'If they accept, you can message each other here. Your contact details stay private until you share them.':
     'Niyemera, mushobora kwandikirana hano. Aho kukugera hagumaho ibanga kugeza ubisangije.',
   'e.g. Hi! I am also looking near Muhima for January.':
     'Urugero: Muraho! Nanjye ndashakisha hafi ya Muhima muri Mutarama.',
-  'Report this profile': 'Tanga raporo kuri uyu mwirondoro',
+  'Make a claim about this profile': 'Tanga ikirego kuri uyu mwirondoro',
   'Tell administrators what is wrong. The student will not see your name.':
     'Bwira abayobozi ikitagenda. Umunyeshuri ntazabona izina ryawe.',
   Sending: 'Birimo koherezwa',
@@ -2557,8 +2557,8 @@ export const rw: Dictionary = {
   Unfurnished: 'Nta bikoresho',
   'Prefer not to say': 'Sinshaka kubivuga',
   Listing: 'Itangazo',
-  'Listing report': 'Raporo ku itangazo',
-  'Review or profile report': 'Raporo ku isuzuma cyangwa umwirondoro',
+  'Claim about a listing': 'Ikirego ku itangazo',
+  'Claim about a review or profile': 'Ikirego ku isuzuma cyangwa umwirondoro',
   'Support message': "Ubutumwa bw'ubufasha",
   Application: 'Ubusabe',
   Viewing: 'Gusura',
@@ -2652,8 +2652,8 @@ export const rw: Dictionary = {
     "Konti yawe: amazina yombi, aderesi ya imeyili, nimero ya telefoni (niba wayitanze), uruhare rwawe n'ijambo ry'ibanga ryahishwe. Ntitubika ijambo ry'ibanga ryawe nyirizina.",
   'Listings: the details, location pin and photos a landlord publishes.':
     "Amatangazo: ibisobanuro, aho inzu iri ku ikarita n'amafoto nyir'inzu ashyiraho.",
-  'Activity: properties you save, searches, viewing requests, messages to landlords, reviews, reports and messages to support.':
-    "Ibikorwa: inzu ubika, ibyo ushakisha, ubusabe bwo gusura, ubutumwa ku ba nyir'inzu, ibitekerezo, raporo n'ubutumwa ku bufasha.",
+  'Activity: properties you save, searches, viewing requests, messages to landlords, reviews, claims and messages to support.':
+    "Ibikorwa: inzu ubika, ibyo ushakisha, ubusabe bwo gusura, ubutumwa ku ba nyir'inzu, ibitekerezo, ibirego n'ubutumwa ku bufasha.",
   'Display settings and your saved list on this device are kept in your browser, not on our server.':
     "Igenamiterere ryo kugaragaza n'urutonde rwawe kuri iki gikoresho bibikwa muri mushakisha yawe, ntibibikwa kuri seriveri yacu.",
   'Signing in with Google': 'Kwinjira ukoresheje Google',
@@ -2662,15 +2662,15 @@ export const rw: Dictionary = {
   'Our use of information received from Google follows the Google API Services User Data Policy, including its Limited Use requirements.':
     "Uko dukoresha amakuru duhabwa na Google bikurikiza Politiki ya Google API Services ku makuru y'abakoresha, harimo ibisabwa byo gukoresha mu rugero ruto (Limited Use).",
   'How we use it': 'Uko tubikoresha',
-  'To run your account, show listings, pass your messages to the landlord you contact, send notifications you asked for (for example a password reset link or a reply to your inquiry), and let administrators review listings and handle reports.':
-    "Mu gukoresha konti yawe, kwerekana amatangazo, kugeza ubutumwa bwawe kuri nyir'inzu uvugana na we, kohereza imenyesha wasabye (urugero umurongo wo guhindura ijambo ry'ibanga cyangwa igisubizo ku kibazo cyawe), no gufasha abayobozi gusuzuma amatangazo no gukemura raporo.",
+  'To run your account, show listings, pass your messages to the landlord you contact, send notifications you asked for (for example a password reset link or a reply to your inquiry), and let administrators review listings and handle claims.':
+    "Mu gukoresha konti yawe, kwerekana amatangazo, kugeza ubutumwa bwawe kuri nyir'inzu uvugana na we, kohereza imenyesha wasabye (urugero umurongo wo guhindura ijambo ry'ibanga cyangwa igisubizo ku kibazo cyawe), no gufasha abayobozi gusuzuma amatangazo no gukemura ibirego.",
   'We do not sell your information, show advertising, or share it with anyone for marketing.':
     'Ntitugurisha amakuru yawe, ntitwerekana kwamamaza, kandi ntituyaha undi muntu wese ngo ayakoreshe mu bucuruzi.',
   'Who can see it': 'Ubishobora kubibona',
   "Landlords' phone numbers are shown only on their listings.":
     "Nimero za telefoni z'aba nyir'inzu zigaragara gusa ku matangazo yabo.",
-  'Your messages are visible only to the landlord you contact and to administrators handling a report.':
-    "Ubutumwa bwawe bubonwa gusa na nyir'inzu uvugana na we n'abayobozi bakemura raporo.",
+  'Your messages are visible only to the landlord you contact and to administrators handling a claim.':
+    "Ubutumwa bwawe bubonwa gusa na nyir'inzu uvugana na we n'abayobozi bakemura ibirego.",
   'Administrators can see account details to keep the platform safe.':
     'Abayobozi bashobora kubona amakuru ya konti kugira ngo urubuga rugire umutekano.',
   'The platform is hosted by service providers (Vercel, Render, Neon and Cloudflare) that store the data for us and may not use it for anything else.':
@@ -2682,7 +2682,7 @@ export const rw: Dictionary = {
   'You can change your name, phone number and password on My account. To delete your account and the information linked to it, contact support from the email address on your account. We delete it within 30 days.':
     "Ushobora guhindura izina, nimero ya telefoni n'ijambo ry'ibanga kuri Konti yanjye. Kugira ngo usibe konti yawe n'amakuru ayifitanye isano, andikira ubufasha ukoresheje imeyili iri kuri konti yawe. Tuyisiba mu minsi 30.",
   'Questions about your information? Write to': 'Ufite ikibazo ku makuru yawe? Andikira',
-  '{count} approved listings are hidden while a report is investigated.':
+  '{count} approved listings are hidden while a claim is investigated.':
     'Inzu {count} zemejwe zahishwe mu gihe ikirego kigikurikiranwa.',
   '{count} of these landlords have at least one listing.':
     'Muri aba bafite inzu, {count} bafite nibura inzu imwe yashyizweho.',
@@ -2722,4 +2722,228 @@ export const rw: Dictionary = {
   'The start date must be on or before the end date.':
     "Itariki yo gutangira igomba kuba mbere cyangwa ingana n'iyo kurangiza.",
   'Total accounts by the end of the period': "Konti zose ku musozo w'igihe",
+  '{count} chosen': '{count} byahiswemo',
+  '{count} of {total}': '{count} kuri {total}',
+  'a month': 'ku kwezi',
+  'Academic year {year}': "Umwaka w'amashuri {year}",
+  'Add one home for each academic year (September to August).':
+    "Ongeraho aho wabaga kuri buri mwaka w'amashuri (kuva muri Nzeri kugeza muri Kanama).",
+  'Add where you lived in {year}': 'Ongeraho aho wabaga muri {year}',
+  Anywhere: 'Ahantu hose',
+  Change: 'Hindura',
+  'Change where you lived in {year}': 'Hindura aho wabaga muri {year}',
+  'Choose a sector, a cell or a village. Leave it empty for anywhere.':
+    'Hitamo umurenge, akagari cyangwa umudugudu. Usige ubusa niba ari ahantu hose.',
+  'Choose at least one part of the report.': 'Hitamo nibura igice kimwe cya raporo.',
+  'Clear all choices': 'Siba amahitamo yose',
+  'For example: BSc in Civil Engineering': 'Urugero: BSc in Civil Engineering',
+  'Found on this platform': 'Yabonetse kuri uru rubuga',
+  'Loading your studies': "Turimo kuzana amakuru y'amasomo yawe",
+  'No choice made': 'Nta cyahiswemo',
+  'No homes match these choices': "Nta macumbi ahuye n'aya mahitamo",
+  'Not chosen yet': 'Ntibirahitwamo',
+  'Not filled in yet.': 'Ntibiruzuzwa.',
+  'Parts of the report': 'Ibice bya raporo',
+  'Programme (optional)': 'Porogaramu wiga (si ngombwa)',
+  'Remove where you lived in {year}': 'Kuraho aho wabaga muri {year}',
+  'Removed where you lived in {year}.': 'Aho wabaga muri {year} hakuweho.',
+  'Report built from these choices': 'Raporo yakozwe hakurikijwe aya mahitamo',
+  'Save my studies': 'Bika amasomo yanjye',
+  'Saved where you lived in {year}.': 'Aho wabaga muri {year} habitswe.',
+  School: 'Ishuri',
+  'Students record their school, year of study and home on their Studies and home page. Try other choices, or ask students to fill in that page.':
+    "Abanyeshuri bandika ishuri ryabo, umwaka bigamo n'aho baba ku ipaji y'Amasomo n'aho mba. Gerageza andi mahitamo, cyangwa usabe abanyeshuri kuzuza iyo paji.",
+  'The first {shown} of {total} homes are shown.':
+    'Hagaragajwe amacumbi {shown} ya mbere muri {total}.',
+  'The neighbourhood applies to listings, landlords with listings there, student activity about those listings, and homes students recorded there.':
+    "Agace kareba inzu, abafite inzu bahafite inzu, ibyo abanyeshuri bakoze kuri izo nzu, n'amacumbi abanyeshuri banditse ahari.",
+  'Village (if you know it)': 'Umudugudu (niba uwuzi)',
+  'What students recorded themselves. Without a chosen academic year, every academic year (September to August) that overlaps the period is included.':
+    "Ibyo abanyeshuri ubwabo banditse. Niba nta mwaka w'amashuri wahiswemo, hashyirwamo buri mwaka w'amashuri (Nzeri kugeza Kanama) uhura n'iki gihe.",
+  'What you pay yourself each month. If you share, write your share.':
+    'Ayo wishyura buri kwezi. Niba musangira, andika umugabane wawe.',
+  'What you study': 'Ibyo wiga',
+  'Where students live': 'Aho abanyeshuri baba',
+  'Where they lived': 'Aho yabaga',
+  'Where you lived': 'Aho wabaga',
+  'Where you lived each year': 'Aho wabaga buri mwaka',
+  'Your monthly rent in RWF (optional)': 'Ubukode bwawe bwa buri kwezi mu RWF (si ngombwa)',
+  'Your studies are saved.': 'Amasomo yawe yabitswe.',
+  'Your studies could not be loaded.': "Amakuru y'amasomo yawe ntiyabashije kuboneka.",
+  'Studies and home': "Amasomo n'aho mba",
+  'Choose students': 'Hitamo abanyeshuri',
+  'Choose listings': 'Hitamo inzu',
+  'Choose landlords': 'Hitamo abafite inzu',
+  'Year of study': 'Umwaka wigamo',
+  'Academic year': "Umwaka w'amashuri",
+  'How students live': 'Uko abanyeshuri babamo',
+  'Choose your school.': 'Hitamo ishuri ryawe.',
+  'Choose your year of study.': 'Hitamo umwaka wigamo.',
+  'Choose at least the cell you live in.': 'Hitamo nibura akagari ubamo.',
+  'Choose how you live.': 'Hitamo uko ubamo.',
+  'Step {number}:': 'Intambwe ya {number}:',
+  'Places could not be searched. Try again.': 'Ntibishobotse gushaka ahantu. Ongera ugerageze.',
+  'No place is called “{text}”. Check the spelling.':
+    'Nta hantu hitwa “{text}”. Reba uko wanditse.',
+  'Places found': 'Ahantu habonetse',
+  'Type a sector, cell or village, then choose it from the list.':
+    'Andika umurenge, akagari cyangwa umudugudu, hanyuma uhitemo ku rutonde.',
+  'For example Biryogo': 'Urugero: Biryogo',
+  'Type a name, email or programme': 'Andika izina, imeri cyangwa porogaramu',
+  'Your report: {type}': 'Raporo yawe: {type}',
+  Period: 'Igihe',
+  '{from} to {to}': '{from} kugeza {to}',
+  'Everyone and everything in the period.': "Abantu bose n'ibintu byose muri icyo gihe.",
+  'What do you want a report on?': 'Urashaka raporo ku ki?',
+  'Type of report': 'Ubwoko bwa raporo',
+  'Whole platform': 'Urubuga rwose',
+  'Students, landlords, listings, contacts and neighbourhoods, with findings.':
+    "Abanyeshuri, ba nyir'amazu, amazu, ubutumwa n'uduce, hamwe n'ibyagaragaye.",
+  'Student accounts, what they study, where they live and what they did.':
+    "Konti z'abanyeshuri, ibyo biga, aho baba n'ibyo bakoze.",
+  'Homes students recorded, by year of study, school and place.':
+    "Aho abanyeshuri banditse ko baba, hakurikijwe umwaka, ishuri n'ahantu.",
+  'Landlord accounts, identity checks and the listings of each landlord.':
+    "Konti za ba nyir'amazu, igenzura ry'umwirondoro n'amazu ya buri wese.",
+  'Listings and neighbourhoods': "Amazu n'uduce",
+  'Listings, rent and availability, and supply and demand in each area.':
+    "Amazu, ubukode n'uko aboneka, n'ibihari n'ibikenewe muri buri gace.",
+  'Messages to landlords, viewings and saved properties.':
+    "Ubutumwa kuri ba nyir'amazu, gusura n'amazu yabitswe.",
+  'Look up one person': 'Shaka umuntu umwe',
+  'Type a student or landlord name or email and open their full record.':
+    "Andika izina cyangwa imeri by'umunyeshuri cyangwa nyir'inzu, ufungure amakuru ye yose.",
+  'Find the person': 'Shaka umuntu',
+  'Type a name or email, then open the record to see their details, homes, messages, viewings and history.':
+    "Andika izina cyangwa imeri, hanyuma ufungure amakuru ye: aho aba, ubutumwa, gusura n'amateka.",
+  'Which period?': 'Igihe kingana iki?',
+  'Narrow it down (optional)': 'Gabanya (si ngombwa)',
+  'Leave everything as it is to include everyone. Each choice makes the report smaller.':
+    'Reka byose uko biri kugira ngo ushyiremo bose. Buri cyo uhisemo kigabanya raporo.',
+  "Build a report in three steps. Everything on screen, and in the PDF and Excel downloads, is counted from the platform's own records.":
+    "Kora raporo mu ntambwe eshatu. Ibiri kuri ecran no muri PDF na Excel byose bibarwa mu makuru y'urubuga ubwarwo.",
+  'Search students and landlords by name, email or programme':
+    "Shaka abanyeshuri na ba nyir'amazu ukoresheje izina, imeri cyangwa porogaramu",
+  'Search students by name, email or programme':
+    'Shaka abanyeshuri ukoresheje izina, imeri cyangwa porogaramu',
+  'Search landlords by name or email': "Shaka ba nyir'amazu ukoresheje izina cyangwa imeri",
+  'Type a place name': "Andika izina ry'ahantu",
+  'Neighbourhood of the listings': 'Agace amazu aherereyemo',
+  'No records match these choices.': "Nta makuru ahuye n'ibyo wahisemo.",
+  'Key figures': "Imibare y'ingenzi",
+  Value: 'Agaciro',
+  Number: 'Umubare',
+  Share: 'Ijanisha',
+  Measure: 'Igipimo',
+  rows: 'imirongo',
+  'Result pages': "Amapaji y'ibyabonetse",
+  'Not recorded': 'Ntibyanditswe',
+  '{total} {noun} found. The first {shown} are listed here and in the downloads.':
+    'Habonetse {total} ({noun}). Aba mbere {shown} ni bo bari hano no mu byo ukuramo.',
+  '{total} {noun} found.': 'Habonetse {total} ({noun}).',
+  'Report choices': 'Amahitamo ya raporo',
+  'For example Aline, Civil Engineering or Biryogo':
+    'Urugero: Aline, Civil Engineering cyangwa Biryogo',
+  'Showing only:': 'Herekana gusa:',
+  '“{text}”': '“{text}”',
+  '(remove)': '(kuraho)',
+  'Report on': 'Raporo ku',
+  'Choose what the report is about, then search or filter. The table below shows what was found, and the PDF and Excel downloads hold exactly the same.':
+    'Hitamo icyo raporo ivugaho, hanyuma ushakishe cyangwa uyungurure. Imbonerahamwe iri hasi yerekana ibyabonetse, kandi PDF na Excel bikubiyemo ibyo nyine.',
+  'Search by name, email, programme or place':
+    'Shakisha ukoresheje izina, imeri, porogaramu cyangwa ahantu',
+  'Search by name, email, listing title or place':
+    "Shakisha ukoresheje izina, imeri, umutwe w'inzu cyangwa ahantu",
+  'Search by listing title, landlord or place':
+    "Shakisha ukoresheje umutwe w'inzu, nyir'inzu cyangwa ahantu",
+  'Search by student name, email or programme':
+    "Shakisha ukoresheje izina ry'umunyeshuri, imeri cyangwa porogaramu",
+  'Students found': 'Abanyeshuri babonetse',
+  'Landlords found': "Ba nyir'amazu babonetse",
+  'Listings found': 'Amazu yabonetse',
+  'Messages and viewings found': "Ubutumwa n'isura byabonetse",
+  'No students match. Try another word or remove a filter.':
+    'Nta munyeshuri uhuye. Gerageza irindi jambo cyangwa ukureho akayunguruzo.',
+  'No landlords match. Try another word or remove a filter.':
+    "Nta nyir'inzu uhuye. Gerageza irindi jambo cyangwa ukureho akayunguruzo.",
+  'No listings match. Try another word or remove a filter.':
+    'Nta nzu ihuye. Gerageza irindi jambo cyangwa ukureho akayunguruzo.',
+  'No messages or viewings match. Try another word, period or filter.':
+    'Nta butumwa cyangwa isura bihuye. Gerageza irindi jambo, igihe cyangwa akayunguruzo.',
+  Record: 'Amakuru',
+  Approval: 'Kwemezwa',
+  What: 'Icyakozwe',
+  Answered: 'Byasubijwe',
+  'Waiting for a reply': 'Bitegereje igisubizo',
+  'Student accounts and activity': "Konti z'abanyeshuri n'ibyo bakoze",
+  'Landlord accounts': "Konti za ba nyir'amazu",
+  'Listing figures': "Imibare y'amazu",
+  'Contact and viewing figures': "Imibare y'ubutumwa n'isura",
+  'How they live': 'Uko baba',
+  landlords: "ba nyir'amazu",
+  'messages and viewings': "ubutumwa n'isura",
+  'Hidden while a claim is checked': 'Byahishwe mu gihe ikirego gisuzumwa',
+  'Nothing found': 'Nta cyabonetse',
+  'Clear the search and filters': "Siba ibyo washakishije n'akayunguruzo",
+  '{rent} a month': '{rent} ku kwezi',
+  'Not recorded yet': 'Ntibiranditswe',
+  '{count} messages': 'Ubutumwa {count}',
+  '{count} viewings': 'Gusura {count}',
+  '{approved} approved, {available} available': '{approved} yemejwe, {available} arahari',
+  'Landlord: {name}': "Nyir'inzu: {name}",
+  'Preparing your {kind} file. It downloads in a few seconds.':
+    'Turimo gutegura dosiye ya {kind}. Iramanuka mu masegonda make.',
+  'The period decides which accounts are counted (those that existed by its end) and which messages and viewings are included (those sent during it).':
+    "Igihe ni cyo kigena konti zibarwa (izari zihari ku iherezo ryacyo) n'ubutumwa n'isura bishyirwamo (ibyoherejwe muri icyo gihe).",
+  'Updating…': 'Birimo kuvugururwa…',
+  Studies: 'Amasomo',
+  'Activity in the period': 'Ibyakozwe muri icyo gihe',
+  'Admin approval': "Kwemezwa n'umuyobozi",
+  student: 'umunyeshuri',
+  landlord: "nyir'inzu",
+  listing: 'inzu',
+  'message or viewing': 'ubutumwa cyangwa isura',
+  'No students match. Check the spelling, or remove a filter.':
+    'Nta munyeshuri uhuye. Reba uko wanditse, cyangwa ukureho akayunguruzo.',
+  'No landlords match. Check the spelling, or remove a filter.':
+    "Nta nyir'inzu uhuye. Reba uko wanditse, cyangwa ukureho akayunguruzo.",
+  'No listings match. Check the spelling, or remove a filter.':
+    'Nta nzu ihuye. Reba uko wanditse, cyangwa ukureho akayunguruzo.',
+  'No messages or viewings match. Try a longer period, or remove a filter.':
+    'Nta butumwa cyangwa isura bihuye. Gerageza igihe kirekire, cyangwa ukureho akayunguruzo.',
+  'Choose the details of the {type} report': 'Hitamo ibisobanuro bya raporo ya {type}',
+  'Generate report': 'Kora raporo',
+  'Pick a value in each group you need. Leave a group on "All" to include everyone. Then choose Generate report.':
+    'Hitamo agaciro muri buri tsinda ukeneye. Reka itsinda kuri "Byose" ngo ushyiremo bose. Hanyuma ukande "Kora raporo".',
+  'Report generated with your choices.': 'Raporo yakozwe hakurikijwe ibyo wahisemo.',
+  'Filters ({count})': 'Akayunguruzo ({count})',
+  'This report shows:': 'Iyi raporo yerekana:',
+  'everyone, with no filters.': 'bose, nta kayunguruzo.',
+  'Preparing your PDF. It downloads in a few seconds.':
+    'Turimo gutegura PDF yawe. Iramanuka mu masegonda make.',
+  'Claims by reason': 'Ibirego bikurikije impamvu',
+  'Start investigating this claim?': 'Utangire gukurikirana iki kirego?',
+  'The person who made the claim will see that it is under investigation.':
+    'Uwatanze ikirego azabona ko kiri gukurikiranwa.',
+  'Marked as under investigation. The person who made the claim was told.':
+    'Byashyizwe ku gukurikiranwa. Uwatanze ikirego yabimenyeshejwe.',
+  'Ask the person who made the claim': 'Baza uwatanze ikirego',
+  'Ask the person who made the claim for more information': 'Saba uwatanze ikirego andi makuru',
+  'The person who made the claim will see your question and can answer from My claims.':
+    'Uwatanze ikirego azabona ikibazo cyawe kandi ashobora gusubiza ari muri Ibirego byanjye.',
+  'Question sent to the person who made the claim.': 'Ikibazo cyoherejwe ku watanze ikirego.',
+  'Use this when you have dealt with the problem. Your note stays internal. The person who made the claim only sees that it was resolved.':
+    'Koresha ibi igihe wakemuye ikibazo. Icyitonderwa cyawe kiguma imbere. Uwatanze ikirego abona gusa ko cyakemuwe.',
+  'Claim resolved. The person who made the claim was told.':
+    'Ikirego cyakemuwe. Uwagitanze yabimenyeshejwe.',
+  'Claim dismissed. The person who made the claim was told.':
+    'Ikirego cyirengagijwe. Uwagitanze yabimenyeshejwe.',
+  'The person who made the claim replied': 'Uwatanze ikirego yasubije',
+  'Claim dismissed.': 'Ikirego cyirengagijwe.',
+  'Files added to your claim.': 'Amadosiye yongewe ku kirego cyawe.',
+  'Your claim was sent, but the files could not be added. Add them from My claims.':
+    'Ikirego cyawe cyoherejwe, ariko amadosiye ntiyabashije kongerwaho. Yongereho uri muri Ibirego byanjye.',
+  'Thank you. Administrators will look at your claim.':
+    'Murakoze. Abayobozi bazasuzuma ikirego cyanyu.',
+  'With claims': 'Byatanzweho ikirego',
 };

@@ -302,7 +302,11 @@ export function roommatesRouter(storage: Storage) {
     const { reason, details } = req.body as ContentReportInput;
     const target = req.params.userId as string;
     if (target === req.user!.id) {
-      throw new AppError(400, 'VALIDATION_ERROR', 'You cannot report your own profile.');
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        'You cannot make a claim about your own profile.',
+      );
     }
     const row = await prisma.roommateProfile.findUnique({ where: { userId: target } });
     if (!row) throw profileNotFound();
@@ -318,13 +322,17 @@ export function roommatesRouter(storage: Storage) {
         });
         await notifyAdmins(tx, {
           type: 'CONTENT_REPORTED',
-          text: 'A roommate profile was reported.',
+          text: 'A claim was made about a roommate profile.',
           link: '/admin/reports?tab=content',
         });
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new AppError(409, 'ALREADY_REPORTED', 'You have already reported this profile.');
+        throw new AppError(
+          409,
+          'ALREADY_REPORTED',
+          'You have already made a claim about this profile.',
+        );
       }
       throw error;
     }

@@ -301,7 +301,7 @@ describe('POST /api/properties/:id/reports', () => {
       status: 'SUBMITTED',
     });
     expect(await prisma.notification.findFirst({ where: { userId: admin.id } })).toMatchObject({
-      text: 'New report on Bad Room: fake property.',
+      text: 'New claim about Bad Room: fake property.',
       link: '/admin/reports',
     });
     expect(await prisma.activityLog.count({ where: { action: 'REPORT_RECEIVED' } })).toBe(1);

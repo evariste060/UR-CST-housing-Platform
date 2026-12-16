@@ -42,7 +42,7 @@ export function ContentReportDialog({
     }
     const done = await run(
       () => send({ reason, details: details.trim() || undefined }),
-      'Thank you. Administrators will look at your report.',
+      'Thank you. Administrators will look at your claim.',
     );
     if (done) onClose();
   }
@@ -59,7 +59,7 @@ export function ContentReportDialog({
             {t('Cancel')}
           </Button>
           <Button disabled={busy} onClick={() => void submit()}>
-            {t('Send report')}
+            {t('Send claim')}
           </Button>
         </>
       }

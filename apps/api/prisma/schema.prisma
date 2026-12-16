@@ -98,6 +98,9 @@ model User {
   fullName           String
   phone              String?
   role               Role
+  /// Students only: the UR-CST school and programme they gave.
+  school             School?
+  programme          String?
   status             AccountStatus @default(ACTIVE)
   tokenVersion       Int           @default(0)
   createdAt          DateTime      @default(now())
@@ -137,6 +140,7 @@ model User {
   roommateMessages        RoommateMessage[]
   contentReports          ContentReport[]          @relation("ContentReporter")
   contentResolved         ContentReport[]          @relation("ContentResolver")
+  homes                   StudentHome[]
 }
 
 model LandlordProfile {
@@ -177,6 +181,7 @@ model Area {
   sectorProperties  Property[]        @relation("PropertySector")
   villageProperties Property[]        @relation("PropertyVillage")
   roommateProfiles  RoommateProfile[]
+  studentHomes      StudentHome[]
   neighbourhood     Neighbourhood?
 
   @@index([parentCode])
@@ -230,13 +235,13 @@ model Property {
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
-  photos       PropertyPhoto[]
-  saves        SavedProperty[]
-  views        PropertyView[]
-  inquiries    Inquiry[]
-  reports      Report[]
-  viewings     ViewingAppointment[]
-  reviews      PropertyReview[]
+  photos    PropertyPhoto[]
+  saves     SavedProperty[]
+  views     PropertyView[]
+  inquiries Inquiry[]
+  reports   Report[]
+  viewings  ViewingAppointment[]
+  reviews   PropertyReview[]
 
   @@index([reviewStatus, availability])
   @@index([rentRwf])
@@ -813,4 +818,52 @@ model ContentReport {
   @@unique([reporterId, roommateProfileId])
   @@unique([reporterId, reviewId])
   @@index([status, createdAt])
+}
+
+enum School {
+  ARCHITECTURE
+  ENGINEERING
+  ICT
+  SCIENCE
+  MINING
+}
+
+enum StudyYear {
+  YEAR_1
+  YEAR_2
+  YEAR_3
+  YEAR_4
+  YEAR_5
+  POSTGRADUATE
+}
+
+enum LivingArrangement {
+  RENTED_ALONE
+  RENTED_SHARED
+  PRIVATE_HOSTEL
+  UNIVERSITY_HOSTEL
+  FAMILY
+  OTHER
+}
+
+/// Where a student lived in one academic year, as the student told us. Used only in admin reports.
+model StudentHome {
+  id              String            @id @default(cuid())
+  userId          String
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// "2026-2027"
+  academicYear    String
+  studyYear       StudyYear
+  /// A cell or a village.
+  areaCode        String
+  area            Area              @relation(fields: [areaCode], references: [code])
+  arrangement     LivingArrangement
+  rentRwf         Int?
+  foundOnPlatform Boolean           @default(false)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@unique([userId, academicYear])
+  @@index([academicYear, studyYear])
+  @@index([areaCode])
 }

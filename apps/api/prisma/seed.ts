@@ -16,6 +16,8 @@ import {
   reports,
   savedProperties,
   searchHistory,
+  studentHomes,
+  studentStudies,
   supportMessages,
   users,
 } from './seed/data';
@@ -49,7 +51,13 @@ async function main(prisma: PrismaClient) {
 
   await prisma.$transaction(
     async (tx) => {
-      await tx.user.createMany({ data: users.map((user) => ({ ...user, passwordHash })) });
+      await tx.user.createMany({
+        data: users.map((user) => ({
+          ...user,
+          ...(user.id ? studentStudies[user.id] : {}),
+          passwordHash,
+        })),
+      });
       await tx.landlordProfile.createMany({ data: landlordProfiles });
       await tx.property.createMany({ data: properties });
       await tx.propertyPhoto.createMany({ data: photos });
@@ -62,6 +70,7 @@ async function main(prisma: PrismaClient) {
       await tx.propertyView.createMany({ data: propertyViews });
       await tx.searchHistory.createMany({ data: searchHistory });
       await tx.supportMessage.createMany({ data: supportMessages });
+      await tx.studentHome.createMany({ data: studentHomes });
       await tx.platformSettings.create({ data: { id: 1 } });
     },
     { timeout: 30_000 },

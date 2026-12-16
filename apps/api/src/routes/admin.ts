@@ -429,7 +429,7 @@ export function adminRouter() {
         if (report.reporterId) {
           await notifyUsers(tx, [report.reporterId], {
             type: 'REPORT_UPDATED',
-            text: `Your report on ${row.title} has been resolved. Thank you for helping keep listings honest.`,
+            text: `Your claim about ${row.title} has been resolved. Thank you for helping keep listings honest.`,
             link: `/my-reports?open=${reportId}`,
           });
         }

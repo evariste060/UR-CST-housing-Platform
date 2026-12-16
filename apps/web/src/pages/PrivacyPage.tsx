@@ -17,7 +17,7 @@ const SECTIONS: PrivacySection[] = [
     points: [
       'Your account: full name, email address, phone number (if you give one), your role and a scrambled copy of your password. We never store your password itself.',
       'Listings: the details, location pin and photos a landlord publishes.',
-      'Activity: properties you save, searches, viewing requests, messages to landlords, reviews, reports and messages to support.',
+      'Activity: properties you save, searches, viewing requests, messages to landlords, reviews, claims and messages to support.',
       'Display settings and your saved list on this device are kept in your browser, not on our server.',
     ],
   },
@@ -33,7 +33,7 @@ const SECTIONS: PrivacySection[] = [
     id: 'use',
     title: 'How we use it',
     paragraphs: [
-      'To run your account, show listings, pass your messages to the landlord you contact, send notifications you asked for (for example a password reset link or a reply to your inquiry), and let administrators review listings and handle reports.',
+      'To run your account, show listings, pass your messages to the landlord you contact, send notifications you asked for (for example a password reset link or a reply to your inquiry), and let administrators review listings and handle claims.',
       'We do not sell your information, show advertising, or share it with anyone for marketing.',
     ],
   },
@@ -43,7 +43,7 @@ const SECTIONS: PrivacySection[] = [
     paragraphs: [],
     points: [
       "Landlords' phone numbers are shown only on their listings.",
-      'Your messages are visible only to the landlord you contact and to administrators handling a report.',
+      'Your messages are visible only to the landlord you contact and to administrators handling a claim.',
       'Administrators can see account details to keep the platform safe.',
       'The platform is hosted by service providers (Vercel, Render, Neon and Cloudflare) that store the data for us and may not use it for anything else.',
     ],

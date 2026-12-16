@@ -68,7 +68,7 @@ function ReportRow({ report, open }: { report: MyReport; open: boolean }) {
         <p className="t-support m-0">
           {report.status === 'RESOLVED'
             ? t(
-                'An administrator dealt with this report. Thank you for helping keep listings accurate.',
+                'An administrator dealt with this claim. Thank you for helping keep listings accurate.',
               )
             : t('An administrator checked and found no problem with the listing.')}
         </p>
@@ -135,7 +135,7 @@ function ReportRow({ report, open }: { report: MyReport; open: boolean }) {
                 onClick={() =>
                   void run(
                     () => api.addReportEvidence(report.id, files),
-                    'Files added to your report.',
+                    'Files added to your claim.',
                     {
                       keys: [['my-reports']],
                     },
@@ -174,21 +174,19 @@ export function MyReportsPage() {
     if (isError) {
       return (
         <ErrorState
-          title={t('Your reports could not be loaded.')}
+          title={t('Your claims could not be loaded.')}
           text={t('Check your internet connection, then try again.')}
           actions={<Button onClick={() => void refetch()}>{t('Try again')}</Button>}
         />
       );
     }
-    if (!data) return <ListSkeleton label={t('Loading your reports')} />;
+    if (!data) return <ListSkeleton label={t('Loading your claims')} />;
     if (data.items.length === 0) {
       return (
         <EmptyState
           icon="flag"
-          title={t('No reports')}
-          text={t(
-            'If a listing looks wrong or suspicious, choose "Report a problem" on the listing.',
-          )}
+          title={t('No claims')}
+          text={t('If a listing looks wrong or suspicious, choose "Make a claim" on the listing.')}
         />
       );
     }
@@ -204,8 +202,8 @@ export function MyReportsPage() {
             page={page}
             pageSize={PAGE_SIZE}
             total={data.total}
-            noun={t('reports')}
-            label={t('Report pages')}
+            noun={t('claims')}
+            label={t('Claim pages')}
             onChange={setPage}
           />
         )}
@@ -216,9 +214,9 @@ export function MyReportsPage() {
   return (
     <main className="page" id="main">
       <PageHeader
-        title={t('My reports')}
+        title={t('My claims')}
         intro={t(
-          'Listings you reported and what administrators found. Internal notes stay private.',
+          'Listings you made a claim about and what administrators found. Internal notes stay private.',
         )}
       />
       {content()}

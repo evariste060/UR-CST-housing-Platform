@@ -41,7 +41,7 @@ function toMyReport(row: Prisma.ReportGetPayload<{ include: typeof MY_REPORT_INC
 }
 
 const reportNotFound = () =>
-  new AppError(404, 'REPORT_NOT_FOUND', 'This report could not be found.');
+  new AppError(404, 'REPORT_NOT_FOUND', 'This claim could not be found.');
 
 /** The reports a signed-in person sent, and what they can add to them. */
 export function myReportsRouter(privateStorage: PrivateStorage) {
@@ -82,7 +82,7 @@ export function myReportsRouter(privateStorage: PrivateStorage) {
       throw new AppError(
         409,
         'WRONG_STATE',
-        'An administrator has not asked for more information on this report.',
+        'An administrator has not asked for more information on this claim.',
       );
     }
     const updated = await prisma.$transaction(async (tx) => {
@@ -100,7 +100,7 @@ export function myReportsRouter(privateStorage: PrivateStorage) {
       });
       await notifyAdmins(tx, {
         type: 'REPORT_RECEIVED',
-        text: `The reporter answered your question about ${report.property.title}.`,
+        text: `The person who made the claim answered your question about ${report.property.title}.`,
         link: '/admin/reports',
       });
       return tx.report.findUniqueOrThrow({ where: { id: report.id }, include: MY_REPORT_INCLUDE });
@@ -115,7 +115,7 @@ export function myReportsRouter(privateStorage: PrivateStorage) {
     async (req, res) => {
       const report = await findMine(req);
       if (report.status === 'RESOLVED' || report.status === 'DISMISSED') {
-        throw new AppError(409, 'WRONG_STATE', 'This report is closed, so files cannot be added.');
+        throw new AppError(409, 'WRONG_STATE', 'This claim is closed, so files cannot be added.');
       }
       const files = (req.files as Express.Multer.File[] | undefined) ?? [];
       if (files.length === 0) {
@@ -124,7 +124,7 @@ export function myReportsRouter(privateStorage: PrivateStorage) {
         });
       }
       if (report._count.attachments + files.length > MAX_EVIDENCE_FILES) {
-        const message = `A report can have up to ${MAX_EVIDENCE_FILES} files.`;
+        const message = `A claim can have up to ${MAX_EVIDENCE_FILES} files.`;
         throw new AppError(400, 'VALIDATION_ERROR', message, { evidence: message });
       }
       const typed = files.map((file) => ({ file, extension: documentExtension(file.buffer) }));

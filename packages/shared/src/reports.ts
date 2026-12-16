@@ -48,7 +48,7 @@ export const reportDecisionSchema = z.discriminatedUnion('decision', [
   z.object({ decision: z.literal('UNDER_INVESTIGATION') }),
   z.object({
     decision: z.literal('INFO_REQUIRED'),
-    note: note('Please write what you need to know. The reporter will see this.'),
+    note: note('Please write what you need to know. The person who made the claim will see this.'),
   }),
   z.object({ decision: z.literal('RESOLVED'), note: note('Please add a short note.') }),
   z.object({ decision: z.literal('DISMISSED'), note: note('Please add a short note.') }),

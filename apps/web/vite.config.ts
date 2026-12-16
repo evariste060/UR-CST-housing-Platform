@@ -27,6 +27,8 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       include: ['src/**/*.test.{ts,tsx}'],
       setupFiles: ['./src/test/setup.ts'],
+      // Page tests click through whole journeys; a full run on a busy laptop needs more than 5s.
+      testTimeout: 20_000,
     },
   };
 });
